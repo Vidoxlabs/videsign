@@ -20,7 +20,7 @@
     "consumer:test": "node --test consumer/test/*.test.mjs"
   },
   "devDependencies": {
-    "eslint": "10.13.0",
+    "eslint": "10.16.0",
     "eslint-plugin-tailwindcss": "3.18.3",
     "tailwindcss": "^3.4.19"
   },
