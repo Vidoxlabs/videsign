@@ -104,11 +104,16 @@
       out.push('  --vi-accent-solid: ' + vals.solid + ';');
       out.push('  --vi-accent-on-solid: ' + vals.onSolid + ';');
       out.push('  --vi-accent-soft: color-mix(in oklch, var(--vi-accent-focus) ' + vals.softAlpha + ', transparent);');
-      out.push('  --vi-accent-border: color-mix(in oklch, var(--vi-accent-focus) 52%, var(--vi-border-interactive));');
+      out.push('  --vi-accent-border: color-mix(in oklab, var(--vi-accent-focus) 58%, var(--vi-border-interactive));');
       out.push('  --vi-dot-accent: ' + vals.focus + ';');
       out.push('  --vi-glass-tint-a: ' + vals.glassA + ';');
+      out.push('  --vi-chat-focus-ring: var(--vi-accent-focus);');
+      out.push('  --vi-graph-focus: var(--vi-accent-focus);');
+      out.push('  --vi-colors-border-chat-focus-base: var(--vi-accent-focus);');
       if (mapAccentTokens) {
         out.push('  --vi-colors-surface-accent-violet-base: var(--vi-accent-solid);');
+        out.push('  --vi-colors-surface-accent-violet-hover: var(--vi-accent-solid);');
+        out.push('  --vi-colors-text-content-accent-violet-base: var(--vi-accent-ink);');
         out.push('  --vi-colors-text-content-on-accent-base: var(--vi-accent-on-solid);');
       }
       out.push('}');
@@ -126,7 +131,7 @@
     ':host { display: block; inline-size: 100%; }',
     '.vi-specimen-root {',
     '  inline-size: 100%;',
-    '  color: var(--vi-colors-text-content-primary-base);',
+    '  color: var(--vi-ink-primary, var(--vi-colors-text-content-primary-base));',
     '  font-family: var(--vi-typography-typography-family-sans-base);',
     '  scrollbar-width: thin;',
     '  scrollbar-color: oklch(0.34 0.015 275) transparent;',
@@ -856,7 +861,7 @@
         return '<link rel="stylesheet" href="' + href + '">';
       }).join('');
       return '<!DOCTYPE html><html lang="en" data-theme="' + state.theme + '" data-palette="' + state.palette + '" data-motion="' + state.motion + '" data-glass="' + state.glass + '"><head><base href="' + base + '">' +
-        '<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />' +
+        '<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="icon" type="image/svg+xml" href="../brand/brand_mark_header_v008.svg" />' +
         links +
         '<script type="module" src="../dist/vi-orbital-field.js"></scr' + 'ipt>' +
         '<script defer src="../dist/docs-portal.js"></scr' + 'ipt>' +
@@ -922,6 +927,12 @@
       }
       if (win.ViSettingsSurface && typeof win.ViSettingsSurface.initSettingsSurface === 'function') {
         register(win.ViSettingsSurface.initSettingsSurface(container));
+      }
+      if (win.ViChatPreview && typeof win.ViChatPreview.initChatPreview === 'function') {
+        register(win.ViChatPreview.initChatPreview(container));
+      }
+      if (win.ViPluginsPreview && typeof win.ViPluginsPreview.initPluginsPreview === 'function') {
+        register(win.ViPluginsPreview.initPluginsPreview(container));
       }
       if (win.ViLibrarySurface && typeof win.ViLibrarySurface.initLibrarySurface === 'function') {
         register(win.ViLibrarySurface.initLibrarySurface(container));

@@ -426,3 +426,21 @@ test('manifest count equals active catalog count (141) and design-studio-canvas 
   assert.ok(studio.includes('Pinned critique slot'), 'pinned critique slot legend present');
   assert.ok(studio.includes('>Schematic<'), 'inner schematic switcher visually subordinated');
 });
+
+test('catalog shell contains fixed dock specimens, wires Shadow DOM preview controllers, and prevents overflow or sub-44px hit targets', () => {
+  const indexHtml = fs.readFileSync(path.join(ROOT, 'preview', 'index.html'), 'utf-8');
+  const catalogJs = fs.readFileSync(path.join(ROOT, 'preview', 'catalog.js'), 'utf-8');
+  const chatPreview = fs.readFileSync(path.join(ROOT, 'preview', 'chat-preview.js'), 'utf-8');
+  const pluginsPreview = fs.readFileSync(path.join(ROOT, 'preview', 'plugins-preview.js'), 'utf-8');
+  const docsCss = fs.readFileSync(path.join(ROOT, 'lib', 'docs-portal.css'), 'utf-8');
+  const graphCss = fs.readFileSync(path.join(ROOT, 'lib', 'memory-graph-explorer.css'), 'utf-8');
+
+  assert.match(indexHtml, /<link rel="icon"[^>]+brand_mark_header_v008\.svg/);
+  assert.match(indexHtml, /file:\s*'chat-dock\.html'[^}]*frame:\s*true/);
+  assert.match(catalogJs, /ViChatPreview\.initChatPreview/);
+  assert.match(catalogJs, /ViPluginsPreview\.initPluginsPreview/);
+  assert.match(chatPreview, /window\.ViChatPreview\s*=\s*\{\s*initChatPreview:/);
+  assert.match(pluginsPreview, /window\.ViPluginsPreview\s*=\s*\{\s*initPluginsPreview:/);
+  assert.match(docsCss, /\.vi-docs-code-pre\s*\{[^}]*overflow-x:\s*auto/);
+  assert.match(graphCss, /\.vi-graph-scopes input\s*\{[^}]*min-block-size:\s*var\(--vi-graph-action\)/);
+});
