@@ -156,11 +156,50 @@ describe('collaborative design studio & reference contracts', () => {
     const expected = buildComponentsManifest(COMPONENT_CATALOG, tokens);
     const actual = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'components.manifest.json'), 'utf8'));
     assert.deepEqual(actual, expected);
-    assert.equal(actual.componentCount, 137);
-    assert.equal(actual.components.filter((c) => c.kind === 'object').length, 131);
+    assert.equal(actual.componentCount, 141);
+    assert.equal(actual.components.filter((c) => c.kind === 'object').length, 135);
     assert.equal(actual.components.filter((c) => c.kind === 'reference-composition').length, 6);
+    assert.equal(actual.files.chatCss, 'dist/chat.css');
+    assert.equal(actual.files.pluginsCss, 'dist/plugins.css');
+    assert.equal(actual.files.memoryGraphCss, 'dist/memory-graph-explorer.css');
     assert.deepEqual(actual.categories, CATALOG_CATEGORIES);
     assert.deepEqual(actual.consumers, CATALOG_CONSUMERS);
     assert.equal(Object.keys(actual.archetypes).length, 12);
+  });
+
+  test('chat scaffolds load the shared canvas and composer stylesheet', () => {
+    for (const id of ['conversation-surface', 'group-conversation', 'chat-dock', 'layout-agent-workspace']) {
+      const scaffold = scaffoldPage({ components: [id] }, ROOT);
+      assert.ok(scaffold.stylesheets.includes('dist/chat.css'), id);
+      assert.match(scaffold.html, /href="dist\/chat\.css"/);
+      assert.match(scaffold.html, /\bvi-composer\b/);
+    }
+    const css = fs.readFileSync(path.join(ROOT, 'dist', 'chat.css'), 'utf8');
+    assert.match(css, /@container vi-chat-stage \(min-width: 40rem\)/);
+    assert.match(css, /@container vi-chat-stage \(min-width: 64rem\)/);
+    assert.match(css, /\.vi-chat-action,\s*\.vi-chat-summary\s*\{[^}]*min-inline-size: var\(--vi-size-action-min-default\);[^}]*min-block-size: var\(--vi-size-action-min-default\);/);
+    assert.doesNotMatch(css, /#[\da-f]{3,8}\b|\b(?:rgba?|hsla?)\(/i);
+  });
+
+  test('memory graph scaffolds include the stylesheet and sample controller', () => {
+    const scaffold = scaffoldPage({ components: ['memory-graph-explorer'], theme: 'light' }, ROOT);
+    assert.ok(scaffold.stylesheets.includes('dist/memory-graph-explorer.css'));
+    assert.ok(scaffold.stylesheets.includes('dist/themes.css'));
+    assert.match(scaffold.html, /src="dist\/memory-graph-explorer\.js" defer/);
+    assert.match(scaffold.html, /data-graph-explorer/);
+  });
+
+  test('connector specimens scaffold the same named-container stylesheet', () => {
+    for (const id of ['plugin-connector-row', 'plugins-connectors-surface', 'custom-connector-drawer']) {
+      const scaffold = scaffoldPage({ components: [id] }, ROOT);
+      assert.ok(scaffold.stylesheets.includes('dist/plugins.css'), id);
+      assert.match(scaffold.html, /href="dist\/plugins\.css"/);
+    }
+    const css = fs.readFileSync(path.join(ROOT, 'dist', 'plugins.css'), 'utf8');
+    for (const width of [40, 48, 64]) {
+      assert.ok(css.includes('vi-plugins-stage (min-width: ' + width + 'rem)'));
+    }
+    assert.match(css, /select\.vi-plugin-input\s*\{[^}]*\bblock-size: var\(--vi-size-action-min-default\);/);
+    assert.doesNotMatch(css, /#[\da-f]{3,8}\b|\b(?:rgba?|hsla?)\(/i);
   });
 });

@@ -19,9 +19,12 @@
   <link rel="stylesheet" href="../dist/stage.css" />
   <link rel="stylesheet" href="../dist/dialects.css" />
   <link rel="stylesheet" href="../dist/memory-field.css" />
+  <link rel="stylesheet" href="../dist/memory-graph-explorer.css" />
   <link rel="stylesheet" href="../dist/vi-orbital-hero.css" />
   <link rel="stylesheet" href="../dist/docs-portal.css" />
+  <link rel="stylesheet" href="../dist/chat.css" />
   <link rel="stylesheet" href="../dist/settings-surface.css" />
+  <link rel="stylesheet" href="../dist/plugins.css" />
   <link rel="stylesheet" href="../dist/library-surface.css" />
   <link rel="stylesheet" href="../dist/specimen-layouts.css" />
   <link rel="stylesheet" href="../dist/core-components.css" />
@@ -36,6 +39,9 @@
   <script type="module" src="../dist/vi-orbital-field.js"></script>
   <script defer src="../dist/docs-portal.js"></script>
   <script defer src="../dist/settings-surface.js"></script>
+  <script defer src="chat-preview.js"></script>
+  <script defer src="plugins-preview.js"></script>
+  <script defer src="../dist/memory-graph-explorer.js"></script>
   <script defer src="../dist/library-surface.js"></script>
   <script defer src="../dist/core-components.js"></script>
   <script defer src="../dist/extended-primitives.js"></script>
@@ -291,9 +297,12 @@
         { file: 'skills-library-surface.html', tier: 'workspace', label: 'Skills library', desc: 'Canvas-first Skills catalog with JIT token index budget, ownership tabs, category pills, Subgrid cards, Auto-trigger vs Manual only switches, and a solid SKILL.md inspector drawer (ADR-011, ADR-020, ADR-024).' },
         { file: 'agents-library-surface.html', tier: 'workspace', label: 'Agents and routines roster', desc: 'Separates the five quarantined sovereign VWXYZ persona seats from on-demand specialist agents and scheduled routines with explicit approval posture and handoff tags (ADR-013, ADR-020, ADR-024).' },
         { file: 'projects-library-surface.html', tier: 'workspace', label: 'Projects directory and workspace', desc: 'Interactive Directory table/cards switcher and two-zone Project Detail split pairing Threads/Sources/Activity + scoped composer with stacked instructions, immutable sources meter, and memory isolation (ADR-016, ADR-024).' },
-        { file: 'conversation-surface.html', tier: 'workspace', label: 'Conversation surface', desc: 'Standard AI chat empty state: one header row with seat dots, at most four starters, one composer field, and a one-line disclosure (ADR-016).', glass: true },
-        { file: 'chat-dock.html', tier: 'workspace', label: 'Chat dock', desc: 'Persistent persona chat in progress: launcher with five-bar foot and a glass dialog following the conversation surface (ADR-013, ADR-016).', glass: true },
-        { file: 'group-conversation.html', tier: 'workspace', label: 'Group conversation surface', desc: 'Multi-agent harness thread: monogram badges, head-agent violet ring, mono role labels, handoff and budget receipts, solid artifact card, and status-token turn states (ADR-020).', glass: true },
+        { file: 'conversation-surface.html', tier: 'workspace', label: 'Conversation surface', desc: 'Empty and active sessions share one solid canvas and floating composer (ADR-016).' },
+        { file: 'chat-dock.html', tier: 'workspace', label: 'Chat dock', desc: 'A compact chat dialog with the shared composer and a five-bar launcher (ADR-013, ADR-016).' },
+        { file: 'group-conversation.html', tier: 'workspace', label: 'Group conversation surface', desc: 'Multi-agent thread with expandable tool traces, artifact cards and an owner approval gate (ADR-020).' },
+        { file: 'plugin-connector-row.html', tier: 'workspace', label: 'Plugin and connector row', desc: 'Four connector health and provenance examples with tool bindings (ADR-021).' },
+        { file: 'plugins-connectors-surface.html', tier: 'workspace', label: 'Plugins and connectors', desc: 'Search and filter plugins, set policy, and manage synthetic connector bindings (ADR-021).', frame: true },
+        { file: 'custom-connector-drawer.html', tier: 'workspace', label: 'Custom connector drawer', desc: 'Test a sample connector configuration before saving it (ADR-024).' },
         { file: 'context-attachment-tray.html', tier: 'workspace', label: 'Context attachment tray', desc: 'Composer-adjacent tray listing admitted files, recalled notes, and selections with tabular token budget and 44px Remove/Clear actions (ADR-016, ADR-020).' },
         { file: 'session-checkpoint-card.html', tier: 'workspace', label: 'Session checkpoint card', desc: 'Resumable thread checkpoint anchoring the last confirmed pause with tabular timestamps, a bounded-reference summary fence, and 44px resume actions (ADR-020).' },
         { file: 'speaker-marker.html', tier: 'workspace', label: 'Speaker marker', desc: 'Five-segment marker and seat name; heads a reply only when the speaker changes (ADR-016).' },
@@ -375,6 +384,7 @@
         { file: 'guardrail-receipt-panel.html', tier: 'public', label: 'Guardrail receipt panel', desc: 'Polite receipt pairing text contrast, graph line, glass layers, arbitrary-class, and scaffold-tool bounds with export and inspection actions (ADR-023).' },
 
         // Page layouts
+        { file: 'memory-graph-explorer.html', tier: 'layouts', label: 'Memory graph explorer', desc: 'Searchable sample graph with one-hop focus, scene filters, selection ledger and synchronized minimap (ADR-018).', frame: true },
         { file: 'layout-docs-portal.html', tier: 'layouts', label: 'Layout: docs portal', desc: 'Three-column responsive documentation portal uniting crystal-glass header island, Cmd+K palette, collapsible nav rail, Docs Hub + 72ch Article/API canvas, and scroll-spy TOC rail (ADR-024, ADR-025).', frame: true },
         { file: 'layout-settings.html', tier: 'layouts', label: 'Layout: workspace settings', desc: 'Full-viewport responsive Settings workstation recomposing between desktop two-pane, tablet split, and mobile single-column drill-down (ADR-024, ADR-025).', frame: true },
         { file: 'layout-public-site.html', tier: 'layouts', label: 'Layout: public site', desc: 'Full-page dynamic public website composition integrating the island header, hero billboard, four public repos, and footer (ADR-023).', frame: true },

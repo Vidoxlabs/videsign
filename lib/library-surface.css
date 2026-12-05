@@ -805,7 +805,7 @@
 }
 
 /* Reusable embedded project-scoped composer (.vi-composer) */
-.vi-composer {
+.vi-library-scope .vi-composer {
   display: flex;
   align-items: flex-end;
   gap: 0.5rem;
@@ -816,7 +816,7 @@
   transition: border-color var(--vi-library-duration-fast) var(--vi-library-easing);
 }
 
-.vi-composer:focus-within {
+.vi-library-scope .vi-composer:focus-within {
   border-color: var(--vi-library-accent);
 }
 
@@ -1030,7 +1030,7 @@
   .vi-seat-card,
   .vi-library-list,
   .vi-project-panel,
-  .vi-composer,
+  .vi-library-scope .vi-composer,
   .vi-library-code,
   .vi-library-receipt,
   .vi-library-drawer {

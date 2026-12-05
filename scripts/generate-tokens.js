@@ -10,6 +10,7 @@
  *   dist/themes.css          — Product light theme mappings (ADR-012)
  *   dist/glass.css           — Crystal glass stylesheet with LITERAL declarations (ADR-006)
  *   dist/catalog.css         — Tailwind utilities compiled from the config, for preview/ only
+ *   dist/chat.css            — Shared conversation canvas, composer, and workspace styles
  *   dist/standard.json|md    — Agent-readable standard (addendum §2)
  *
  * Usage:
@@ -27,6 +28,35 @@ const { buildComponentsManifest, COMPONENT_CATALOG } = require('../lib/design-st
 const ROOT = path.join(__dirname, '..');
 const DESIGN_FILE = path.join(ROOT, 'DESIGN.md');
 const DIST_DIR = path.join(ROOT, 'dist');
+const CHAT_VARS = {
+  canvas: 'colors-surface-chat-canvas-base',
+  rail: 'colors-surface-chat-rail-base',
+  'composer-bg': 'colors-surface-chat-composer-base',
+  'composer-hover': 'colors-surface-chat-composer-hover-base',
+  'user-bubble': 'colors-surface-chat-user-bubble-base',
+  'border-subtle': 'colors-border-chat-subtle-base',
+  'border-strong': 'colors-border-chat-strong-base',
+  'focus-ring': 'colors-border-chat-focus-base',
+  measure: 'size-layout-width-chat-thread-base',
+  'prose-measure': 'size-layout-measure-chat-prose-base',
+  'radius-composer': 'spacing-layout-radius-standard-base',
+  'radius-bubble': 'spacing-layout-radius-standard-base',
+};
+const PLUGIN_VARS = {
+  surface: 'colors-surface-plugin-surface-base',
+  'row-hover': 'colors-surface-plugin-row-hover-base',
+  'attention-border': 'colors-border-plugin-attention-base',
+  'attention-bg': 'colors-surface-plugin-attention-bg-base',
+  'badge-bg': 'colors-surface-plugin-badge-bg-base',
+};
+const GRAPH_VARS = {
+  'graph-canvas': 'colors-surface-graph-canvas-base',
+  'graph-inspector': 'colors-surface-graph-inspector-base',
+  'graph-line': 'colors-border-graph-explorer-base',
+  'node-entity-a': 'colors-border-entity-concept-base',
+  'node-entity-b': 'colors-border-entity-memory-base',
+  'node-entity-c': 'colors-border-entity-source-base',
+};
 
 // --- Minimal YAML parser (handles the flat key: "value" format in DESIGN.md) ---
 
@@ -75,12 +105,11 @@ function withPrefix(entries, prefix) {
 /**
  * Tailwind 3 drops an opacity modifier when the color is a bare var() it cannot
  * parse. color-mix keeps the custom property, so a light-theme override of that
- * variable still flows through, and /opacity utilities still compile. The hex
+ * still flows through, and /opacity utilities still compile. The colour
  * is the fallback when the variable is unset. color-mix() needs Safari 16.2+,
  * Chrome 111+, or Firefox 113+.
  */
 function tailwindColorValue(key, value) {
-  if (!/^#(?:[0-9A-Fa-f]{3}|[0-9A-Fa-f]{4}|[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8})$/.test(value)) return value;
   return `color-mix(in srgb, var(--vi-colors-${key}, ${value}) calc(<alpha-value> * 100%), transparent)`;
 }
 
@@ -172,6 +201,16 @@ function emitCSS(tokens) {
     '  --vi-radius-inner: 8px;',
   );
 
+  lines.push('}', '', ':root, [data-theme] {');
+  for (const [name, token] of Object.entries(CHAT_VARS)) {
+    lines.push(`  --vi-chat-${name}: var(--vi-${token});`);
+  }
+  for (const [name, token] of Object.entries(PLUGIN_VARS)) {
+    lines.push('  --vi-plugin-' + name + ': var(--vi-' + token + ');');
+  }
+  for (const [name, token] of Object.entries(GRAPH_VARS)) {
+    lines.push('  --vi-' + name + ': var(--vi-' + token + ');');
+  }
   lines.push('}');
   return lines.join('\n') + '\n';
 }
@@ -693,6 +732,11 @@ function main() {
     'themes.css': emitThemeCSS(tokens),
     'tokens.json': emitJSON(tokens),
     'glass.css': emitGlassCSS(tokens),
+    'chat.css': fs.readFileSync(path.join(ROOT, 'lib', 'chat.css'), 'utf-8'),
+    'plugins.css': fs.readFileSync(path.join(ROOT, 'lib', 'plugins.css'), 'utf-8'),
+    'memory-graph-explorer.css': fs.readFileSync(path.join(ROOT, 'lib', 'memory-graph-explorer.css'), 'utf-8'),
+    'memory-graph-explorer.js': fs.readFileSync(path.join(ROOT, 'lib', 'memory-graph-explorer-client.js'), 'utf-8'),
+    'memory-graph-explorer.json': JSON.stringify(require('../lib/memory-graph-explorer').buildExplorerFixture()) + '\n',
     'standard.json': standardArtifacts['standard.json'],
     'standard.md': standardArtifacts['standard.md'],
     'components.manifest.json': `${JSON.stringify(buildComponentsManifest(COMPONENT_CATALOG, tokens), null, 2)}\n`,

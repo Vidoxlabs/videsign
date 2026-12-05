@@ -170,7 +170,7 @@ test('standard carries the ADR-013 rules and they match the tokens', () => {
   const { rules } = standard;
   const canon = ['violet', 'wisteria', 'xylia', 'yarrow', 'zinnia'];
   assert.ok(standard.adrs.some((a) => a.id === 'ADR-013' && a.status.startsWith('Adopted')));
-  assert.ok(rules.glass.scope.includes('chat dock'));
+  assert.ok(rules.glass.scope.includes('chat dock launcher'));
   assert.equal(rules.motion.ambient.drift, TOKENS.transition['transition-duration-ambient-drift-base']);
   assert.equal(rules.motion.ambient.pulse, TOKENS.transition['transition-duration-ambient-pulse-base']);
   assert.deepEqual(rules.stage.lights, canon);
@@ -250,12 +250,17 @@ test('standard carries the ADR-016 conversation rules and they match the tokens'
   assert.deepEqual(conversation.seatDots.seats, chatDock.personaSwitcher.seats);
   assert.equal(conversation.seatDots.pressedState, chatDock.personaSwitcher.pressedState);
   assert.equal(conversation.seatDots.minTarget, TOKENS.size['action-min-default']);
-  assert.deepEqual(conversation.header.secondLine, ['seat dots']);
+  assert.equal(conversation.header.seatDotsPlacement, 'solid popover');
   assert.equal(conversation.seatDots.printsNames, false);
   assert.equal(conversation.starters.max, 4);
   assert.equal(conversation.followUps.max, 3);
   assert.equal(conversation.composer.fields, 1);
   assert.equal(conversation.composer.keys, chatDock.composer);
+  assert.deepEqual(conversation.composer.modelSlotIds, ['providers.slot.remote', 'providers.slot.local']);
+  assert.deepEqual(conversation.canvasLayout.breakpoints, ['40rem', '64rem']);
+  assert.equal(conversation.canvasLayout.maxThreadWidth, '48rem');
+  assert.equal(conversation.fullPageMeasure, '65ch');
+  assert.equal(chatDock.dialog.material, 'solid chat canvas');
   assert.equal(conversation.disclosure.linesAtRest, 1);
   assert.equal(conversation.motion.open, TOKENS.transition['transition-duration-slow-base']);
   assert.equal(conversation.motion.openEasing, TOKENS.transition['transition-easing-spring-base']);
@@ -283,7 +288,7 @@ test('ADR-016 and ADR-017 rules are stated in DESIGN.md prose (parity guard)', (
     'one header row, the conversation, one composer field and one disclosure line',
     'five dots in canon order',
     'the switcher prints no names',
-    'text on the core, no card',
+    'unboxed prose on `--vi-chat-canvas`',
     'only when the speaker changes',
     'at most four starters',
     'at most three follow-up chips',
@@ -295,7 +300,7 @@ test('ADR-016 and ADR-017 rules are stated in DESIGN.md prose (parity guard)', (
     'no bordered fieldset and no default checkbox',
     'receipt as ledger',
     '{size.layout-width-conversation-base}',
-    'a second line holds the seat dots',
+    'the switcher opens a solid popover',
     '{colors.status-indicator-error-base}',
   ]) {
     assert.ok(prose.includes(phrase), `DESIGN.md is missing: ${phrase}`);
@@ -318,15 +323,16 @@ test('standard carries the ADR-020 group-conversation rules and they match the t
   assert.equal(groupConversation.extends, 'ADR-016');
   assert.equal(groupConversation.banPersonaAccentsOnNonPersonaAgents, true);
   assert.equal(groupConversation.identity.outline, TOKENS.colors['border-graph-line-base']);
-  assert.equal(groupConversation.identity.fill, TOKENS.colors['surface-background-tertiary-base']);
-  assert.equal(groupConversation.identity.headAgentRing, TOKENS.colors['surface-accent-violet-base']);
+  assert.equal(groupConversation.identity.fill, TOKENS.colors['surface-chat-user-bubble-base']);
+  assert.equal(groupConversation.identity.headAgentRing, TOKENS.colors['border-chat-focus-base']);
   assert.equal(groupConversation.identity.minContrast, 3);
   assert.equal(groupConversation.roleLabel.family, TOKENS.typography['typography-family-mono-base']);
   assert.equal(groupConversation.roleLabel.size, TOKENS.typography['typography-size-xs-base']);
   assert.equal(groupConversation.roleLabel.tracking, TOKENS.typography['typography-tracking-wide-base']);
   assert.equal(groupConversation.roleLabel.sentenceCase, true);
-  assert.equal(groupConversation.activityAndBudgetRows.separator, TOKENS.colors['border-separator-primary-base']);
-  assert.equal(groupConversation.artifactCard.surface, TOKENS.colors['surface-background-secondary-base']);
+  assert.equal(groupConversation.activityAndBudgetRows.separator, TOKENS.colors['border-chat-subtle-base']);
+  assert.equal(groupConversation.activityAndBudgetRows.toolIdPattern, 'domain.resource.verb');
+  assert.equal(groupConversation.artifactCard.surface, TOKENS.colors['surface-chat-composer-base']);
   assert.equal(groupConversation.artifactCard.radius, TOKENS.spacing['layout-radius-standard-base']);
   assert.equal(groupConversation.artifactCard.noPreviewPanes, true);
   assert.equal(groupConversation.artifactCard.neverGlass, true);
@@ -391,12 +397,16 @@ test('standard carries the ADR-021 modular component catalog and every fragment 
   assert.deepEqual(modularComponents.planes, ['surfaces', 'harness', 'providers', 'authority stores']);
   assert.deepEqual(modularComponents.runStates, ['draft', 'ready', 'running', 'waiting_for_owner', 'settling', 'complete', 'stopping', 'stopped', 'failed']);
   assert.deepEqual(modularComponents.toolEffects, ['read', 'write', 'destructive', 'credential']);
-  assert.equal(modularComponents.catalog.length, 137);
+  assert.equal(modularComponents.catalog.length, 141);
+  assert.equal(modularComponents.pluginsConnectors.saveRequiresCurrentPreAdmissionCheck, true);
+  assert.equal(modularComponents.pluginsConnectors.bindingIdentitySeparate, true);
+  assert.deepEqual(modularComponents.pluginsConnectors.connectorOverrides, ['Allow read-only', 'Ask owner', 'Deny']);
   assert.deepEqual(modularComponents.catalog, COMPONENT_CATALOG);
   const expectedIds = [
     'conversation-surface', 'chat-dock', 'group-conversation', 'speaker-marker', 'receipt-ledger-row', 'turn-state-chip', 'starter-chips', 'question-bar', 'context-attachment-tray', 'session-checkpoint-card', 'voice-capture-bar', 'session-setup-composer',
     'owner-approval-gate', 'tool-call-trace-card', 'shared-desktop-catalog', 'artifact-lineage-reader', 'agent-roster-card', 'team-memory-notes', 'cross-team-handoff', 'usage-budget-meter', 'layout-agent-workspace',
     'settings-quick-menu', 'settings-surface', 'layout-settings',
+    'plugin-connector-row', 'plugins-connectors-surface', 'custom-connector-drawer',
     'skills-library-surface', 'agents-library-surface', 'projects-library-surface',
     'persona-console', 'layout-dashboard', 'layout-graph',
     'telemetry-chart-card', 'reasoning-trace-block', 'inline-citation-popover', 'input-request-card', 'run-plan-checklist', 'notification-inbox-panel', 'model-profile-card', 'trace-replay-panel', 'eval-harness-report', 'symbol-outline-token-map', 'seat-fanout-orchestrator', 'research-flow-tracker',
@@ -408,7 +418,7 @@ test('standard carries the ADR-021 modular component catalog and every fragment 
     'form-controls', 'button-variants', 'navigation-primitives', 'feedback-and-empty-states', 'disclosure-and-modals', 'data-table', 'command-palette-dialog', 'file-dropzone-upload', 'kpi-metric-strip', 'drawer-inspector-sheet', 'skeleton-row', 'toast-notification-stack', 'multi-step-stepper', 'search-and-filter-bar',
     'combobox-multiselect', 'date-range-picker', 'tooltip-hover-card', 'file-tree-explorer', 'resizable-split-pane', 'destructive-action-guard', 'system-error-boundary', 'context-menu-popover', 'keyboard-shortcuts-sheet', 'avatar-group-presence',
     'markdown-prose-renderer', 'code-and-diff-viewer', 'docs-code-tabs', 'log-stream-viewer', 'api-reference-row', 'changelog-timeline', 'copy-command-bar',
-    'systems-constellation-map', 'stage-backdrop', 'vi-orbital-field', 'memory-field', 'memory-pipeline', 'evidence-lens', 'coverage-grid', 'family-stack-diagram',
+    'systems-constellation-map', 'stage-backdrop', 'vi-orbital-field', 'memory-field', 'memory-graph-explorer', 'memory-pipeline', 'evidence-lens', 'coverage-grid', 'family-stack-diagram',
     'persona-deliberation-stepper', 'persona-identity-badge', 'persona-dialects', 'five-bar-rule', 'persona-switcher',
     'instrument', 'statement-proof-row',
     'credential-activity-ledger', 'policy-rule-matrix', 'provider-model-selector', 'locked-panel',
@@ -641,8 +651,8 @@ test('standard carries ADR-027 VWXYZ palette, tonal elevation, zero-dot backdrop
   assert.deepEqual(vwxyzPalette.themes, ['dark', 'light', 'high-contrast']);
   assert.equal(backgroundRedesign.dotGridRetired, true);
   assert.deepEqual(backgroundRedesign.canvasBackdrops, ['horizon', 'veil', 'tonal', 'scrim']);
-  assert.equal(canvasObjects.totalComponents, 137);
-  assert.equal(canvasObjects.objectCount, 131);
+  assert.equal(canvasObjects.totalComponents, 141);
+  assert.equal(canvasObjects.objectCount, 135);
   assert.equal(canvasObjects.referenceCompositionCount, 6);
   assert.equal(canvasObjects.layoutsAreOptionalExamples, true);
 
