@@ -7,21 +7,22 @@
 
 :root,
 .vi-settings-scope {
-  --vi-settings-bg: var(--vi-colors-surface-background-primary-base, oklch(0.145 0.014 285));
-  --vi-settings-rail-bg: var(--vi-colors-surface-background-secondary-base, oklch(0.186 0.022 285));
-  --vi-settings-pane-bg: var(--vi-colors-surface-background-primary-base, oklch(0.145 0.014 285));
-  --vi-settings-card-bg: var(--vi-colors-surface-background-secondary-base, oklch(0.186 0.022 285));
-  --vi-settings-row-hover: var(--vi-colors-surface-background-tertiary-base, oklch(0.228 0.020 285));
-  --vi-settings-ink: var(--vi-colors-text-content-primary-base, oklch(1 0 0));
-  --vi-settings-ink-muted: var(--vi-colors-text-content-secondary-base, oklch(0.712 0.013 286));
-  --vi-settings-border: oklch(0.545 0.014 286);
-  --vi-settings-border-strong: var(--vi-colors-border-graph-line-base, oklch(0.602 0.015 286));
-  --vi-settings-accent: var(--vi-accent-focus, oklch(0.606 0.25 292.7));
+  --vi-settings-bg: var(--vi-surface-canvas, var(--vi-colors-surface-background-primary-base, oklch(0.10 0.012 275)));
+  --vi-settings-rail-bg: var(--vi-surface-shell, var(--vi-colors-surface-background-secondary-base, oklch(0.13 0.014 275)));
+  --vi-settings-pane-bg: var(--vi-surface-canvas, var(--vi-colors-surface-background-primary-base, oklch(0.10 0.012 275)));
+  --vi-settings-card-bg: var(--vi-surface-card, var(--vi-colors-surface-background-secondary-base, oklch(0.16 0.016 275)));
+  --vi-settings-row-hover: var(--vi-surface-elevated, var(--vi-colors-surface-background-tertiary-base, oklch(0.20 0.018 275)));
+  --vi-settings-ink: var(--vi-ink-primary, var(--vi-colors-text-content-primary-base, oklch(0.96 0.006 275)));
+  --vi-settings-ink-muted: var(--vi-ink-secondary, var(--vi-colors-text-content-secondary-base, oklch(0.82 0.010 275)));
+  --vi-settings-border-subtle: var(--vi-border-subtle, oklch(1 0 0 / 0.08));
+  --vi-settings-border: var(--vi-border-interactive, oklch(0.56 0.020 275));
+  --vi-settings-border-strong: var(--vi-border-strong, oklch(0.68 0.022 275));
+  --vi-settings-accent: var(--vi-accent-focus, oklch(0.66 0.220 292.7));
   --vi-settings-accent-ink: var(--vi-accent-ink, oklch(0.78 0.160 292.7));
   --vi-settings-accent-solid: var(--vi-accent-solid, oklch(0.56 0.230 292.7));
   --vi-settings-accent-on-solid: var(--vi-accent-on-solid, oklch(0.99 0.002 275));
   --vi-settings-accent-border: var(--vi-accent-border, oklch(0.62 0.160 292.7));
-  --vi-settings-accent-soft: var(--vi-accent-soft, oklch(0.606 0.25 292.7 / 0.14));
+  --vi-settings-accent-soft: var(--vi-accent-soft, oklch(0.66 0.220 292.7 / 0.14));
   --vi-settings-danger-border: oklch(0.645 0.246 16.4);
   --vi-settings-danger-bg: oklch(0.205 0.036 16.4);
   --vi-settings-status-success: oklch(0.696 0.17 162.5);
@@ -43,21 +44,22 @@
 [data-theme="light"],
 [data-theme="light"] .vi-settings-scope,
 .vi-settings-scope[data-theme="light"] {
-  --vi-settings-bg: var(--vi-colors-surface-background-primary-base, oklch(0.984 0.003 247));
-  --vi-settings-rail-bg: var(--vi-colors-surface-background-secondary-base, oklch(1 0 0));
-  --vi-settings-pane-bg: var(--vi-colors-surface-background-primary-base, oklch(0.984 0.003 247));
-  --vi-settings-card-bg: var(--vi-colors-surface-background-secondary-base, oklch(1 0 0));
-  --vi-settings-row-hover: var(--vi-colors-surface-background-tertiary-base, oklch(0.961 0.005 247));
-  --vi-settings-ink: var(--vi-colors-text-content-primary-base, oklch(0.208 0.042 265.7));
-  --vi-settings-ink-muted: var(--vi-colors-text-content-secondary-base, oklch(0.446 0.043 257.3));
-  --vi-settings-border: oklch(0.555 0.024 260);
-  --vi-settings-border-strong: oklch(0.495 0.032 260);
-  --vi-settings-accent: var(--vi-accent-focus, oklch(0.491 0.27 292.6));
+  --vi-settings-bg: var(--vi-surface-canvas, oklch(0.95 0.007 275));
+  --vi-settings-rail-bg: var(--vi-surface-shell, oklch(0.975 0.005 275));
+  --vi-settings-pane-bg: var(--vi-surface-canvas, oklch(0.95 0.007 275));
+  --vi-settings-card-bg: var(--vi-surface-card, oklch(1 0 275));
+  --vi-settings-row-hover: var(--vi-surface-elevated, oklch(0.92 0.009 275));
+  --vi-settings-ink: var(--vi-ink-primary, oklch(0.16 0.020 275));
+  --vi-settings-ink-muted: var(--vi-ink-secondary, oklch(0.32 0.020 275));
+  --vi-settings-border-subtle: var(--vi-border-subtle, oklch(0.16 0.02 275 / 0.14));
+  --vi-settings-border: var(--vi-border-interactive, oklch(0.48 0.025 275));
+  --vi-settings-border-strong: var(--vi-border-strong, oklch(0.36 0.025 275));
+  --vi-settings-accent: var(--vi-accent-focus, oklch(0.46 0.240 292.7));
   --vi-settings-accent-ink: var(--vi-accent-ink, oklch(0.44 0.235 292.7));
   --vi-settings-accent-solid: var(--vi-accent-solid, oklch(0.46 0.240 292.7));
   --vi-settings-accent-on-solid: var(--vi-accent-on-solid, oklch(0.99 0.002 275));
   --vi-settings-accent-border: var(--vi-accent-border, oklch(0.46 0.180 292.7));
-  --vi-settings-accent-soft: var(--vi-accent-soft, oklch(0.491 0.27 292.6 / 0.09));
+  --vi-settings-accent-soft: var(--vi-accent-soft, oklch(0.46 0.240 292.7 / 0.10));
   --vi-settings-danger-border: oklch(0.50 0.21 16.4);
   --vi-settings-danger-bg: oklch(0.965 0.016 16.4);
   --vi-settings-status-success: oklch(0.48 0.14 162);
@@ -70,8 +72,16 @@
 [data-theme="high-contrast"],
 [data-theme="high-contrast"] .vi-settings-scope,
 .vi-settings-scope[data-theme="high-contrast"] {
-  --vi-settings-border: oklch(0.74 0.020 275);
-  --vi-settings-border-strong: oklch(0.88 0.018 275);
+  --vi-settings-bg: var(--vi-surface-canvas, oklch(0.06 0.008 275));
+  --vi-settings-rail-bg: var(--vi-surface-shell, oklch(0.09 0.010 275));
+  --vi-settings-pane-bg: var(--vi-surface-canvas, oklch(0.06 0.008 275));
+  --vi-settings-card-bg: var(--vi-surface-card, oklch(0.12 0.012 275));
+  --vi-settings-row-hover: var(--vi-surface-elevated, oklch(0.16 0.014 275));
+  --vi-settings-ink: var(--vi-ink-primary, oklch(0.99 0.002 275));
+  --vi-settings-ink-muted: var(--vi-ink-secondary, oklch(0.88 0.008 275));
+  --vi-settings-border-subtle: var(--vi-border-subtle, oklch(1 0 0 / 0.28));
+  --vi-settings-border: var(--vi-border-interactive, oklch(0.74 0.020 275));
+  --vi-settings-border-strong: var(--vi-border-strong, oklch(0.88 0.018 275));
   --vi-settings-accent: var(--vi-accent-focus, oklch(0.80 0.200 292));
   --vi-settings-accent-ink: var(--vi-accent-ink, oklch(0.86 0.150 292.7));
   --vi-settings-accent-solid: var(--vi-accent-solid, oklch(0.42 0.240 292.7));
@@ -80,6 +90,10 @@
   --vi-settings-accent-soft: var(--vi-accent-soft, oklch(0.80 0.200 292 / 0.18));
 }
 
+[data-theme="high-contrast"] .vi-settings-shell,
+.vi-settings-scope[data-theme="high-contrast"] .vi-settings-shell,
+[data-theme="high-contrast"] .vi-settings-rail,
+.vi-settings-scope[data-theme="high-contrast"] .vi-settings-rail,
 [data-theme="high-contrast"] .vi-settings-card,
 .vi-settings-scope[data-theme="high-contrast"] .vi-settings-card,
 [data-theme="high-contrast"] .vi-settings-identity,
@@ -174,7 +188,7 @@
   display: grid;
   grid-template-columns: minmax(13.5rem, 16.5rem) minmax(0, 1fr);
   background-color: var(--vi-settings-pane-bg);
-  border: 0.0625rem solid var(--vi-settings-border);
+  border: 0.0625rem solid var(--vi-settings-border-subtle);
   border-radius: var(--vi-settings-radius-card);
   overflow: hidden;
   min-block-size: clamp(28rem, 70dvh, 48rem);
@@ -186,7 +200,7 @@
   gap: 0.75rem;
   padding: 1rem;
   background-color: var(--vi-settings-rail-bg);
-  border-inline-end: 0.0625rem solid var(--vi-settings-border);
+  border-inline-end: 0.0625rem solid var(--vi-settings-border-subtle);
   overflow-y: auto;
   overscroll-behavior: contain;
 }
@@ -559,8 +573,15 @@
 }
 
 .vi-settings-btn--primary {
+  border-color: var(--vi-settings-accent-border);
+  background-color: var(--vi-settings-accent-solid);
+  color: var(--vi-settings-accent-on-solid);
+}
+
+.vi-settings-btn--primary:hover {
   border-color: var(--vi-settings-accent);
-  background-color: var(--vi-settings-row-hover);
+  background-color: color-mix(in oklch, var(--vi-settings-accent-solid) 86%, var(--vi-settings-accent));
+  color: var(--vi-settings-accent-on-solid);
 }
 
 .vi-settings-btn--danger {

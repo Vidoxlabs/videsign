@@ -6,6 +6,7 @@
   const embeddedHosts = new WeakSet();
   const drafts = new WeakMap();
   const menuTriggers = new WeakMap();
+  const boundScopes = new WeakSet();
   const rootSelector = '[data-plugin-manager], [data-plugin-example]';
   const mountSelector = rootSelector + ', [data-plugin-embed]';
   const labels = { attention: 'Needs attention', connected: 'Connected', catalog: 'Not connected' };
@@ -452,7 +453,11 @@
         dialog.remove();
         trigger.focus();
       }, { once: true });
-      document.body.append(dialog);
+      const rootNode = trigger.getRootNode?.();
+      const host = typeof ShadowRoot !== 'undefined' && rootNode instanceof ShadowRoot
+        ? (rootNode.querySelector('.vi-specimen-root') ?? rootNode)
+        : document.body
+      host.append(dialog);
       await init(manager, trigger.dataset.pluginLaunch === 'skills' ? 'skills' : undefined);
       if (!trigger.isConnected) {
         dialog.remove();
@@ -484,37 +489,6 @@
     }
   }
 
-  document.querySelectorAll(mountSelector).forEach((node) => { void mount(node); });
-  new MutationObserver((mutations) => {
-    for (const mutation of mutations) {
-      for (const node of mutation.addedNodes) {
-        if (node.nodeType !== Node.ELEMENT_NODE) continue;
-        if (node.matches(mountSelector)) void mount(node);
-        node.querySelectorAll(mountSelector).forEach((child) => { void mount(child); });
-      }
-    }
-  }).observe(document.body, { childList: true, subtree: true });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape') {
-      const menu = document.querySelector('.vi-plugin-menu:popover-open');
-      if (menu) {
-        event.preventDefault();
-        closeMenu(menu);
-      }
-      return;
-    }
-    const tab = event.target.closest?.('[data-plugin-type]');
-    if (!tab || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
-    const tabs = [...tab.closest('[role="tablist"]').querySelectorAll('[data-plugin-type]')];
-    const index = tabs.indexOf(tab);
-    const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
-      : (index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
-    event.preventDefault();
-    tabs[next].click();
-    tabs[next].focus();
-  });
-
   function updateField(event) {
     const control = event.target;
     const form = control.closest?.('[data-plugin-form]');
@@ -531,87 +505,131 @@
     }
   }
 
-  document.addEventListener('input', updateField);
-  document.addEventListener('change', (event) => {
-    const control = event.target;
-    if (control.closest?.('[data-plugin-form]')) updateField(event);
-    const root = control.closest?.(rootSelector);
-    const controller = controllers.get(root);
-    if (!controller) return;
-    if (control.matches('[data-plugin-default-policy]')) {
-      controller.policy = control.value;
-      root.querySelectorAll('[data-plugin-row][data-health="connected"]').forEach((row) => {
+  function bindScope(scope = document) {
+    if (!scope || boundScopes.has(scope)) return { destroy() {} };
+    boundScopes.add(scope);
+    const tree = scope === document ? document : scope;
+    scope.querySelectorAll(mountSelector).forEach((node) => { void mount(node); });
+
+    tree.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        const menu = tree.querySelector('.vi-plugin-menu:popover-open');
+        if (menu) {
+          event.preventDefault();
+          closeMenu(menu);
+        }
+        return;
+      }
+      const tab = event.target.closest?.('[data-plugin-type]');
+      if (!tab || !['ArrowRight', 'ArrowLeft', 'Home', 'End'].includes(event.key)) return;
+      const tabs = [...tab.closest('[role="tablist"]').querySelectorAll('[data-plugin-type]')];
+      const index = tabs.indexOf(tab);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1
+        : (index + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length;
+      event.preventDefault();
+      tabs[next].click();
+      tabs[next].focus();
+    });
+
+    tree.addEventListener('input', updateField);
+    tree.addEventListener('change', (event) => {
+      const control = event.target;
+      if (control.closest?.('[data-plugin-form]')) updateField(event);
+      const root = control.closest?.(rootSelector);
+      const controller = controllers.get(root);
+      if (!controller) return;
+      if (control.matches('[data-plugin-default-policy]')) {
+        controller.policy = control.value;
+        root.querySelectorAll('[data-plugin-row][data-health="connected"]').forEach((row) => {
+          const record = controller.records.find((entry) => entry.id === row.dataset.pluginId);
+          renderToolBindings(controller, row, record);
+        });
+        receipt(root, 'Default policy saved · ' + control.selectedOptions[0].textContent);
+      } else if (control.matches('[data-plugin-permission]')) {
+        const row = control.closest('[data-plugin-row]');
         const record = controller.records.find((entry) => entry.id === row.dataset.pluginId);
+        record.permission = control.value;
         renderToolBindings(controller, row, record);
-      });
-      receipt(root, 'Default policy saved · ' + control.selectedOptions[0].textContent);
-    } else if (control.matches('[data-plugin-permission]')) {
-      const row = control.closest('[data-plugin-row]');
-      const record = controller.records.find((entry) => entry.id === row.dataset.pluginId);
-      record.permission = control.value;
-      renderToolBindings(controller, row, record);
-      receipt(root, 'Permission saved for ' + record.name + ' · ' + control.selectedOptions[0].textContent);
-    }
-  });
+        receipt(root, 'Permission saved for ' + record.name + ' · ' + control.selectedOptions[0].textContent);
+      }
+    });
 
-  document.addEventListener('submit', (event) => {
-    if (!event.target.matches('[data-plugin-form]')) return;
-    event.preventDefault();
-    save(event.target);
-  });
+    tree.addEventListener('submit', (event) => {
+      if (!event.target.matches?.('[data-plugin-form]')) return;
+      event.preventDefault();
+      save(event.target);
+    });
 
-  document.addEventListener('click', (event) => {
-    const button = event.target.closest?.('button');
-    if (!button) return;
-    const root = button.closest(rootSelector);
-    if (button.hasAttribute('data-plugin-launch')) {
-      void launchManager(button).catch(() => {
-        const status = document.createElement('p');
-        status.setAttribute('role', 'status');
-        status.textContent = 'The connector manager could not be loaded.';
-        button.after(status);
-      });
-      return;
-    }
-    const controller = controllers.get(root);
-    if (!controller) return;
-    const row = button.closest('[data-plugin-row]');
-    const record = row && controller.records.find((entry) => entry.id === row.dataset.pluginId);
-    const data = button.dataset;
-    if (data.pluginType || data.pluginOwnership || data.pluginCategory) {
-      const key = data.pluginType ? 'type' : data.pluginOwnership ? 'ownership' : 'category';
-      controller.filters[key] = button.getAttribute('data-plugin-' + key);
-      syncFilters(controller);
-    } else if ('pluginReset' in data || 'pluginBrowse' in data) {
-      Object.assign(controller.filters, { type: 'all', ownership: 'pluginBrowse' in data ? 'catalog' : 'installed', category: 'all', query: '' });
-      const search = root.querySelector('[data-plugin-search]');
-      search.value = '';
-      syncFilters(controller);
-      search.focus();
-    } else if ('pluginOpenDrawer' in data || 'pluginEdit' in data) {
-      if (record) closeMenu(button.closest('[data-plugin-menu]'), false);
-      void openDrawer(controller, button, record || null).catch(() => { receipt(root, 'The custom connector drawer could not be loaded.'); });
-    } else if ('pluginCloseDrawer' in data) {
-      button.closest('dialog').close();
-    } else if ('pluginTest' in data) {
-      testConnection(button.closest('form'));
-    } else if ('pluginOverflow' in data) {
-      toggleMenu(row, button);
-    } else if ('pluginInspect' in data) {
-      closeMenu(button.closest('[data-plugin-menu]'), false);
-      const tools = row.querySelector('[data-plugin-tools]');
-      tools.open = true;
-      tools.querySelector('summary').focus();
-    } else if ('pluginAction' in data || 'pluginDisconnect' in data) {
-      if ('pluginDisconnect' in data) closeMenu(button.closest('[data-plugin-menu]'), false);
-      const reconnect = record.health === 'attention';
-      const connected = 'pluginAction' in data;
-      record.health = connected ? 'connected' : 'catalog';
-      if (reconnect) record.description = record.readyDescription;
-      render(controller);
-      receipt(root, record.name + (reconnect ? ' reconnected' : connected ? ' connected' : ' disconnected') + ' in the preview.');
-      const replacement = root.querySelector('[data-plugin-id="' + record.id + '"] :is([data-plugin-permission], [data-plugin-action]):not([hidden])');
-      (replacement ?? root.querySelector('[data-plugin-search]'))?.focus();
-    }
-  });
+    tree.addEventListener('click', (event) => {
+      const button = event.target.closest?.('button');
+      if (!button) return;
+      const root = button.closest(rootSelector);
+      if (button.hasAttribute('data-plugin-launch')) {
+        void launchManager(button).catch(() => {
+          const status = document.createElement('p');
+          status.setAttribute('role', 'status');
+          status.textContent = 'The connector manager could not be loaded.';
+          button.after(status);
+        });
+        return;
+      }
+      const controller = controllers.get(root);
+      if (!controller) return;
+      const row = button.closest('[data-plugin-row]');
+      const record = row && controller.records.find((entry) => entry.id === row.dataset.pluginId);
+      const data = button.dataset;
+      if (data.pluginType || data.pluginOwnership || data.pluginCategory) {
+        const key = data.pluginType ? 'type' : data.pluginOwnership ? 'ownership' : 'category';
+        controller.filters[key] = button.getAttribute('data-plugin-' + key);
+        syncFilters(controller);
+      } else if ('pluginReset' in data || 'pluginBrowse' in data) {
+        Object.assign(controller.filters, { type: 'all', ownership: 'pluginBrowse' in data ? 'catalog' : 'installed', category: 'all', query: '' });
+        const search = root.querySelector('[data-plugin-search]');
+        search.value = '';
+        syncFilters(controller);
+        search.focus();
+      } else if ('pluginOpenDrawer' in data || 'pluginEdit' in data) {
+        if (record) closeMenu(button.closest('[data-plugin-menu]'), false);
+        void openDrawer(controller, button, record || null).catch(() => { receipt(root, 'The custom connector drawer could not be loaded.'); });
+      } else if ('pluginCloseDrawer' in data) {
+        button.closest('dialog').close();
+      } else if ('pluginTest' in data) {
+        testConnection(button.closest('form'));
+      } else if ('pluginOverflow' in data) {
+        toggleMenu(row, button);
+      } else if ('pluginInspect' in data) {
+        closeMenu(button.closest('[data-plugin-menu]'), false);
+        const tools = row.querySelector('[data-plugin-tools]');
+        tools.open = true;
+        tools.querySelector('summary').focus();
+      } else if ('pluginAction' in data || 'pluginDisconnect' in data) {
+        if ('pluginDisconnect' in data) closeMenu(button.closest('[data-plugin-menu]'), false);
+        const reconnect = record.health === 'attention';
+        const connected = 'pluginAction' in data;
+        record.health = connected ? 'connected' : 'catalog';
+        if (reconnect) record.description = record.readyDescription;
+        render(controller);
+        receipt(root, record.name + (reconnect ? ' reconnected' : connected ? ' connected' : ' disconnected') + ' in the preview.');
+        const replacement = root.querySelector('[data-plugin-id="' + record.id + '"] :is([data-plugin-permission], [data-plugin-action]):not([hidden])');
+        (replacement ?? root.querySelector('[data-plugin-search]'))?.focus();
+      }
+    });
+
+    return { destroy() {} };
+  }
+
+  bindScope(document);
+  if (document.body) {
+    new MutationObserver((mutations) => {
+      for (const mutation of mutations) {
+        for (const node of mutation.addedNodes) {
+          if (node.nodeType !== Node.ELEMENT_NODE) continue;
+          if (node.matches(mountSelector)) void mount(node);
+          node.querySelectorAll(mountSelector).forEach((child) => { void mount(child); });
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  window.ViPluginsPreview = { initPluginsPreview: bindScope };
 })();

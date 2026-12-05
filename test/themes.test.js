@@ -450,3 +450,52 @@ test('emitThemeCSS emits zero-hex VWXYZ palette variables across dark, light, an
     }
   }
 });
+
+test('consolidated suites adopt --vi-accent-* palette axis and --vi-surface-* stepped tonal elevation cleanly', () => {
+  const tokensCss = fs.readFileSync(path.join(root, 'dist', 'tokens.css'), 'utf8');
+  const themesCss = fs.readFileSync(path.join(root, 'dist', 'themes.css'), 'utf8');
+  const glassCss = fs.readFileSync(path.join(root, 'dist', 'glass.css'), 'utf8');
+
+  assert.match(tokensCss, /--vi-chat-focus-ring:\s*var\(--vi-accent-focus,\s*var\(--vi-colors-border-chat-focus-base\)\);/);
+  assert.match(tokensCss, /--vi-graph-canvas:\s*var\(--vi-surface-canvas,\s*var\(--vi-colors-surface-graph-canvas-base\)\);/);
+  assert.match(tokensCss, /--vi-plugin-surface:\s*var\(--vi-surface-canvas,\s*var\(--vi-colors-surface-plugin-surface-base\)\);/);
+
+  assert.match(themesCss, /--vi-accent-border:\s*color-mix\(in oklab,/);
+  assert.doesNotMatch(themesCss, /--vi-accent-border:\s*color-mix\(in oklch,/);
+  assert.match(glassCss, /:where\(\[data-glass="opaque"\]\) \.vi-glass,/);
+
+  for (const palette of ['violet', 'wisteria', 'xylia', 'yarrow', 'zinnia']) {
+    for (const prefix of [
+      `:root[data-palette="${palette}"]`,
+      `:root[data-theme="light"][data-palette="${palette}"]`,
+      `:root[data-theme="high-contrast"][data-palette="${palette}"]`,
+    ]) {
+      const start = themesCss.indexOf(prefix);
+      const block = themesCss.slice(start, themesCss.indexOf('}', start) + 1);
+      assert.ok(block.includes('--vi-chat-focus-ring: var(--vi-accent-focus);'), `${prefix} missing --vi-chat-focus-ring`);
+      assert.ok(block.includes('--vi-graph-focus: var(--vi-accent-focus);'), `${prefix} missing --vi-graph-focus`);
+      assert.ok(block.includes('--vi-colors-border-chat-focus-base: var(--vi-accent-focus);'), `${prefix} missing focus token override`);
+    }
+  }
+
+  for (const file of ['chat.css', 'plugins.css', 'memory-graph-explorer.css']) {
+    const css = fs.readFileSync(path.join(root, 'lib', file), 'utf8');
+    assert.match(css, /--vi-accent-focus\b/, `${file} must adopt --vi-accent-focus`);
+    assert.match(css, /--vi-accent-solid\b/, `${file} must adopt --vi-accent-solid`);
+    assert.match(css, /--vi-accent-on-solid\b/, `${file} must adopt --vi-accent-on-solid`);
+    assert.match(css, /--vi-accent-soft\b/, `${file} must adopt --vi-accent-soft`);
+    assert.match(css, /--vi-accent-border\b/, `${file} must adopt --vi-accent-border`);
+  }
+
+  const chatCss = fs.readFileSync(path.join(root, 'lib', 'chat.css'), 'utf8');
+  assert.doesNotMatch(chatCss, /--vi-colors-surface-accent-violet-hover/, 'lib/chat.css must not hardcode violet hover');
+  assert.match(chatCss, /\.vi-chat-stage\s+\.vi-composer\b/, 'lib/chat.css keeps .vi-composer scoped');
+
+  for (const file of ['chat.css', 'plugins.css', 'memory-graph-explorer.css', 'docs-portal.css', 'settings-surface.css']) {
+    const css = fs.readFileSync(path.join(root, 'lib', file), 'utf8');
+    for (const tier of ['--vi-surface-canvas', '--vi-surface-shell', '--vi-surface-card', '--vi-surface-elevated']) {
+      assert.ok(css.includes(tier), `${file} must adopt ${tier}`);
+    }
+    assert.match(css, /\[data-theme="high-contrast"\]/, `${file} must explicitly support high-contrast mode`);
+  }
+});

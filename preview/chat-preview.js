@@ -5,7 +5,17 @@
   const panelState = new WeakMap();
   const menuTriggers = new WeakMap();
   const pendingTurns = new WeakMap();
+  const boundScopes = new WeakSet();
+  const activeScopes = new Set();
   const nativeFieldSizing = CSS.supports('field-sizing', 'content');
+
+  function findById(node, id) {
+    if (!id) return null;
+    const tree = node?.getRootNode?.() ?? document;
+    return tree.getElementById?.(id)
+      ?? tree.querySelector?.('[id="' + CSS.escape(id) + '"]')
+      ?? document.getElementById(id);
+  }
 
   function stageFor(root) {
     return root.matches('[data-chat-stage]') ? root : root.querySelector('[data-chat-stage]');
@@ -330,202 +340,243 @@
     }
   }
 
-  document.querySelectorAll(rootSelector).forEach(init);
-  new MutationObserver((records) => {
-    for (const record of records) {
-      for (const node of record.addedNodes) {
-        if (node.nodeType !== Node.ELEMENT_NODE) continue;
-        if (node.matches(rootSelector)) init(node);
-        node.querySelectorAll(rootSelector).forEach(init);
+  function handleBeforeToggle(event) {
+    const menu = event.composedPath?.()[0] ?? event.target;
+    if (event.newState !== 'open' || !menu.matches?.('.vi-chat-menu')) return;
+    const trigger = event.source ?? menuTriggers.get(menu);
+    if (!trigger) return;
+    menuTriggers.set(menu, trigger);
+    const bounds = trigger.getBoundingClientRect();
+    const above = bounds.bottom > window.innerHeight / 2;
+    menu.dataset.placement = above ? 'above' : 'below';
+    menu.style.setProperty('--vi-chat-menu-left', bounds.left + 'px');
+    menu.style.setProperty('--vi-chat-menu-top', (above ? bounds.top : bounds.bottom) + 'px');
+  }
+
+  function bindScope(scope = document) {
+    if (!scope || boundScopes.has(scope)) return { destroy() {} };
+    boundScopes.add(scope);
+    activeScopes.add(scope);
+    const targetNode = scope === document ? document : scope;
+    scope.querySelectorAll(rootSelector).forEach(init);
+
+    targetNode.addEventListener('beforetoggle', handleBeforeToggle, true);
+
+    targetNode.addEventListener('input', (event) => {
+      const control = event.target;
+      if (control.matches?.('[data-chat-input]')) syncInput(control);
+      if (control.matches?.('[data-chat-search]')) {
+        const query = control.value.trim().toLowerCase();
+        const menu = control.closest('[popover]');
+        const results = [...menu.querySelectorAll('[data-chat-search-result]')];
+        results.forEach((result) => { result.hidden = !result.textContent.toLowerCase().includes(query); });
+        menu.querySelector('[data-chat-search-empty]').hidden = results.some((result) => !result.hidden);
       }
-    }
-  }).observe(document.body, { childList: true, subtree: true });
+    });
 
-  document.addEventListener('input', (event) => {
-    const control = event.target;
-    if (control.matches('[data-chat-input]')) syncInput(control);
-    if (control.matches('[data-chat-search]')) {
-      const query = control.value.trim().toLowerCase();
-      const menu = control.closest('[popover]');
-      const results = [...menu.querySelectorAll('[data-chat-search-result]')];
-      results.forEach((result) => { result.hidden = !result.textContent.toLowerCase().includes(query); });
-      menu.querySelector('[data-chat-search-empty]').hidden = results.some((result) => !result.hidden);
-    }
-  });
-
-  window.addEventListener('resize', () => {
-    if (!nativeFieldSizing) document.querySelectorAll('[data-chat-input]').forEach(syncInput);
-  });
-
-  document.addEventListener('submit', (event) => {
-    if (!event.target.matches('[data-chat-composer]')) return;
-    event.preventDefault();
-    const stage = event.target.closest('[data-chat-stage]');
-    const input = event.target.querySelector('[data-chat-input]');
-    if (pendingTurns.has(stage)) {
-      settleTurn(stage, true);
-      input.focus();
-    } else {
-      send(stage, input);
-    }
-  });
-
-  document.addEventListener('keydown', (event) => {
-    const escapeMenu = event.key === 'Escape' ? document.querySelector('.vi-chat-menu:popover-open') : null;
-    const workspaceSearch = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
-    const root = escapeMenu?.closest(rootSelector)
-      ?? event.target.closest?.(rootSelector)
-      ?? (workspaceSearch && !document.querySelector(':modal') ? document.querySelector('[data-chat-workspace]') : null);
-    if (!root || event.isComposing || event.defaultPrevented) return;
-    const stage = stageFor(root);
-    const panels = panelState.get(root);
-    const activeMenu = root.querySelector('[popover]:popover-open');
-    if (event.key === 'Escape') {
-      if (activeMenu) {
-        event.preventDefault();
-        closeMenu(activeMenu, true);
-      } else if (root.querySelector(':modal')) {
-        return;
-      } else if (stage.matches('dialog[open]')) {
-        event.preventDefault();
-        toggleDock(root, false);
-      } else if (panels?.inspector || panels?.railMobile) {
-        event.preventDefault();
-        setPanel(root, panels.inspector ? 'inspector' : 'rail', false);
+    targetNode.addEventListener('submit', (event) => {
+      if (!event.target.matches?.('[data-chat-composer]')) return;
+      event.preventDefault();
+      const stage = event.target.closest('[data-chat-stage]');
+      const input = event.target.querySelector('[data-chat-input]');
+      if (pendingTurns.has(stage)) {
+        settleTurn(stage, true);
+        input.focus();
+      } else {
+        send(stage, input);
       }
-      return;
-    }
-    if (panels && workspaceSearch) {
-      event.preventDefault();
-      const trigger = root.querySelector('[data-chat-search-trigger]');
-      if (!trigger.getClientRects().length) setPanel(root, 'rail', true);
-      const menu = document.getElementById(trigger.getAttribute('popovertarget'));
-      openMenu(menu, trigger);
-      menu.querySelector('input').focus();
-      return;
-    }
+    });
 
-    const modalPanel = root.querySelector('[data-chat-panel][aria-modal="true"]');
-    if (event.key === 'Tab' && modalPanel && !activeMenu && !root.querySelector(':modal')) {
-      const targets = [...modalPanel.querySelectorAll('button, summary, a, input')]
-        .filter((element) => !element.disabled && element.getClientRects().length);
-      const first = targets[0];
-      const last = targets.at(-1);
-      if (event.shiftKey ? document.activeElement === first : document.activeElement === last) {
-        event.preventDefault();
-        (event.shiftKey ? last : first)?.focus();
-      }
-    }
-
-    const input = event.target;
-    if (!input.matches?.('[data-chat-input]') || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.key === 'Enter' && !event.shiftKey) {
-      event.preventDefault();
-      if (pendingTurns.has(stage) || input.value.trim()) input.form.requestSubmit();
-    } else if (event.key === '/' && !input.value) {
-      event.preventDefault();
-      const menu = document.getElementById(stage.dataset.chatSkills);
-      openMenu(menu, input);
-      menu.querySelector('button').focus();
-    }
-  });
-
-  document.addEventListener('click', async (event) => {
-    const root = event.target.closest(rootSelector);
-    if (!root) return;
-    const stage = stageFor(root);
-    if (event.target.closest('.vi-chat-skip')) {
-      event.preventDefault();
-      stage.focus();
-      return;
-    }
-    const input = stage.querySelector('[data-chat-input]');
-    const button = event.target.closest('button');
-    if (event.target.matches('[data-chat-scrim]')) {
-      setPanel(root, panelState.get(root).inspector ? 'inspector' : 'rail', false);
-    }
-    if (!button) return;
-    const menuId = button.getAttribute('popovertarget');
-    if (menuId) menuTriggers.set(document.getElementById(menuId), button);
-    const data = button.dataset;
-
-    if (data.chatSession) {
-      const menu = button.closest('[popover]');
-      if (menu) closeMenu(menu);
-      selectSession(root, data.chatSession === 'active', button);
-    } else if (data.chatSeat || data.chatRecipient) {
-      chooseRecipient(stage, button);
-    } else if (data.chatSlot) {
-      chooseSlot(stage, button);
-    } else if ('chatThink' in data) {
-      const think = button.getAttribute('aria-pressed') !== 'true';
-      button.setAttribute('aria-pressed', String(think));
-      button.querySelector('[data-chat-mode-label]').textContent = think ? 'Think' : 'Balanced';
-      button.title = think ? 'Think mode' : 'Balanced mode';
-      announce(stage, think ? 'Think mode on' : 'Balanced mode');
-    } else if (data.chatAttach || data.chatRemove) {
-      const entry = input.form.querySelector('[data-chat-attachment="' + (data.chatAttach ?? data.chatRemove) + '"]');
-      entry.hidden = data.chatRemove ? true : !entry.hidden;
-      syncAttachments(root, input.form);
-      if (data.chatRemove) input.focus();
-    } else if (data.chatPrompt) {
-      const menu = button.closest('[popover]');
-      if (menu) closeMenu(menu);
+    targetNode.addEventListener('keydown', (event) => {
+      const tree = scope === document ? document : scope;
+      const escapeMenu = event.key === 'Escape' ? tree.querySelector('.vi-chat-menu:popover-open') : null;
+      const workspaceSearch = (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k';
+      const root = escapeMenu?.closest(rootSelector)
+        ?? event.target.closest?.(rootSelector)
+        ?? (workspaceSearch && !tree.querySelector(':modal') ? tree.querySelector('[data-chat-workspace]') : null);
+      if (!root || event.isComposing || event.defaultPrevented) return;
+      const stage = stageFor(root);
       const panels = panelState.get(root);
-      if (panels?.railMobile) setPanel(root, 'rail', false, false);
-      input.value = data.chatPrompt;
-      syncInput(input);
-      input.focus();
-    } else if ('chatDockToggle' in data || 'chatDockClose' in data) {
-      toggleDock(root, !stage.open);
-    } else if (data.chatPanelToggle || data.chatPanelClose) {
-      const panel = data.chatPanelToggle ?? data.chatPanelClose;
-      setPanel(root, panel, Boolean(data.chatPanelToggle && button.getAttribute('aria-expanded') !== 'true'));
-    } else if (data.chatInspect) {
-      setPanel(root, 'inspector', true);
-      document.getElementById(data.chatInspect).scrollIntoView({ block: 'nearest' });
-    } else if (data.chatWorkspaceMode) {
-      const workspaceMode = data.chatWorkspaceMode === 'workspace';
-      root.querySelectorAll('[data-chat-workspace-mode]').forEach((choice) => {
-        choice.setAttribute('aria-pressed', String(choice === button));
-      });
-      root.querySelector('[data-chat-workspace-context]').hidden = !workspaceMode;
-      root.querySelector('[data-chat-panel-toggle="inspector"]').hidden = !workspaceMode;
-      if (!workspaceMode) setPanel(root, 'inspector', false, false);
-    } else if (data.chatDialogOpen) {
-      button.focus();
-      document.getElementById(data.chatDialogOpen).showModal();
-    } else if ('chatDialogClose' in data) {
-      button.closest('dialog').close();
-    } else if (data.chatApprovalResult) {
-      const card = button.closest('[data-chat-approval]');
-      const receipt = card.querySelector('[data-chat-approval-receipt]');
-      card.querySelector('[data-chat-approval-request]').hidden = true;
-      receipt.hidden = false;
-      receipt.textContent = data.chatApprovalResult + ' in this preview.';
-      receipt.focus();
-    } else if ('chatRetry' in data) {
-      const turn = button.closest('article');
-      let previous = turn.previousElementSibling;
-      while (previous && !previous.matches('.vi-chat-turn--user')) previous = previous.previousElementSibling;
-      const bubble = previous?.querySelector('.vi-chat-bubble');
-      if (bubble) {
-        input.value = bubble.dataset.chatUtterance ?? bubble.lastChild.textContent.trim();
+      const activeMenu = root.querySelector('[popover]:popover-open');
+      if (event.key === 'Escape') {
+        if (activeMenu) {
+          event.preventDefault();
+          closeMenu(activeMenu, true);
+        } else if (root.querySelector(':modal')) {
+          return;
+        } else if (stage.matches('dialog[open]')) {
+          event.preventDefault();
+          toggleDock(root, false);
+        } else if (panels?.inspector || panels?.railMobile) {
+          event.preventDefault();
+          setPanel(root, panels.inspector ? 'inspector' : 'rail', false);
+        }
+        return;
+      }
+      if (panels && workspaceSearch) {
+        event.preventDefault();
+        const trigger = root.querySelector('[data-chat-search-trigger]');
+        if (!trigger.getClientRects().length) setPanel(root, 'rail', true);
+        const menu = findById(root, trigger.getAttribute('popovertarget'));
+        openMenu(menu, trigger);
+        menu.querySelector('input').focus();
+        return;
+      }
+
+      const modalPanel = root.querySelector('[data-chat-panel][aria-modal="true"]');
+      const activeRoot = root.getRootNode?.() ?? document;
+      if (event.key === 'Tab' && modalPanel && !activeMenu && !root.querySelector(':modal')) {
+        const targets = [...modalPanel.querySelectorAll('button, summary, a, input')]
+          .filter((element) => !element.disabled && element.getClientRects().length);
+        const first = targets[0];
+        const last = targets.at(-1);
+        if (event.shiftKey ? activeRoot.activeElement === first : activeRoot.activeElement === last) {
+          event.preventDefault();
+          (event.shiftKey ? last : first)?.focus();
+        }
+      }
+
+      const input = event.target;
+      if (!input.matches?.('[data-chat-input]') || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === 'Enter' && !event.shiftKey) {
+        event.preventDefault();
+        if (pendingTurns.has(stage) || input.value.trim()) input.form.requestSubmit();
+      } else if (event.key === '/' && !input.value) {
+        event.preventDefault();
+        const menu = findById(stage, stage.dataset.chatSkills);
+        openMenu(menu, input);
+        menu.querySelector('button').focus();
+      }
+    });
+
+    targetNode.addEventListener('click', async (event) => {
+      const root = event.target.closest?.(rootSelector);
+      if (!root) return;
+      const stage = stageFor(root);
+      if (event.target.closest('.vi-chat-skip')) {
+        event.preventDefault();
+        stage.focus();
+        return;
+      }
+      const input = stage.querySelector('[data-chat-input]');
+      const button = event.target.closest('button');
+      if (event.target.matches('[data-chat-scrim]')) {
+        setPanel(root, panelState.get(root).inspector ? 'inspector' : 'rail', false);
+      }
+      if (!button) return;
+      const menuId = button.getAttribute('popovertarget');
+      if (menuId) menuTriggers.set(findById(root, menuId), button);
+      const data = button.dataset;
+
+      if (data.chatSession) {
+        const menu = button.closest('[popover]');
+        if (menu) closeMenu(menu);
+        selectSession(root, data.chatSession === 'active', button);
+      } else if (data.chatSeat || data.chatRecipient) {
+        chooseRecipient(stage, button);
+      } else if (data.chatSlot) {
+        chooseSlot(stage, button);
+      } else if ('chatThink' in data) {
+        const think = button.getAttribute('aria-pressed') !== 'true';
+        button.setAttribute('aria-pressed', String(think));
+        button.querySelector('[data-chat-mode-label]').textContent = think ? 'Think' : 'Balanced';
+        button.title = think ? 'Think mode' : 'Balanced mode';
+        announce(stage, think ? 'Think mode on' : 'Balanced mode');
+      } else if (data.chatAttach || data.chatRemove) {
+        const entry = input.form.querySelector('[data-chat-attachment="' + (data.chatAttach ?? data.chatRemove) + '"]');
+        entry.hidden = data.chatRemove ? true : !entry.hidden;
+        syncAttachments(root, input.form);
+        if (data.chatRemove) input.focus();
+      } else if (data.chatPrompt) {
+        const menu = button.closest('[popover]');
+        if (menu) closeMenu(menu);
+        const panels = panelState.get(root);
+        if (panels?.railMobile) setPanel(root, 'rail', false, false);
+        input.value = data.chatPrompt;
         syncInput(input);
         input.focus();
-        input.form.requestSubmit();
+      } else if ('chatDockToggle' in data || 'chatDockClose' in data) {
+        toggleDock(root, !stage.open);
+      } else if (data.chatPanelToggle || data.chatPanelClose) {
+        const panel = data.chatPanelToggle ?? data.chatPanelClose;
+        setPanel(root, panel, Boolean(data.chatPanelToggle && button.getAttribute('aria-expanded') !== 'true'));
+      } else if (data.chatInspect) {
+        setPanel(root, 'inspector', true);
+        findById(root, data.chatInspect)?.scrollIntoView({ block: 'nearest' });
+      } else if (data.chatWorkspaceMode) {
+        const workspaceMode = data.chatWorkspaceMode === 'workspace';
+        root.querySelectorAll('[data-chat-workspace-mode]').forEach((choice) => {
+          choice.setAttribute('aria-pressed', String(choice === button));
+        });
+        root.querySelector('[data-chat-workspace-context]').hidden = !workspaceMode;
+        root.querySelector('[data-chat-panel-toggle="inspector"]').hidden = !workspaceMode;
+        if (!workspaceMode) setPanel(root, 'inspector', false, false);
+      } else if (data.chatDialogOpen) {
+        button.focus();
+        findById(root, data.chatDialogOpen)?.showModal();
+      } else if ('chatDialogClose' in data) {
+        button.closest('dialog').close();
+      } else if (data.chatApprovalResult) {
+        const card = button.closest('[data-chat-approval]');
+        const receipt = card.querySelector('[data-chat-approval-receipt]');
+        card.querySelector('[data-chat-approval-request]').hidden = true;
+        receipt.hidden = false;
+        receipt.textContent = data.chatApprovalResult + ' in this preview.';
+        receipt.focus();
+      } else if ('chatRetry' in data) {
+        const turn = button.closest('article');
+        let previous = turn.previousElementSibling;
+        while (previous && !previous.matches('.vi-chat-turn--user')) previous = previous.previousElementSibling;
+        const bubble = previous?.querySelector('.vi-chat-bubble');
+        if (bubble) {
+          input.value = bubble.dataset.chatUtterance ?? bubble.lastChild.textContent.trim();
+          syncInput(input);
+          input.focus();
+          input.form.requestSubmit();
+        }
+      } else if ('chatCopy' in data) {
+        const text = button.closest('article').querySelector('.vi-chat-prose').innerText;
+        try {
+          await navigator.clipboard.writeText(text);
+          announce(stage, 'Reply copied');
+          button.textContent = 'Copied';
+        } catch {
+          announce(stage, 'Clipboard unavailable');
+          button.textContent = 'Copy unavailable';
+        }
+        window.setTimeout(() => { button.textContent = 'Copy'; }, 1600);
       }
-    } else if ('chatCopy' in data) {
-      const text = button.closest('article').querySelector('.vi-chat-prose').innerText;
-      try {
-        await navigator.clipboard.writeText(text);
-        announce(stage, 'Reply copied');
-        button.textContent = 'Copied';
-      } catch {
-        announce(stage, 'Clipboard unavailable');
-        button.textContent = 'Copy unavailable';
+    });
+
+    return {
+      destroy() {
+        activeScopes.delete(scope);
+      },
+    };
+  }
+
+  bindScope(document);
+  if (document.body) {
+    new MutationObserver((records) => {
+      for (const record of records) {
+        for (const node of record.addedNodes) {
+          if (node.nodeType !== Node.ELEMENT_NODE) continue;
+          if (node.matches(rootSelector)) init(node);
+          node.querySelectorAll(rootSelector).forEach(init);
+        }
       }
-      window.setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+
+  window.addEventListener('resize', () => {
+    if (!nativeFieldSizing) {
+      activeScopes.forEach((scope) => {
+        if (scope === document || scope.isConnected) {
+          scope.querySelectorAll('[data-chat-input]').forEach(syncInput);
+        }
+      });
     }
   });
+
+  window.ViChatPreview = { initChatPreview: bindScope };
 })();
