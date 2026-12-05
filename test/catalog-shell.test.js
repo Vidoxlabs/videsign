@@ -413,12 +413,12 @@ test('preview/catalog.js pure helpers parse/serialize URL hashes, extract tokens
   assert.equal(parseHashState('#catalog?cat=layouts&specimen=layout-public-site').category, 'layouts');
 });
 
-test('manifest count equals active catalog count (137) and design-studio-canvas aligns with museum accent grammar', () => {
+test('manifest count equals active catalog count (141) and design-studio-canvas aligns with museum accent grammar', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'components.manifest.json'), 'utf-8'));
   const indexHtml = fs.readFileSync(path.join(ROOT, 'preview', 'index.html'), 'utf-8');
   const activeCount = [...indexHtml.matchAll(/file:\s*'[^']+',\s*tier:\s*'([^']+)'/g)].filter((m) => m[1] !== 'legacy').length;
   assert.equal(manifest.componentCount, activeCount, 'manifest componentCount must equal active specimen count');
-  assert.equal(manifest.componentCount, 137);
+  assert.equal(manifest.componentCount, 141);
 
   const studio = fs.readFileSync(path.join(ROOT, 'preview', 'design-studio-canvas.html'), 'utf-8');
   assert.ok(studio.includes('bg-status-indicator-success-base'), 'sync ready uses semantic status-ok dot');

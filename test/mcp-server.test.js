@@ -108,6 +108,18 @@ test('check_contrast rejects a colour it cannot resolve', async () => {
   assert.equal(result.isError, true);
 });
 
+test('check_contrast evaluates chat OKLCH tokens against the existing text matrix', async () => {
+  const result = await client.callTool({
+    name: 'check_contrast',
+    arguments: { foreground: 'colors.text-content-secondary-light', background: 'colors.surface-chat-composer-light' },
+  });
+  assert.notEqual(result.isError, true, result.content[0].text);
+  const report = JSON.parse(result.content[0].text);
+  assert.match(report.background, /^oklch\(/);
+  assert.ok(report.ratio >= 4.5);
+  assert.equal(report.aa.text, true);
+});
+
 test('stage_backdrop returns the SVG and a passing ambient report', async () => {
   const result = await client.callTool({ name: 'stage_backdrop', arguments: { variant: 'ambient' } });
   assert.notEqual(result.isError, true, result.content[0].text);
@@ -230,7 +242,7 @@ test('component_catalog lists matching entries by consumer without html by defau
   });
   assert.notEqual(objectsRes.isError, true, objectsRes.content[0].text);
   const objectsBody = JSON.parse(objectsRes.content[0].text);
-  assert.equal(objectsBody.count, 131);
+  assert.equal(objectsBody.count, 135);
   assert.ok(objectsBody.components.every((c) => c.kind === 'object'));
 
   const refRes = await client.callTool({
@@ -290,7 +302,7 @@ test('design_brief and scaffold_page tools plus components.manifest.json work ov
 
   const manifestRes = await client.readResource({ uri: 'file://dist/components.manifest.json' });
   const manifest = JSON.parse(manifestRes.contents[0].text);
-  assert.equal(manifest.componentCount, 137);
+  assert.equal(manifest.componentCount, 141);
   assert.ok(manifest.archetypes['public-site-landing']);
   assert.ok(manifest.archetypes['docs-portal']);
   assert.ok(manifest.archetypes['settings-workspace']);

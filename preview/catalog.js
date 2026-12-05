@@ -38,9 +38,12 @@
     '../dist/stage.css',
     '../dist/dialects.css',
     '../dist/memory-field.css',
+    '../dist/memory-graph-explorer.css',
     '../dist/vi-orbital-hero.css',
     '../dist/docs-portal.css',
+    '../dist/chat.css',
     '../dist/settings-surface.css',
+    '../dist/plugins.css',
     '../dist/library-surface.css',
     '../dist/specimen-layouts.css',
     '../dist/core-components.css',
@@ -858,6 +861,9 @@
         '<script type="module" src="../dist/vi-orbital-field.js"></scr' + 'ipt>' +
         '<script defer src="../dist/docs-portal.js"></scr' + 'ipt>' +
         '<script defer src="../dist/settings-surface.js"></scr' + 'ipt>' +
+        '<script defer src="chat-preview.js"></scr' + 'ipt>' +
+        '<script defer src="plugins-preview.js"></scr' + 'ipt>' +
+        '<script defer src="../dist/memory-graph-explorer.js"></scr' + 'ipt>' +
         '<script defer src="../dist/library-surface.js"></scr' + 'ipt>' +
         '<script defer src="../dist/core-components.js"></scr' + 'ipt>' +
         '<script defer src="../dist/extended-primitives.js"></scr' + 'ipt>' +
