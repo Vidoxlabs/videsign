@@ -222,6 +222,25 @@ test('component_catalog lists matching entries by consumer without html by defau
   assert.ok(siteIds.includes('api-reference-row'));
   assert.ok(siteIds.includes('article-toc-and-meta'));
   assert.ok(siteIds.includes('kpi-metric-strip'));
+  assert.ok(siteIds.includes('canvas-atmosphere-backdrop'));
+
+  const objectsRes = await client.callTool({
+    name: 'component_catalog',
+    arguments: { kind: 'object' },
+  });
+  assert.notEqual(objectsRes.isError, true, objectsRes.content[0].text);
+  const objectsBody = JSON.parse(objectsRes.content[0].text);
+  assert.equal(objectsBody.count, 131);
+  assert.ok(objectsBody.components.every((c) => c.kind === 'object'));
+
+  const refRes = await client.callTool({
+    name: 'component_catalog',
+    arguments: { kind: 'reference-composition' },
+  });
+  assert.notEqual(refRes.isError, true, refRes.content[0].text);
+  const refBody = JSON.parse(refRes.content[0].text);
+  assert.equal(refBody.count, 6);
+  assert.ok(refBody.components.every((c) => c.kind === 'reference-composition' && c.id.startsWith('layout-')));
 });
 
 test('component_catalog fetches a single component with html and rejects unknown ids', async () => {
@@ -271,7 +290,7 @@ test('design_brief and scaffold_page tools plus components.manifest.json work ov
 
   const manifestRes = await client.readResource({ uri: 'file://dist/components.manifest.json' });
   const manifest = JSON.parse(manifestRes.contents[0].text);
-  assert.equal(manifest.componentCount, 129);
+  assert.equal(manifest.componentCount, 137);
   assert.ok(manifest.archetypes['public-site-landing']);
   assert.ok(manifest.archetypes['docs-portal']);
   assert.ok(manifest.archetypes['settings-workspace']);
@@ -280,13 +299,14 @@ test('design_brief and scaffold_page tools plus components.manifest.json work ov
 
   const briefRes = await client.callTool({
     name: 'design_brief',
-    arguments: { archetype: 'tool-and-skill-catalog', framework: 'nextjs', theme: 'light', variance: 6, motion: 4 },
+    arguments: { archetype: 'tool-and-skill-catalog', framework: 'nextjs', theme: 'light', palette: 'yarrow', variance: 6, motion: 4 },
   });
   assert.notEqual(briefRes.isError, true, briefRes.content[0].text);
   const brief = JSON.parse(briefRes.content[0].text);
   assert.equal(brief.archetype, 'tool-and-skill-catalog');
   assert.equal(brief.framework, 'nextjs');
   assert.equal(brief.theme, 'light');
+  assert.equal(brief.palette, 'yarrow');
   assert.match(brief.designRead, /^Reading this as: tool-and-skill-catalog/);
   assert.deepEqual(brief.dials, { variance: 6, motion: 4, visualDensity: 5 });
   assert.ok(Array.isArray(brief.preFlightChecklist) && brief.preFlightChecklist.length >= 8);
@@ -305,6 +325,23 @@ test('design_brief and scaffold_page tools plus components.manifest.json work ov
   assert.match(scaffold.html, /<!DOCTYPE html>/);
   assert.match(scaffold.html, /<!-- slot:1:site-header-island/);
   assert.match(scaffold.html, /<!-- slot:9:site-footer/);
+
+  const hcPaletteScaffoldRes = await client.callTool({
+    name: 'scaffold_page',
+    arguments: { components: ['canvas-atmosphere-backdrop', 'announcement-ribbon'], theme: 'high-contrast', palette: 'zinnia', title: 'Zinnia Canvas' },
+  });
+  assert.notEqual(hcPaletteScaffoldRes.isError, true, hcPaletteScaffoldRes.content[0].text);
+  const hcPaletteScaffold = JSON.parse(hcPaletteScaffoldRes.content[0].text);
+  assert.ok(hcPaletteScaffold.stylesheets.includes('dist/themes.css'));
+  assert.ok(hcPaletteScaffold.stylesheets.includes('dist/site-blocks.css'));
+  assert.match(hcPaletteScaffold.html, /<html lang="en" data-theme="high-contrast" data-palette="zinnia">/);
+
+  const badPalette = await client.callTool({
+    name: 'design_brief',
+    arguments: { archetype: 'public-site-landing', palette: 'crimson' },
+  });
+  assert.equal(badPalette.isError, true);
+  assert.match(badPalette.content[0].text, /INVALID_PALETTE/);
 
   const badScaffold = await client.callTool({
     name: 'scaffold_page',

@@ -20,7 +20,11 @@
   --vi-hr-border-strong: var(--vi-border-strong, oklch(0.68 0.022 275));
   --vi-hr-graph-line: oklch(0.60 0.014 275);
   --vi-hr-accent: var(--vi-accent-focus, oklch(0.66 0.220 292));
-  --vi-hr-accent-tint: color-mix(in oklch, var(--vi-hr-accent) 16%, transparent);
+  --vi-hr-accent-ink: var(--vi-accent-ink, oklch(0.78 0.160 292.7));
+  --vi-hr-accent-solid: var(--vi-accent-solid, oklch(0.56 0.230 292.7));
+  --vi-hr-accent-on-solid: var(--vi-accent-on-solid, oklch(0.99 0.002 275));
+  --vi-hr-accent-border: var(--vi-accent-border, oklch(0.62 0.160 292.7));
+  --vi-hr-accent-tint: var(--vi-accent-soft, color-mix(in oklch, var(--vi-hr-accent) 16%, transparent));
   --vi-hr-chip-bg: oklch(1 0 0 / 0.05);
 
   --vi-hr-ok: oklch(0.74 0.160 162);
@@ -57,7 +61,11 @@
   --vi-hr-border-strong: var(--vi-border-strong, oklch(0.36 0.025 275));
   --vi-hr-graph-line: oklch(0.54 0.030 258);
   --vi-hr-accent: var(--vi-accent-focus, oklch(0.46 0.240 292));
-  --vi-hr-accent-tint: color-mix(in oklch, var(--vi-hr-accent) 12%, transparent);
+  --vi-hr-accent-ink: var(--vi-accent-ink, oklch(0.44 0.235 292.7));
+  --vi-hr-accent-solid: var(--vi-accent-solid, oklch(0.46 0.240 292.7));
+  --vi-hr-accent-on-solid: var(--vi-accent-on-solid, oklch(0.99 0.002 275));
+  --vi-hr-accent-border: var(--vi-accent-border, oklch(0.46 0.180 292.7));
+  --vi-hr-accent-tint: var(--vi-accent-soft, color-mix(in oklch, var(--vi-hr-accent) 12%, transparent));
   --vi-hr-chip-bg: oklch(0.16 0.020 275 / 0.06);
 
   --vi-hr-ok: oklch(0.46 0.140 162);
@@ -84,8 +92,12 @@
   --vi-hr-border: oklch(0.74 0.020 275);
   --vi-hr-border-strong: oklch(0.88 0.018 275);
   --vi-hr-graph-line: oklch(0.78 0.012 275);
-  --vi-hr-accent: oklch(0.80 0.200 292);
-  --vi-hr-accent-tint: color-mix(in oklch, var(--vi-hr-accent) 18%, transparent);
+  --vi-hr-accent: var(--vi-accent-focus, oklch(0.80 0.200 292));
+  --vi-hr-accent-ink: var(--vi-accent-ink, oklch(0.86 0.150 292.7));
+  --vi-hr-accent-solid: var(--vi-accent-solid, oklch(0.42 0.240 292.7));
+  --vi-hr-accent-on-solid: var(--vi-accent-on-solid, oklch(0.99 0.002 275));
+  --vi-hr-accent-border: var(--vi-accent-border, oklch(0.80 0.200 292.7));
+  --vi-hr-accent-tint: var(--vi-accent-soft, color-mix(in oklch, var(--vi-hr-accent) 18%, transparent));
   --vi-hr-chip-bg: oklch(1 0 0 / 0.12);
 
   --vi-hr-ok: oklch(0.82 0.160 162);
@@ -94,6 +106,13 @@
   --vi-hr-danger-bg: oklch(0.22 0.050 20);
   --vi-hr-info: oklch(0.80 0.140 230);
   --vi-hr-offline: oklch(0.78 0.012 275);
+}
+
+[data-theme="high-contrast"] .vi-hr-card,
+.vi-hr-scope[data-theme="high-contrast"] .vi-hr-card,
+[data-theme="high-contrast"] .vi-hr-pre,
+.vi-hr-scope[data-theme="high-contrast"] .vi-hr-pre {
+  border-color: var(--vi-hr-hairline);
 }
 
 .vi-hr-scope {
@@ -130,7 +149,7 @@
   min-width: 0;
   padding: 1.25rem;
   border-radius: var(--vi-hr-radius-card);
-  border: 0.0625rem solid var(--vi-hr-hairline);
+  border: 0.0625rem solid transparent;
   background-color: var(--vi-hr-card);
 }
 
@@ -209,6 +228,7 @@
   gap: 0.4375rem;
   min-width: var(--vi-hr-touch);
   min-height: var(--vi-hr-touch);
+  min-block-size: var(--vi-hr-touch);
   padding-inline: 0.875rem;
   border-radius: var(--vi-hr-radius-control);
   border: 0.0625rem solid var(--vi-hr-border);
@@ -216,6 +236,7 @@
   color: var(--vi-hr-ink);
   font-family: var(--vi-hr-font-mono);
   font-size: 0.75rem;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   cursor: pointer;
@@ -281,6 +302,7 @@
   justify-content: center;
   min-width: var(--vi-hr-touch);
   min-height: var(--vi-hr-touch);
+  min-block-size: var(--vi-hr-touch);
   padding-inline: 0.75rem;
   border-radius: 0.4375rem;
   border: 0.0625rem solid transparent;
@@ -288,6 +310,7 @@
   color: var(--vi-hr-ink-muted);
   font-family: var(--vi-hr-font-mono);
   font-size: 0.75rem;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   cursor: pointer;
@@ -469,7 +492,7 @@
   margin: 0;
   padding: 0.75rem 0.875rem;
   border-radius: var(--vi-hr-radius-control);
-  border: 0.0625rem solid var(--vi-hr-hairline);
+  border: 0.0625rem solid transparent;
   background-color: var(--vi-hr-canvas);
   font-family: var(--vi-hr-font-mono);
   font-size: 0.75rem;

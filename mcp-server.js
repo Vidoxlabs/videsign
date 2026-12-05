@@ -59,6 +59,7 @@ const textResult = (text, isError = false) => ({ content: [{ type: 'text', text 
 function serializeCatalogEntry(entry, includeHtml) {
   return {
     id: entry.id,
+    kind: entry.kind || (entry.id.startsWith('layout-') ? 'reference-composition' : 'object'),
     file: entry.file,
     uri: `file://${entry.file}`,
     category: entry.category,
@@ -352,6 +353,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
             name: { type: 'string', description: 'Optional component id (e.g., "owner-approval-gate").' },
             category: { type: 'string', enum: CATALOG_CATEGORIES, description: 'Optional category filter when listing components.' },
             consumer: { type: 'string', enum: CATALOG_CONSUMERS, description: 'Optional target consumer filter when listing components.' },
+            kind: { type: 'string', enum: ['object', 'reference-composition'], description: 'Optional component kind filter ("object" for modular building blocks or "reference-composition" for optional layout examples).' },
             includeHtml: { type: 'boolean', description: 'Include raw HTML fragment markup (default true when "name" is supplied, false when listing).' },
           },
         },
@@ -364,7 +366,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           properties: {
             archetype: { type: 'string', enum: Object.keys(STUDIO_ARCHETYPES), description: 'Target page or app archetype (default "public-site-landing").' },
             components: { type: 'array', items: { type: 'string' }, description: 'Optional explicit ordered list of COMPONENT_CATALOG IDs overriding the archetype slot stack.' },
-            theme: { type: 'string', enum: ['dark', 'light'], description: 'Target polarity (default "dark").' },
+            theme: { type: 'string', enum: ['dark', 'light', 'high-contrast'], description: 'Target polarity (default "dark").' },
+            palette: { type: 'string', enum: ['violet', 'wisteria', 'xylia', 'yarrow', 'zinnia'], description: 'Optional VWXYZ palette key (default "violet").' },
             density: { type: 'string', enum: ['compact', 'balanced', 'spacious'], description: 'Layout density (default "balanced").' },
             variance: { type: 'integer', minimum: 1, maximum: 10, description: 'Optional layout variance dial (1=symmetric, 10=asymmetric); inferred from archetype when omitted.' },
             motion: { type: 'integer', minimum: 1, maximum: 10, description: 'Optional motion intensity dial (1=static, 10=choreographed CSS/native); inferred from archetype when omitted.' },
@@ -385,7 +388,8 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
           properties: {
             archetype: { type: 'string', enum: Object.keys(STUDIO_ARCHETYPES), description: 'Preset page archetype (default "public-site-landing").' },
             components: { type: 'array', items: { type: 'string' }, description: 'Optional explicit ordered list of COMPONENT_CATALOG IDs.' },
-            theme: { type: 'string', enum: ['dark', 'light'], description: 'Target polarity (default "dark").' },
+            theme: { type: 'string', enum: ['dark', 'light', 'high-contrast'], description: 'Target polarity (default "dark").' },
+            palette: { type: 'string', enum: ['violet', 'wisteria', 'xylia', 'yarrow', 'zinnia'], description: 'Optional VWXYZ palette key (default "violet").' },
             framework: { type: 'string', enum: ['html', 'react', 'nextjs', 'svelte', 'astro', 'vanilla'], description: 'Target framework for integration notes (default "react").' },
             title: { type: 'string', description: 'Page <title> (default derived from archetype).' },
             wrapDocument: { type: 'boolean', description: 'Wrap assembled slots in a full <!DOCTYPE html> shell with stylesheet links (default true).' },
@@ -498,6 +502,9 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     }
     if (args?.consumer) {
       matches = matches.filter((c) => c.consumers.includes(args.consumer));
+    }
+    if (args?.kind) {
+      matches = matches.filter((c) => c.kind === args.kind);
     }
     const items = matches.map((entry) => serializeCatalogEntry(entry, args?.includeHtml === true));
     return textResult(JSON.stringify({

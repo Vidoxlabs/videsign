@@ -1,0 +1,56 @@
+<section aria-label="FAQ disclosure list" class="vi-sb-scope">
+  <div class="vi-sb-surface vi-sb-surface--wide" data-vi-faq-list>
+    <div class="vi-sb-head vi-sb-head--divider">
+      <div class="vi-sb-title-wrap">
+        <h2 class="vi-sb-title">Frequently asked questions</h2>
+        <p class="vi-sb-meta" role="status" aria-live="polite" data-faq-count>1 of 5 expanded</p>
+      </div>
+      <div class="vi-sb-actions">
+        <button type="button" data-faq-expand-all class="vi-sb-btn h-action-min-default">Expand all</button>
+        <button type="button" data-faq-collapse-all class="vi-sb-btn vi-sb-btn--ghost h-action-min-default">Collapse all</button>
+      </div>
+    </div>
+
+    <div class="vi-sb-faq-list">
+      <details data-faq-item class="vi-sb-faq-item" open>
+        <summary class="vi-sb-faq-summary h-action-min-default">
+          <span>How do the five VWXYZ palettes adapt across dark, light, and high contrast?</span>
+          <span aria-hidden="true" class="vi-sb-faq-indicator"></span>
+        </summary>
+        <p class="vi-sb-faq-answer">Each seat publishes calibrated OKLCH focus, ink, solid, and on-solid tokens for every theme. Setting data-palette on the root or component scope switches every surface block without inline style overrides.</p>
+      </details>
+
+      <details data-faq-item class="vi-sb-faq-item">
+        <summary class="vi-sb-faq-summary h-action-min-default">
+          <span>Why do modular blocks prefer tonal elevation over boxed borders?</span>
+          <span aria-hidden="true" class="vi-sb-faq-indicator"></span>
+        </summary>
+        <p class="vi-sb-faq-answer">Stepped surface luminance and bottom hairlines separate sections cleanly without visual clutter, while reserving high-contrast borders for interactive controls, high-contrast theme, and forced-colors mode.</p>
+      </details>
+
+      <details data-faq-item class="vi-sb-faq-item">
+        <summary class="vi-sb-faq-summary h-action-min-default">
+          <span>Are background washes compatible with strict content security policies?</span>
+          <span aria-hidden="true" class="vi-sb-faq-indicator"></span>
+        </summary>
+        <p class="vi-sb-faq-answer">Yes. All atmospheric horizon, veil, tonal, and scrim presets rely on CSS variables and smooth gradients with zero inline style attributes, zero dot-grid repeats, and zero external requests.</p>
+      </details>
+
+      <details data-faq-item class="vi-sb-faq-item">
+        <summary class="vi-sb-faq-summary h-action-min-default">
+          <span>Can progressive controls initialize safely inside Shadow DOM stages?</span>
+          <span aria-hidden="true" class="vi-sb-faq-indicator"></span>
+        </summary>
+        <p class="vi-sb-faq-answer">Calling initSiteBlocks with a document or shadow root attaches scoped listeners once per host and returns a destroy handle that unbinds every listener on teardown.</p>
+      </details>
+
+      <details data-faq-item class="vi-sb-faq-item">
+        <summary class="vi-sb-faq-summary h-action-min-default">
+          <span>How do controls behave on narrow 320px and 390px viewports?</span>
+          <span aria-hidden="true" class="vi-sb-faq-indicator"></span>
+        </summary>
+        <p class="vi-sb-faq-answer">Container and media queries collapse multi-column grids to single columns, preserve 44px minimum touch heights, and allow long labels to wrap cleanly without horizontal scrollbars.</p>
+      </details>
+    </div>
+  </div>
+</section>

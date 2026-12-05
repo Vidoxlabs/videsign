@@ -16,8 +16,12 @@
   --vi-settings-ink-muted: var(--vi-colors-text-content-secondary-base, oklch(0.712 0.013 286));
   --vi-settings-border: oklch(0.545 0.014 286);
   --vi-settings-border-strong: var(--vi-colors-border-graph-line-base, oklch(0.602 0.015 286));
-  --vi-settings-accent: var(--vi-colors-surface-accent-violet-base, oklch(0.606 0.25 292.7));
-  --vi-settings-accent-soft: oklch(0.606 0.25 292.7 / 0.14);
+  --vi-settings-accent: var(--vi-accent-focus, oklch(0.606 0.25 292.7));
+  --vi-settings-accent-ink: var(--vi-accent-ink, oklch(0.78 0.160 292.7));
+  --vi-settings-accent-solid: var(--vi-accent-solid, oklch(0.56 0.230 292.7));
+  --vi-settings-accent-on-solid: var(--vi-accent-on-solid, oklch(0.99 0.002 275));
+  --vi-settings-accent-border: var(--vi-accent-border, oklch(0.62 0.160 292.7));
+  --vi-settings-accent-soft: var(--vi-accent-soft, oklch(0.606 0.25 292.7 / 0.14));
   --vi-settings-danger-border: oklch(0.645 0.246 16.4);
   --vi-settings-danger-bg: oklch(0.205 0.036 16.4);
   --vi-settings-status-success: oklch(0.696 0.17 162.5);
@@ -48,8 +52,12 @@
   --vi-settings-ink-muted: var(--vi-colors-text-content-secondary-base, oklch(0.446 0.043 257.3));
   --vi-settings-border: oklch(0.555 0.024 260);
   --vi-settings-border-strong: oklch(0.495 0.032 260);
-  --vi-settings-accent: oklch(0.491 0.27 292.6);
-  --vi-settings-accent-soft: oklch(0.491 0.27 292.6 / 0.09);
+  --vi-settings-accent: var(--vi-accent-focus, oklch(0.491 0.27 292.6));
+  --vi-settings-accent-ink: var(--vi-accent-ink, oklch(0.44 0.235 292.7));
+  --vi-settings-accent-solid: var(--vi-accent-solid, oklch(0.46 0.240 292.7));
+  --vi-settings-accent-on-solid: var(--vi-accent-on-solid, oklch(0.99 0.002 275));
+  --vi-settings-accent-border: var(--vi-accent-border, oklch(0.46 0.180 292.7));
+  --vi-settings-accent-soft: var(--vi-accent-soft, oklch(0.491 0.27 292.6 / 0.09));
   --vi-settings-danger-border: oklch(0.50 0.21 16.4);
   --vi-settings-danger-bg: oklch(0.965 0.016 16.4);
   --vi-settings-status-success: oklch(0.48 0.14 162);
@@ -64,7 +72,23 @@
 .vi-settings-scope[data-theme="high-contrast"] {
   --vi-settings-border: oklch(0.74 0.020 275);
   --vi-settings-border-strong: oklch(0.88 0.018 275);
-  --vi-settings-accent: oklch(0.80 0.200 292);
+  --vi-settings-accent: var(--vi-accent-focus, oklch(0.80 0.200 292));
+  --vi-settings-accent-ink: var(--vi-accent-ink, oklch(0.86 0.150 292.7));
+  --vi-settings-accent-solid: var(--vi-accent-solid, oklch(0.42 0.240 292.7));
+  --vi-settings-accent-on-solid: var(--vi-accent-on-solid, oklch(0.99 0.002 275));
+  --vi-settings-accent-border: var(--vi-accent-border, oklch(0.80 0.200 292.7));
+  --vi-settings-accent-soft: var(--vi-accent-soft, oklch(0.80 0.200 292 / 0.18));
+}
+
+[data-theme="high-contrast"] .vi-settings-card,
+.vi-settings-scope[data-theme="high-contrast"] .vi-settings-card,
+[data-theme="high-contrast"] .vi-settings-identity,
+.vi-settings-scope[data-theme="high-contrast"] .vi-settings-identity,
+[data-theme="high-contrast"] .vi-settings-slot,
+.vi-settings-scope[data-theme="high-contrast"] .vi-settings-slot,
+[data-theme="high-contrast"] .vi-settings-receipt,
+.vi-settings-scope[data-theme="high-contrast"] .vi-settings-receipt {
+  border-color: var(--vi-settings-border);
 }
 
 .vi-settings-scope {
@@ -276,6 +300,7 @@
   color: var(--vi-settings-ink-muted);
   font-family: var(--vi-settings-font-sans);
   font-size: 0.875rem;
+  line-height: 1.15;
   text-align: start;
   cursor: pointer;
   transition: background-color var(--vi-settings-duration-fast) var(--vi-settings-easing),
@@ -411,7 +436,7 @@
   display: flex;
   flex-direction: column;
   background-color: var(--vi-settings-card-bg);
-  border: 0.0625rem solid var(--vi-settings-border);
+  border: 0.0625rem solid transparent;
   border-radius: var(--vi-settings-radius-card);
   overflow: hidden;
 }
@@ -424,7 +449,7 @@
   gap: 1rem;
   padding: 1rem 1.25rem;
   background-color: var(--vi-settings-card-bg);
-  border: 0.0625rem solid var(--vi-settings-border);
+  border: 0.0625rem solid transparent;
   border-radius: var(--vi-settings-radius-card);
 }
 
@@ -515,6 +540,7 @@
   color: var(--vi-settings-ink);
   font-family: var(--vi-settings-font-mono);
   font-size: 0.75rem;
+  line-height: 1.15;
   text-decoration: none;
   white-space: nowrap;
   cursor: pointer;
@@ -591,6 +617,7 @@
   color: var(--vi-settings-ink-muted);
   font-family: var(--vi-settings-font-mono);
   font-size: 0.75rem;
+  line-height: 1.15;
   cursor: pointer;
   white-space: nowrap;
   transition: border-color var(--vi-settings-duration-fast) var(--vi-settings-easing),
@@ -740,8 +767,8 @@
   inline-size: 100%;
   overflow-x: auto;
   background-color: var(--vi-settings-card-bg);
-  border: 0.0625rem solid var(--vi-settings-border);
-  border-radius: var(--vi-settings-radius-card);
+  border-block-start: 0.0625rem solid var(--vi-settings-border);
+  border-block-end: 0.0625rem solid var(--vi-settings-border);
 }
 
 .vi-settings-table {
@@ -778,7 +805,7 @@
   display: flex;
   flex-direction: column;
   background-color: var(--vi-settings-card-bg);
-  border: 0.0625rem solid var(--vi-settings-border);
+  border: 0.0625rem solid transparent;
   border-radius: var(--vi-settings-radius-card);
   overflow: hidden;
 }
@@ -882,7 +909,7 @@
   padding-block: 0.5rem;
   padding-inline: 1rem;
   border-radius: var(--vi-settings-radius-control);
-  border: 0.0625rem solid var(--vi-settings-border);
+  border: 0.0625rem solid transparent;
   background-color: var(--vi-settings-card-bg);
   font-family: var(--vi-settings-font-mono);
   font-size: 0.75rem;
@@ -969,7 +996,8 @@
   .vi-settings-identity,
   .vi-settings-danger-zone,
   .vi-settings-table-wrap,
-  .vi-settings-slot {
+  .vi-settings-slot,
+  .vi-settings-receipt {
     background-color: Canvas;
     color: CanvasText;
     border-color: CanvasText;

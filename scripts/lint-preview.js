@@ -562,6 +562,36 @@ function lintOklchContrastFloors(catalogCssPath = path.join(PREVIEW_DIR, 'catalo
   return problems;
 }
 
+const LIB_DIR = path.join(__dirname, '..', 'lib');
+const DOT_GRID_PATTERN = /radial-gradient\([^)]*\d+(?:\.\d+)?px\s*,\s*transparent|\bambient-dots\b/i;
+
+function lintBackgroundPatterns() {
+  const problems = [];
+  const candidates = [];
+
+  for (const file of fs.readdirSync(PREVIEW_DIR).filter((f) => f.endsWith('.html')).sort()) {
+    candidates.push({ rel: `preview/${file}`, filePath: path.join(PREVIEW_DIR, file), commentRe: /<!--[\s\S]*?-->/g });
+  }
+  const catalogCss = path.join(PREVIEW_DIR, 'catalog.css');
+  if (fs.existsSync(catalogCss)) {
+    candidates.push({ rel: 'preview/catalog.css', filePath: catalogCss, commentRe: /\/\*[\s\S]*?\*\//g });
+  }
+  if (fs.existsSync(LIB_DIR)) {
+    for (const file of fs.readdirSync(LIB_DIR).filter((f) => f.endsWith('.css')).sort()) {
+      candidates.push({ rel: `lib/${file}`, filePath: path.join(LIB_DIR, file), commentRe: /\/\*[\s\S]*?\*\//g });
+    }
+  }
+
+  for (const { rel, filePath, commentRe } of candidates) {
+    const stripped = fs.readFileSync(filePath, 'utf-8').replace(commentRe, '');
+    const match = stripped.match(DOT_GRID_PATTERN);
+    if (match) {
+      problems.push(`${rel}: dot-grid background pattern "${match[0]}" banned (calm atmospheric surfaces only)`);
+    }
+  }
+  return problems;
+}
+
 function lintAll() {
   const failures = [];
   for (const file of fs.readdirSync(PREVIEW_DIR).filter((f) => f.endsWith('.html')).sort()) {
@@ -569,6 +599,7 @@ function lintAll() {
     for (const p of problems) failures.push(`preview/${file}: ${p}`);
   }
   failures.push(...lintOklchContrastFloors());
+  failures.push(...lintBackgroundPatterns());
   return failures;
 }
 
@@ -582,4 +613,4 @@ if (require.main === module) {
   process.stdout.write('preview fragments and OKLCH ΔL contrast floors clean\n');
 }
 
-module.exports = { lintFragment, lintAll, accentLabelProblems, lintOklchContrastFloors };
+module.exports = { lintFragment, lintAll, accentLabelProblems, lintOklchContrastFloors, lintBackgroundPatterns };

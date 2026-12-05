@@ -87,15 +87,21 @@ describe('collaborative design studio & reference contracts', () => {
     assert.throws(() => buildDesignBrief({ variance: 11 }), (err) => err instanceof DesignStudioError && err.code === 'INVALID_DIAL');
     assert.throws(() => buildDesignBrief({ motion: 0 }), (err) => err instanceof DesignStudioError && err.code === 'INVALID_DIAL');
     assert.throws(() => buildDesignBrief({ theme: 'sepia' }), (err) => err instanceof DesignStudioError && err.code === 'INVALID_THEME');
+    assert.throws(() => buildDesignBrief({ palette: 'amber' }), (err) => err instanceof DesignStudioError && err.code === 'INVALID_PALETTE');
     assert.throws(() => buildDesignBrief({ framework: 'jquery' }), (err) => err instanceof DesignStudioError && err.code === 'INVALID_FRAMEWORK');
     assert.throws(() => buildDesignBrief({ components: ['not-a-component'] }), (err) => err instanceof DesignStudioError && err.code === 'UNKNOWN_COMPONENT');
   });
 
-  test('scaffoldPage detects optional stylesheets (glass, stage, memory-field, dialects, themes)', () => {
+  test('scaffoldPage detects optional stylesheets (glass, stage, memory-field, dialects, themes, site-blocks)', () => {
     const landingLight = scaffoldPage({ archetype: 'public-site-landing', theme: 'light', wrapDocument: true }, ROOT);
     assert.ok(landingLight.stylesheets.includes('dist/themes.css'));
     assert.ok(landingLight.stylesheets.includes('dist/glass.css'));
-    assert.match(landingLight.html, /<html lang="en" data-theme="light">/);
+    assert.match(landingLight.html, /<html lang="en" data-theme="light" data-palette="violet">/);
+
+    const hcWisteria = scaffoldPage({ archetype: 'repository-showcase', theme: 'high-contrast', palette: 'wisteria', wrapDocument: true }, ROOT);
+    assert.ok(hcWisteria.stylesheets.includes('dist/themes.css'));
+    assert.ok(hcWisteria.stylesheets.includes('dist/site-blocks.css'));
+    assert.match(hcWisteria.html, /<html lang="en" data-theme="high-contrast" data-palette="wisteria">/);
 
     const plain = scaffoldPage({ components: ['locked-panel', 'browser-check-runner'], wrapDocument: true }, ROOT);
     assert.deepEqual(plain.stylesheets, ['dist/tokens.css', 'dist/catalog.css']);
@@ -120,8 +126,10 @@ describe('collaborative design studio & reference contracts', () => {
         '<section class="vi-fs-scope"></section>',
         '<section class="vi-hr-scope"></section>',
         '<section class="vi-bw-scope"></section>',
+        '<section class="vi-sb-scope"></section>',
       ],
-      'light',
+      'high-contrast',
+      'yarrow',
     );
     assert.ok(detected.includes('dist/themes.css'));
     assert.ok(detected.includes('dist/stage.css'));
@@ -139,6 +147,7 @@ describe('collaborative design studio & reference contracts', () => {
     assert.ok(detected.includes('dist/family-surfaces.css'));
     assert.ok(detected.includes('dist/harness-runtime.css'));
     assert.ok(detected.includes('dist/bloom-workflows.css'));
+    assert.ok(detected.includes('dist/site-blocks.css'));
     assert.equal(detected.includes('dist/glass.css'), false);
   });
 
@@ -147,7 +156,9 @@ describe('collaborative design studio & reference contracts', () => {
     const expected = buildComponentsManifest(COMPONENT_CATALOG, tokens);
     const actual = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'components.manifest.json'), 'utf8'));
     assert.deepEqual(actual, expected);
-    assert.equal(actual.componentCount, 129);
+    assert.equal(actual.componentCount, 137);
+    assert.equal(actual.components.filter((c) => c.kind === 'object').length, 131);
+    assert.equal(actual.components.filter((c) => c.kind === 'reference-composition').length, 6);
     assert.deepEqual(actual.categories, CATALOG_CATEGORIES);
     assert.deepEqual(actual.consumers, CATALOG_CONSUMERS);
     assert.equal(Object.keys(actual.archetypes).length, 12);

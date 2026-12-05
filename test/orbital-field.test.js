@@ -47,10 +47,10 @@ test('vi-orbital-hero.css enforces oklch tokens, single-cell grid, container que
   assert.doesNotMatch(css, /\b\d+(?:\.\d+)?px\b/i, 'CSS must avoid hard-coded px dimensions');
   for (const token of [
     '--vi-orbital-surface: oklch(',
-    '--vi-orbital-c1: oklch(0.58 0.21 262)',
-    '--vi-orbital-c2: oklch(0.49 0.22 280)',
-    '--vi-orbital-c3: oklch(0.60 0.20 310)',
-    '--vi-orbital-c4: oklch(0.68 0.17 35)',
+    '--vi-orbital-c1: oklch(0.56 0.230 292.7)',
+    '--vi-orbital-c2: oklch(0.66 0.135 280)',
+    '--vi-orbital-c3: oklch(0.72 0.155 75.5)',
+    '--vi-orbital-c4: oklch(0.60 0.210 343.5)',
     'grid-area: 1 / 1',
     'container-type: inline-size',
     'isolation: isolate',

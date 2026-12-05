@@ -86,6 +86,13 @@ test('preview/catalog.css, dist/tokens.css, dist/themes.css, and iframe styles e
     assert.doesNotMatch(sheet, /#[0-9a-fA-F]{3,8}\b/, `${label} must not contain raw hex colors`);
     assert.doesNotMatch(sheet, /\brgba?\(/i, `${label} must not contain rgb()/rgba()`);
     assert.doesNotMatch(sheet, /\bhsla?\(/i, `${label} must not contain hsl()/hsla()`);
+    assert.doesNotMatch(sheet, /radial-gradient\([^)]*\d+(?:\.\d+)?px\s*,\s*transparent|\bambient-dots\b/i, `${label} must not contain dot-grid backgrounds`);
+  }
+  assert.ok(css.includes('.palette-dot[data-palette="violet"]'), 'catalog.css must define palette indicator dots');
+  for (const sheet of [ISOLATION_BASE_CSS, IFRAME_BASE_CSS]) {
+    for (const palette of ['violet', 'wisteria', 'xylia', 'yarrow', 'zinnia']) {
+      assert.ok(sheet.includes(`[data-palette="${palette}"]`), `base isolation CSS must carry [data-palette="${palette}"]`);
+    }
   }
 
   for (const needle of [
@@ -206,11 +213,14 @@ test('preview/index.html enforces zero-JS runtime contract, distinct toggle icon
   assert.doesNotMatch(html, /\b(90|93|113)\s+(verified|specimens|active|legacy|components)/i, 'shell must not hardcode specimen totals');
   assert.doesNotMatch(html, /vi-toggle-dot/, 'identical purple status dots must be replaced by distinct semantic icons');
   for (const needle of [
-    'data-theme="dark" data-motion="full" data-glass="opaque"',
+    'data-theme="dark" data-motion="full" data-glass="opaque" data-palette="violet"',
     'href="../dist/specimen-layouts.css"',
+    'href="../dist/site-blocks.css"',
     'id="filter-all-active"',
     'id="toggle-legacy"',
     'id="toggle-theme"',
+    'id="toggle-palette"',
+    'class="palette-dot"',
     'id="toggle-motion"',
     'id="toggle-glass"',
     'class="vi-toggle-icon"',
@@ -224,6 +234,9 @@ test('preview/index.html enforces zero-JS runtime contract, distinct toggle icon
     'data-inspector-tab="tokens"',
     'data-inspector-tab="a11y"',
     'Measured ΔL',
+    "id: 'site-blocks'",
+    'Site building blocks',
+    'Reference page compositions (optional)',
   ]) {
     assert.ok(html.includes(needle), `preview/index.html missing required shell hook: ${needle}`);
   }
@@ -290,15 +303,27 @@ test('preview/catalog.js pure helpers parse/serialize URL hashes, extract tokens
     q: 'dialect',
     legacy: true,
     specimen: 'persona-dialects',
+    palette: 'violet',
   });
   assert.equal(serializeHashState(parsed), '#catalog?category=foundations&q=dialect&legacy=1&specimen=persona-dialects');
+  const withPalette = parseHashState('#catalog?category=site-blocks&q=ribbon&palette=zinnia');
+  assert.deepEqual(withPalette, {
+    category: 'site-blocks',
+    q: 'ribbon',
+    legacy: false,
+    specimen: '',
+    palette: 'zinnia',
+  });
+  assert.equal(serializeHashState(withPalette), '#catalog?category=site-blocks&q=ribbon&palette=zinnia');
+  assert.equal(parseHashState('#catalog?palette=unknown').palette, 'violet');
   assert.deepEqual(parseHashState('#frag-five-bar-rule'), {
     category: 'all',
     q: '',
     legacy: false,
     specimen: 'five-bar-rule',
+    palette: 'violet',
   });
-  assert.equal(serializeHashState({ category: 'all', q: '', legacy: false, specimen: '' }), '#catalog');
+  assert.equal(serializeHashState({ category: 'all', q: '', legacy: false, specimen: '', palette: 'violet' }), '#catalog');
 
   // OKLCH lightness parsing & conversion checks
   assert.equal(colorToOklchL('oklch(0.96 0.006 275)'), 0.96);
@@ -347,6 +372,13 @@ test('preview/catalog.js pure helpers parse/serialize URL hashes, extract tokens
   assert.ok(bwTokens.includes('--vi-bw-accent'));
   assert.ok(bwTokens.includes('--vi-surface-card'));
 
+  const sbTokens = extractTokenReferences('<section class="vi-sb-scope"><div class="vi-sb-card"></div></section>', new Set());
+  assert.ok(sbTokens.includes('--vi-sb-card'));
+  assert.ok(sbTokens.includes('--vi-sb-accent'));
+  assert.ok(sbTokens.includes('--vi-sb-accent-ink'));
+  assert.ok(sbTokens.includes('--vi-surface-card'));
+  assert.ok(sbTokens.includes('--vi-accent-focus'));
+
   const mockNode = {
     querySelector: () => null,
     querySelectorAll(sel) {
@@ -381,12 +413,12 @@ test('preview/catalog.js pure helpers parse/serialize URL hashes, extract tokens
   assert.equal(parseHashState('#catalog?cat=layouts&specimen=layout-public-site').category, 'layouts');
 });
 
-test('manifest count equals active catalog count (129) and design-studio-canvas aligns with museum accent grammar', () => {
+test('manifest count equals active catalog count (137) and design-studio-canvas aligns with museum accent grammar', () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'components.manifest.json'), 'utf-8'));
   const indexHtml = fs.readFileSync(path.join(ROOT, 'preview', 'index.html'), 'utf-8');
   const activeCount = [...indexHtml.matchAll(/file:\s*'[^']+',\s*tier:\s*'([^']+)'/g)].filter((m) => m[1] !== 'legacy').length;
   assert.equal(manifest.componentCount, activeCount, 'manifest componentCount must equal active specimen count');
-  assert.equal(manifest.componentCount, 129);
+  assert.equal(manifest.componentCount, 137);
 
   const studio = fs.readFileSync(path.join(ROOT, 'preview', 'design-studio-canvas.html'), 'utf-8');
   assert.ok(studio.includes('bg-status-indicator-success-base'), 'sync ready uses semantic status-ok dot');

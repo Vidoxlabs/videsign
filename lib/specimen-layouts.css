@@ -54,8 +54,8 @@
 }
 
 .vi-viewport-card--active {
-  border-color: var(--vi-border-interactive, oklch(0.56 0.02 275));
-  box-shadow: inset 0 2px 0 0 var(--vi-accent-focus, oklch(0.66 0.22 292));
+  border-color: var(--vi-accent-border, var(--vi-border-interactive, oklch(0.56 0.02 275)));
+  box-shadow: inset 0 2px 0 0 var(--vi-accent-focus, oklch(0.66 0.220 292.7));
 }
 
 .vi-viewport-head {
@@ -79,7 +79,7 @@
   inline-size: 0.4375rem;
   block-size: 0.4375rem;
   border-radius: 9999rem;
-  background-color: var(--vi-accent-focus, oklch(0.66 0.22 292));
+  background-color: var(--vi-accent-focus, oklch(0.66 0.220 292.7));
   flex-shrink: 0;
 }
 
@@ -176,7 +176,7 @@
 }
 
 .vi-brief-contract-key--change {
-  border-inline-start-color: var(--vi-accent-focus, oklch(0.66 0.22 292));
+  border-inline-start-color: var(--vi-accent-ink, var(--vi-accent-focus, oklch(0.66 0.220 292.7)));
 }
 
 .vi-brief-contract-key--avoid {
@@ -427,4 +427,45 @@
   display: flex;
   align-items: center;
   cursor: pointer;
+}
+
+/* ---------- Borderless Tonal Surface & Normalized Button Row Helpers ---------- */
+
+.vi-tonal-surface {
+  background-color: var(--vi-surface-card, oklch(0.16 0.016 275));
+  border: 0;
+  border-radius: var(--vi-radius-outer, 12px);
+}
+
+[data-theme="high-contrast"] .vi-tonal-surface {
+  border: 1px solid var(--vi-border-interactive, oklch(0.74 0.020 275));
+}
+
+@media (forced-colors: active) {
+  .vi-tonal-surface {
+    border: 1px solid CanvasText;
+  }
+}
+
+.vi-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.vi-btn-row > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  line-height: 1.15;
+}
+
+.vi-btn-align {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  line-height: 1.15;
 }

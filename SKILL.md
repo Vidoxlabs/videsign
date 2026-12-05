@@ -468,6 +468,21 @@ Light glass uses the canonical solid light surface and rim, with blur disabled. 
 
 **Consequences**: Family README and social exports live in `brand/repo-banners/` with their generator, typeface license, spec, and digest list. The brand SVG checker and the eleven-file master pin skip that folder. Public-safety scanning allowlists exact 64-hex digests there only.
 
+## ADR-027: Full VWXYZ palette across modular site canvas objects, tonal elevation, and zero-dot backdrops
+
+**Status**: Proposed (awaiting owner ratification). Extends ADR-011, ADR-012, ADR-013, ADR-023, ADR-024, and ADR-025.
+
+**Context**: Public websites (`vidoxlabs.dev`), documentation surfaces (`docs`), and agent workspaces (`bloom`) need every modular component to respond smoothly to any selected VWXYZ seat accent across dark, light, and high-contrast modes, retire repetitive dotted canvas textures and boxy multi-border card stacking in favor of calm gradient washes and stepped luminance tiers, normalize button baseline alignment and narrow mobile toolbars, and elevate modular site canvas objects above optional reference page compositions (`layout-*`).
+
+**Decision**:
+
+1. **Full VWXYZ semantic palette axis (`data-palette`, `dist/themes.css`, `preview/catalog.css`).** Parameterize component accents through `--vi-accent-focus`, `--vi-accent-ink`, `--vi-accent-solid`, `--vi-accent-on-solid`, `--vi-accent-soft`, and `--vi-accent-border` across `violet`, `wisteria`, `xylia`, `yarrow`, and `zinnia` in `dark`, `light`, and `high-contrast` themes, preserving high-contrast Violet solid CTA contrast (`oklch(0.42 0.240 292)`) and locked all-five VWXYZ canon semantics (`canon/vwxyz/`). Expose live `Palette: <Name>` switching in the catalog shell (`#toggle-palette`, `?palette=...`) and `palette` parameter support in `design_brief` / `scaffold_page`.
+2. **Borderless stepped tonal elevation and aligned 44px controls (`lib/specimen-layouts.css`, modular component suites).** Separate static cards, chips, and containers using luminance steps (`canvas -> shell -> card -> elevated`) rather than stacking visible hairline enclosures, while preserving explicit borders on focus, hover/active states, dashed dropzones, and high-contrast themes. Align adjacent actions cleanly (`.vi-btn-row`, `.vi-btn-align`) and wrap mobile catalog toolbars safely below `640px`.
+3. **Retire all dot backgrounds (`scripts/lint-preview.js` `lintBackgroundPatterns()`).** Ban dotted radial or repeating-radial `background-image` patterns and legacy `ambient-dots` backgrounds on new work; use calm directional washes, surface veils, tonal elevation, and bottom scrims instead.
+4. **Add 8 modular site canvas objects (`lib/site-blocks.css`, `lib/site-blocks.js`) and classify catalog `kind`.** Lift `COMPONENT_CATALOG` from 129 to 137 components across the existing 9 categories by adding `preview/canvas-atmosphere-backdrop.html`, `preview/vwxyz-palette-switcher.html`, `preview/announcement-ribbon.html`, `preview/split-feature-showcase.html`, `preview/editorial-callout-band.html`, `preview/faq-disclosure-list.html`, `preview/editorial-quote-block.html`, and `preview/resource-link-deck.html`. Tag every catalog item with `kind: "object"` (131 modular blocks) or `"reference-composition"` (6 optional `layout-*` examples), and surface Site building blocks at the top of the visual catalog while framing Reference page compositions as optional examples.
+
+**Consequences**: Agents scaffold sites and apps by freely composing modular `object` blocks across any VWXYZ seat and polarity (`dist/standard.json` rules `vwxyzPalette`, `backgroundRedesign`, and `canvasObjects`; `dist/site-blocks.css|js`), enforced by `lintBackgroundPatterns()`, palette contrast verification, and `test/site-blocks.test.js`.
+
 ## ADR-028: Chibi reference set under canon/vwxyz/chibi/
 
 **Status**: Proposed (awaiting owner ratification). Amends ADR-002, for this folder only. Numbering note: ADR-027 is reserved by unpublished work, so this decision takes the next free number.

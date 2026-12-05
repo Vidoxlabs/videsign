@@ -121,7 +121,7 @@ test('accepted status is limited to ratified items and Adopted/Proposed statuses
     if (line.startsWith('**Status**:') && current) statuses.push({ id: current, status: line.slice('**Status**:'.length).trim() });
   }
   const adoptedIds = ['ADR-013', 'ADR-016', 'ADR-017', 'ADR-018', 'ADR-019'];
-  const proposedIds = ['ADR-006', 'ADR-007', 'ADR-008', 'ADR-009', 'ADR-014', 'ADR-015', 'ADR-020', 'ADR-021', 'ADR-022', 'ADR-023', 'ADR-024', 'ADR-025', 'ADR-028'];
+  const proposedIds = ['ADR-006', 'ADR-007', 'ADR-008', 'ADR-009', 'ADR-014', 'ADR-015', 'ADR-020', 'ADR-021', 'ADR-022', 'ADR-023', 'ADR-024', 'ADR-025', 'ADR-027', 'ADR-028'];
   const byId = new Map(statuses.map((adr) => [adr.id, adr.status]));
   for (const id of ['ADR-010', 'ADR-011', 'ADR-012', 'ADR-026', ...adoptedIds, ...proposedIds]) {
     assert.ok(byId.has(id), `missing **Status**: line for ${id}`);
@@ -391,7 +391,7 @@ test('standard carries the ADR-021 modular component catalog and every fragment 
   assert.deepEqual(modularComponents.planes, ['surfaces', 'harness', 'providers', 'authority stores']);
   assert.deepEqual(modularComponents.runStates, ['draft', 'ready', 'running', 'waiting_for_owner', 'settling', 'complete', 'stopping', 'stopped', 'failed']);
   assert.deepEqual(modularComponents.toolEffects, ['read', 'write', 'destructive', 'credential']);
-  assert.equal(modularComponents.catalog.length, 129);
+  assert.equal(modularComponents.catalog.length, 137);
   assert.deepEqual(modularComponents.catalog, COMPONENT_CATALOG);
   const expectedIds = [
     'conversation-surface', 'chat-dock', 'group-conversation', 'speaker-marker', 'receipt-ledger-row', 'turn-state-chip', 'starter-chips', 'question-bar', 'context-attachment-tray', 'session-checkpoint-card', 'voice-capture-bar', 'session-setup-composer',
@@ -404,6 +404,7 @@ test('standard carries the ADR-021 modular component catalog and every fragment 
     'public-repo-card', 'ecosystem-plane-map', 'comparison-matrix', 'site-header-island', 'mobile-navigation-sheet', 'site-footer', 'hero-billboard', 'bento-feature-grid', 'filterable-catalog-grid', 'client-install-switcher', 'persona-companion-stage', 'evidence-exhibit-figure',
     'design-studio-canvas', 'critique-thread-panel', 'viewport-frame-set', 'brief-contract-card', 'guardrail-receipt-panel', 'layout-public-site', 'article-toc-and-meta',
     'docs-sidebar-nav', 'docs-quickstart-grid', 'docs-page-actions', 'layout-docs-portal', 'capability-ledger-panel',
+    'canvas-atmosphere-backdrop', 'vwxyz-palette-switcher', 'announcement-ribbon', 'split-feature-showcase', 'editorial-callout-band', 'faq-disclosure-list', 'editorial-quote-block', 'resource-link-deck',
     'form-controls', 'button-variants', 'navigation-primitives', 'feedback-and-empty-states', 'disclosure-and-modals', 'data-table', 'command-palette-dialog', 'file-dropzone-upload', 'kpi-metric-strip', 'drawer-inspector-sheet', 'skeleton-row', 'toast-notification-stack', 'multi-step-stepper', 'search-and-filter-bar',
     'combobox-multiselect', 'date-range-picker', 'tooltip-hover-card', 'file-tree-explorer', 'resizable-split-pane', 'destructive-action-guard', 'system-error-boundary', 'context-menu-popover', 'keyboard-shortcuts-sheet', 'avatar-group-presence',
     'markdown-prose-renderer', 'code-and-diff-viewer', 'docs-code-tabs', 'log-stream-viewer', 'api-reference-row', 'changelog-timeline', 'copy-command-bar',
@@ -419,6 +420,7 @@ test('standard carries the ADR-021 modular component catalog and every fragment 
     assert.equal(entry.file, `preview/${entry.id}.html`);
     assert.ok(fs.existsSync(path.join(ROOT, entry.file)), `missing fragment on disk: ${entry.file}`);
     assert.ok(modularComponents.categories.includes(entry.category), `unexpected category on ${entry.id}`);
+    assert.equal(entry.kind, entry.id.startsWith('layout-') ? 'reference-composition' : 'object', `unexpected kind on ${entry.id}`);
     assert.ok(entry.adr && entry.adr.startsWith('ADR-'), `missing ADR on ${entry.id}`);
     assert.ok(Array.isArray(entry.consumers) && entry.consumers.length > 0, `missing consumers on ${entry.id}`);
     assert.ok(typeof entry.summary === 'string' && entry.summary.length > 0, `missing summary on ${entry.id}`);
@@ -626,4 +628,43 @@ test('standard carries ADR-025 proactive design craft, visual hierarchy and anti
     assert.ok(prose.includes(phrase), `DESIGN.md missing ADR-025 phrase: ${phrase}`);
   }
   assert.ok(md.includes('## Proactive design craft, visual hierarchy and anti-slop gate (ADR-025)'), 'standard.md missing ADR-025 section');
+});
+
+test('standard carries ADR-027 VWXYZ palette, tonal elevation, zero-dot backdrops, and canvas objects with DESIGN.md parity', () => {
+  const { standard, 'standard.md': md } = generateStandardArtifacts(TOKENS);
+  const { vwxyzPalette, backgroundRedesign, canvasObjects } = standard.rules;
+  assert.ok(standard.adrs.some((a) => a.id === 'ADR-027' && a.status.startsWith('Proposed')));
+  assert.ok(standard.meta.platformOutputs.css.includes('dist/site-blocks.css'));
+  assert.equal(vwxyzPalette.adr, 'ADR-027');
+  assert.deepEqual(vwxyzPalette.seats, ['violet', 'wisteria', 'xylia', 'yarrow', 'zinnia']);
+  assert.equal(vwxyzPalette.attribute, 'data-palette');
+  assert.deepEqual(vwxyzPalette.themes, ['dark', 'light', 'high-contrast']);
+  assert.equal(backgroundRedesign.dotGridRetired, true);
+  assert.deepEqual(backgroundRedesign.canvasBackdrops, ['horizon', 'veil', 'tonal', 'scrim']);
+  assert.equal(canvasObjects.totalComponents, 137);
+  assert.equal(canvasObjects.objectCount, 131);
+  assert.equal(canvasObjects.referenceCompositionCount, 6);
+  assert.equal(canvasObjects.layoutsAreOptionalExamples, true);
+
+  const prose = DESIGN.toLowerCase();
+  for (const phrase of [
+    'full vwxyz palette, tonal elevation, zero-dot backdrops, and site canvas objects (adr-027)',
+    'full vwxyz palette axis',
+    'borderless stepped tonal elevation',
+    'zero-dot calm backgrounds',
+    'lintbackgroundpatterns()',
+    'lib/site-blocks.css',
+    'lib/site-blocks.js',
+    'preview/canvas-atmosphere-backdrop.html',
+    'preview/vwxyz-palette-switcher.html',
+    'preview/announcement-ribbon.html',
+    'preview/split-feature-showcase.html',
+    'preview/editorial-callout-band.html',
+    'preview/faq-disclosure-list.html',
+    'preview/editorial-quote-block.html',
+    'preview/resource-link-deck.html',
+  ]) {
+    assert.ok(prose.includes(phrase), `DESIGN.md missing ADR-027 phrase: ${phrase}`);
+  }
+  assert.ok(md.includes('## VWXYZ palette, tonal elevation, and site canvas objects (ADR-027)'), 'standard.md missing ADR-027 section');
 });

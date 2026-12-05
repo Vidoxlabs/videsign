@@ -1,0 +1,83 @@
+<section aria-label="Split feature showcase" class="vi-sb-scope">
+  <div class="vi-sb-surface vi-sb-surface--wide" data-vi-split-showcase>
+    <div class="vi-sb-split">
+      <div class="vi-sb-split-lead">
+        <span class="vi-sb-kicker">capillary · bounded context</span>
+        <h2 class="vi-sb-title">Bounded context retrieval across nine repositories</h2>
+        <p class="vi-sb-copy">Capillary packs repository context under explicit token budgets with SHA-256 digests and untrusted boundary labels before any model call begins.</p>
+
+        <ul class="vi-sb-hairline-list">
+          <li class="vi-sb-hairline-item">
+            <h3 class="vi-sb-subtitle">Explicit omission telemetry</h3>
+            <p class="vi-sb-meta">Out-of-budget, excluded, and unknown formats report counts separately instead of guessing.</p>
+          </li>
+          <li class="vi-sb-hairline-item">
+            <h3 class="vi-sb-subtitle">Deterministic ranking order</h3>
+            <p class="vi-sb-meta">Candidate files sort by explicit estimate descending before line-indexed symbol trimming runs.</p>
+          </li>
+          <li class="vi-sb-hairline-item">
+            <h3 class="vi-sb-subtitle">Peer isolation invariant</h3>
+            <p class="vi-sb-meta">Middle peers expose clean contract boundaries without importing one another directly.</p>
+          </li>
+        </ul>
+
+        <div class="vi-sb-actions">
+          <a href="#capillary-contract" class="vi-sb-btn vi-sb-btn--primary h-action-min-default">Inspect contract</a>
+          <a href="#capillary-benchmarks" class="vi-sb-btn h-action-min-default">View benchmarks</a>
+        </div>
+      </div>
+
+      <div class="vi-sb-split-preview">
+        <div class="vi-sb-head">
+          <div class="vi-sb-tabs" role="tablist" aria-label="Showcase preview views">
+            <button type="button" role="tab" id="vi-sb-tab-ledger" aria-selected="true" aria-controls="vi-sb-panel-ledger" tabindex="0" data-showcase-tab="ledger" class="vi-sb-tab h-action-min-default">Packet ledger</button>
+            <button type="button" role="tab" id="vi-sb-tab-rules" aria-selected="false" aria-controls="vi-sb-panel-rules" tabindex="-1" data-showcase-tab="rules" class="vi-sb-tab h-action-min-default">Boundary rules</button>
+          </div>
+          <span class="vi-sb-meta" role="status" aria-live="polite" data-showcase-status>Viewing token-budgeted packet ledger</span>
+        </div>
+
+        <div id="vi-sb-panel-ledger" role="tabpanel" aria-labelledby="vi-sb-tab-ledger" data-showcase-panel="ledger">
+          <dl class="vi-sb-ledger" aria-label="Sample packet ledger">
+            <div class="vi-sb-ledger-row">
+              <dt>Budget ceiling</dt>
+              <dd>16,000 est. tokens (char / 4)</dd>
+            </div>
+            <div class="vi-sb-ledger-row">
+              <dt>Admitted sources</dt>
+              <dd>3 files (8,640 est. tokens)</dd>
+            </div>
+            <div class="vi-sb-ledger-row">
+              <dt>Unknown binary</dt>
+              <dd>1 file (status: unknown, omitted)</dd>
+            </div>
+            <div class="vi-sb-ledger-row">
+              <dt>Envelope framing</dt>
+              <dd>untrusted: true with SHA-256</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div id="vi-sb-panel-rules" role="tabpanel" aria-labelledby="vi-sb-tab-rules" data-showcase-panel="rules" hidden>
+          <dl class="vi-sb-ledger" aria-label="Boundary integrity rules">
+            <div class="vi-sb-ledger-row">
+              <dt>Composer seam</dt>
+              <dd>bloom orchestrates capillary and peers</dd>
+            </div>
+            <div class="vi-sb-ledger-row">
+              <dt>Foundation floor</dt>
+              <dd>seed runs zero network calls</dd>
+            </div>
+            <div class="vi-sb-ledger-row">
+              <dt>Observer lattice</dt>
+              <dd>trellis inspects outside the call path</dd>
+            </div>
+            <div class="vi-sb-ledger-row">
+              <dt>Sync gate</dt>
+              <dd>docs checks SHA-256 digests fail-closed</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

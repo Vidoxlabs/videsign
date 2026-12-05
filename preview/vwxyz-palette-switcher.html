@@ -1,0 +1,72 @@
+<section aria-label="VWXYZ palette switcher" class="vi-sb-scope">
+  <div class="vi-sb-surface vi-sb-surface--wide" data-vi-palette-picker>
+    <div class="vi-sb-head vi-sb-head--divider">
+      <div class="vi-sb-title-wrap">
+        <h2 class="vi-sb-title">VWXYZ intelligence palette switcher</h2>
+        <p class="vi-sb-meta">Five signature hues mapped across focus, ink, solid fills, and soft fills</p>
+      </div>
+      <div class="vi-sb-inline-status" role="status" aria-live="polite">
+        <span aria-hidden="true" class="vi-sb-dot"></span>
+        <span data-palette-status>Active palette: Violet (data-palette="violet")</span>
+      </div>
+    </div>
+
+    <div class="vi-sb-actions" role="group" aria-label="Select VWXYZ accent seat">
+      <button type="button" aria-pressed="true" data-palette-option="violet" class="vi-sb-btn h-action-min-default">
+        <span aria-hidden="true" class="vi-sb-swatch vi-sb-swatch--violet"></span>
+        <span>Violet (292.7 deg)</span>
+      </button>
+      <button type="button" aria-pressed="false" data-palette-option="wisteria" class="vi-sb-btn h-action-min-default">
+        <span aria-hidden="true" class="vi-sb-swatch vi-sb-swatch--wisteria"></span>
+        <span>Wisteria (280 deg)</span>
+      </button>
+      <button type="button" aria-pressed="false" data-palette-option="xylia" class="vi-sb-btn h-action-min-default">
+        <span aria-hidden="true" class="vi-sb-swatch vi-sb-swatch--xylia"></span>
+        <span>Xylia (22.5 deg)</span>
+      </button>
+      <button type="button" aria-pressed="false" data-palette-option="yarrow" class="vi-sb-btn h-action-min-default">
+        <span aria-hidden="true" class="vi-sb-swatch vi-sb-swatch--yarrow"></span>
+        <span>Yarrow (75.5 deg)</span>
+      </button>
+      <button type="button" aria-pressed="false" data-palette-option="zinnia" class="vi-sb-btn h-action-min-default">
+        <span aria-hidden="true" class="vi-sb-swatch vi-sb-swatch--zinnia"></span>
+        <span>Zinnia (343.5 deg)</span>
+      </button>
+    </div>
+
+    <div class="vi-sb-card">
+      <div class="vi-sb-head">
+        <div class="vi-sb-title-wrap">
+          <h3 class="vi-sb-subtitle">Live component token preview</h3>
+          <p class="vi-sb-meta" data-palette-role>Violet (292.7 deg) · Primary brand, Violet focus &amp; core CTAs</p>
+        </div>
+        <div class="vi-sb-inline-status">
+          <span aria-hidden="true" class="vi-sb-dot"></span>
+          <span>Active indicator</span>
+        </div>
+      </div>
+
+      <div class="vi-sb-actions">
+        <button type="button" class="vi-sb-btn vi-sb-btn--primary h-action-min-default">Primary action</button>
+        <button type="button" class="vi-sb-btn vi-sb-btn--tonal h-action-min-default">Tonal action</button>
+        <button type="button" class="vi-sb-btn h-action-min-default">Secondary action</button>
+        <a href="#accent-link-sample" class="vi-sb-accent-link h-action-min-default">Accent link text</a>
+      </div>
+
+      <dl class="vi-sb-ledger" aria-label="Calibrated OKLCH values">
+        <div class="vi-sb-ledger-row">
+          <dt>--vi-accent-focus</dt>
+          <dd data-palette-focus>Dark oklch(0.66 0.220 292.7) | Light oklch(0.46 0.240 292.7)</dd>
+        </div>
+        <div class="vi-sb-ledger-row">
+          <dt>--vi-accent-solid</dt>
+          <dd data-palette-solid>Dark oklch(0.56 0.230 292.7) | Light oklch(0.46 0.240 292.7)</dd>
+        </div>
+        <div class="vi-sb-ledger-row">
+          <dt>--vi-accent-on-solid</dt>
+          <dd data-palette-on-solid>Dark oklch(0.99 0.002 275) | Light oklch(0.99 0.002 275)</dd>
+        </div>
+      </dl>
+    </div>
+  </div>
+</section>
