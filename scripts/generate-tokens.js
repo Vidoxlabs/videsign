@@ -29,29 +29,29 @@ const ROOT = path.join(__dirname, '..');
 const DESIGN_FILE = path.join(ROOT, 'DESIGN.md');
 const DIST_DIR = path.join(ROOT, 'dist');
 const CHAT_VARS = {
-  canvas: 'colors-surface-chat-canvas-base',
-  rail: 'colors-surface-chat-rail-base',
-  'composer-bg': 'colors-surface-chat-composer-base',
-  'composer-hover': 'colors-surface-chat-composer-hover-base',
-  'user-bubble': 'colors-surface-chat-user-bubble-base',
-  'border-subtle': 'colors-border-chat-subtle-base',
-  'border-strong': 'colors-border-chat-strong-base',
-  'focus-ring': 'colors-border-chat-focus-base',
+  canvas: ['surface-canvas', 'colors-surface-chat-canvas-base'],
+  rail: ['surface-shell', 'colors-surface-chat-rail-base'],
+  'composer-bg': ['surface-card', 'colors-surface-chat-composer-base'],
+  'composer-hover': ['surface-elevated', 'colors-surface-chat-composer-hover-base'],
+  'user-bubble': ['surface-elevated', 'colors-surface-chat-user-bubble-base'],
+  'border-subtle': ['border-subtle', 'colors-border-chat-subtle-base'],
+  'border-strong': ['border-interactive', 'colors-border-chat-strong-base'],
+  'focus-ring': ['accent-focus', 'colors-border-chat-focus-base'],
   measure: 'size-layout-width-chat-thread-base',
   'prose-measure': 'size-layout-measure-chat-prose-base',
   'radius-composer': 'spacing-layout-radius-standard-base',
   'radius-bubble': 'spacing-layout-radius-standard-base',
 };
 const PLUGIN_VARS = {
-  surface: 'colors-surface-plugin-surface-base',
-  'row-hover': 'colors-surface-plugin-row-hover-base',
+  surface: ['surface-canvas', 'colors-surface-plugin-surface-base'],
+  'row-hover': ['surface-elevated', 'colors-surface-plugin-row-hover-base'],
   'attention-border': 'colors-border-plugin-attention-base',
   'attention-bg': 'colors-surface-plugin-attention-bg-base',
-  'badge-bg': 'colors-surface-plugin-badge-bg-base',
+  'badge-bg': ['surface-elevated', 'colors-surface-plugin-badge-bg-base'],
 };
 const GRAPH_VARS = {
-  'graph-canvas': 'colors-surface-graph-canvas-base',
-  'graph-inspector': 'colors-surface-graph-inspector-base',
+  'graph-canvas': ['surface-canvas', 'colors-surface-graph-canvas-base'],
+  'graph-inspector': ['surface-card', 'colors-surface-graph-inspector-base'],
   'graph-line': 'colors-border-graph-explorer-base',
   'node-entity-a': 'colors-border-entity-concept-base',
   'node-entity-b': 'colors-border-entity-memory-base',
@@ -196,20 +196,23 @@ function emitCSS(tokens) {
     '  --vi-accent-solid: oklch(0.56 0.230 292.7);',
     '  --vi-accent-on-solid: oklch(0.99 0.002 275);',
     '  --vi-accent-soft: color-mix(in oklch, var(--vi-accent-focus) 14%, transparent);',
-    '  --vi-accent-border: color-mix(in oklch, var(--vi-accent-focus) 52%, var(--vi-border-interactive));',
+    '  --vi-accent-border: color-mix(in oklab, var(--vi-accent-focus) 58%, var(--vi-border-interactive));',
     '  --vi-radius-outer: 12px;',
     '  --vi-radius-inner: 8px;',
   );
 
   lines.push('}', '', ':root, [data-theme] {');
+  const suiteVarRef = (token) => (
+    Array.isArray(token) ? `var(--vi-${token[0]}, var(--vi-${token[1]}))` : `var(--vi-${token})`
+  );
   for (const [name, token] of Object.entries(CHAT_VARS)) {
-    lines.push(`  --vi-chat-${name}: var(--vi-${token});`);
+    lines.push(`  --vi-chat-${name}: ${suiteVarRef(token)};`);
   }
   for (const [name, token] of Object.entries(PLUGIN_VARS)) {
-    lines.push('  --vi-plugin-' + name + ': var(--vi-' + token + ');');
+    lines.push('  --vi-plugin-' + name + ': ' + suiteVarRef(token) + ';');
   }
   for (const [name, token] of Object.entries(GRAPH_VARS)) {
-    lines.push('  --vi-' + name + ': var(--vi-' + token + ');');
+    lines.push('  --vi-' + name + ': ' + suiteVarRef(token) + ';');
   }
   lines.push('}');
   return lines.join('\n') + '\n';
@@ -353,12 +356,12 @@ function emitGlassCSS(tokens) {
     '}',
     '',
     '/* Runtime opaque material toggle (data-glass="opaque") */',
-    '[data-glass="opaque"] .vi-glass,',
-    '[data-glass="opaque"] .vi-glass-shell {',
+    ':where([data-glass="opaque"]) .vi-glass,',
+    ':where([data-glass="opaque"]) .vi-glass-shell {',
     solidFallback('  '),
     '}',
-    '[data-glass="opaque"] .vi-glass--control:hover,',
-    '[data-glass="opaque"] .vi-glass--control:focus-within {',
+    ':where([data-glass="opaque"]) .vi-glass--control:hover,',
+    ':where([data-glass="opaque"]) .vi-glass--control:focus-within {',
     `  background-color: ${solid};`,
     `  box-shadow: ${rimShadow(rimHover)}, ${shadow};`,
     '}',
@@ -423,11 +426,16 @@ function emitAccentVars(ramp, softMix, remapSurfaceViolet) {
     `  --vi-accent-solid: ${ramp.solid};`,
     `  --vi-accent-on-solid: ${ramp.onSolid};`,
     `  --vi-accent-soft: color-mix(in oklch, var(--vi-accent-focus) ${softMix}, transparent);`,
-    '  --vi-accent-border: color-mix(in oklch, var(--vi-accent-focus) 52%, var(--vi-border-interactive));',
+    '  --vi-accent-border: color-mix(in oklab, var(--vi-accent-focus) 58%, var(--vi-border-interactive));',
+    '  --vi-chat-focus-ring: var(--vi-accent-focus);',
+    '  --vi-graph-focus: var(--vi-accent-focus);',
+    '  --vi-colors-border-chat-focus-base: var(--vi-accent-focus);',
   ];
   if (remapSurfaceViolet) {
     out.push(
       '  --vi-colors-surface-accent-violet-base: var(--vi-accent-solid);',
+      '  --vi-colors-surface-accent-violet-hover: var(--vi-accent-solid);',
+      '  --vi-colors-text-content-accent-violet-base: var(--vi-accent-ink);',
       '  --vi-colors-text-content-on-accent-base: var(--vi-accent-on-solid);',
     );
   }
@@ -484,7 +492,7 @@ function emitThemeCSS(tokens) {
     '  --vi-accent-solid: oklch(0.42 0.240 292.7);',
     '  --vi-accent-on-solid: oklch(0.99 0.002 275);',
     '  --vi-accent-soft: color-mix(in oklch, var(--vi-accent-focus) 22%, transparent);',
-    '  --vi-accent-border: color-mix(in oklch, var(--vi-accent-focus) 52%, var(--vi-border-interactive));',
+    '  --vi-accent-border: color-mix(in oklab, var(--vi-accent-focus) 58%, var(--vi-border-interactive));',
     '  --vi-colors-surface-background-primary-base: var(--vi-surface-canvas);',
     '  --vi-colors-surface-background-secondary-base: var(--vi-surface-card);',
     '  --vi-colors-surface-background-tertiary-base: var(--vi-surface-elevated);',
@@ -493,6 +501,25 @@ function emitThemeCSS(tokens) {
     '  --vi-colors-border-separator-primary-base: var(--vi-border-interactive);',
     '  --vi-colors-border-graph-line-base: var(--vi-border-strong);',
     '  --vi-colors-surface-accent-violet-base: oklch(0.42 0.240 292);',
+    '  --vi-colors-surface-accent-violet-hover: var(--vi-accent-solid);',
+    '  --vi-colors-border-chat-focus-base: var(--vi-accent-focus);',
+    '  --vi-colors-border-chat-subtle-base: var(--vi-border-subtle);',
+    '  --vi-colors-border-chat-strong-base: var(--vi-border-strong);',
+    '  --vi-colors-surface-chat-canvas-base: var(--vi-surface-canvas);',
+    '  --vi-colors-surface-chat-rail-base: var(--vi-surface-shell);',
+    '  --vi-colors-surface-chat-composer-base: var(--vi-surface-card);',
+    '  --vi-colors-surface-chat-composer-hover-base: var(--vi-surface-elevated);',
+    '  --vi-colors-surface-chat-user-bubble-base: var(--vi-surface-elevated);',
+    '  --vi-colors-surface-plugin-surface-base: var(--vi-surface-canvas);',
+    '  --vi-colors-surface-plugin-row-hover-base: var(--vi-surface-elevated);',
+    '  --vi-colors-surface-plugin-badge-bg-base: var(--vi-surface-elevated);',
+    '  --vi-colors-surface-plugin-attention-bg-base: oklch(0.22 0.060 74);',
+    '  --vi-colors-border-plugin-attention-base: oklch(0.82 0.140 74);',
+    '  --vi-colors-surface-graph-canvas-base: var(--vi-surface-canvas);',
+    '  --vi-colors-surface-graph-inspector-base: var(--vi-surface-card);',
+    '  --vi-colors-border-graph-explorer-base: var(--vi-border-strong);',
+    '  --vi-chat-focus-ring: var(--vi-accent-focus);',
+    '  --vi-graph-focus: var(--vi-accent-focus);',
     '}',
   );
   for (const [palette, themeRamps] of Object.entries(VWXYZ_PALETTES)) {

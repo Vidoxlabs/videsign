@@ -3,11 +3,15 @@
   --vi-graph-inset: var(--vi-space-inset-operator-default);
   --vi-graph-action: var(--vi-size-action-min-default);
   --vi-graph-corner: var(--vi-spacing-layout-radius-control-base);
-  --vi-graph-focus: var(--vi-chat-focus-ring);
-  --vi-graph-ink: var(--vi-colors-text-content-primary-base);
-  --vi-graph-muted: var(--vi-colors-text-content-secondary-base);
-  --vi-graph-cell: color-mix(in oklch, var(--vi-graph-line) 18%, var(--vi-graph-canvas));
-  --vi-graph-accent-wash: color-mix(in oklch, var(--vi-graph-focus) 14%, var(--vi-graph-inspector));
+  --vi-graph-focus: var(--vi-accent-focus, var(--vi-chat-focus-ring));
+  --vi-graph-ink: var(--vi-ink-primary, var(--vi-colors-text-content-primary-base));
+  --vi-graph-muted: var(--vi-ink-secondary, var(--vi-colors-text-content-secondary-base));
+  --vi-graph-surface-canvas: var(--vi-surface-canvas, var(--vi-graph-canvas));
+  --vi-graph-surface-shell: var(--vi-surface-shell, var(--vi-graph-inspector));
+  --vi-graph-surface-card: var(--vi-surface-card, var(--vi-graph-inspector));
+  --vi-graph-surface-elevated: var(--vi-surface-elevated, var(--vi-graph-cell));
+  --vi-graph-cell: var(--vi-surface-elevated, color-mix(in oklch, var(--vi-graph-line) 18%, var(--vi-graph-surface-canvas)));
+  --vi-graph-accent-wash: var(--vi-accent-soft, color-mix(in oklch, var(--vi-graph-focus) 14%, var(--vi-graph-surface-card)));
   position: relative;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
@@ -15,7 +19,7 @@
   block-size: 100dvb;
   min-block-size: 40rem;
   overflow: hidden;
-  background: var(--vi-graph-canvas);
+  background: var(--vi-graph-surface-canvas);
   color: var(--vi-graph-ink);
   font-family: var(--vi-typography-typography-family-sans-base);
   font-size: var(--vi-typography-typography-size-sm-base);
@@ -45,8 +49,8 @@
 .vi-graph-explorer select {
   block-size: var(--vi-graph-action);
   padding-block: 0;
-  background: var(--vi-graph-inspector);
-  border-color: var(--vi-graph-line);
+  background: var(--vi-graph-surface-card);
+  border-color: var(--vi-border-interactive, var(--vi-graph-line));
 }
 
 .vi-graph-explorer button:disabled {
@@ -58,12 +62,13 @@
 }
 
 .vi-graph-explorer :is(button[aria-pressed="true"], button[aria-selected="true"], label:has(:checked)) {
-  border-color: var(--vi-graph-focus);
+  border-color: var(--vi-accent-border, var(--vi-graph-focus));
   background-color: var(--vi-graph-accent-wash);
+  color: var(--vi-ink-primary, var(--vi-graph-ink));
 }
 
 .vi-graph-explorer :is(:focus-visible, label:has(:focus-visible)) {
-  outline: 2px solid var(--vi-graph-focus);
+  outline: 2px solid var(--vi-accent-focus, var(--vi-graph-focus));
   outline-offset: 2px;
 }
 
@@ -106,8 +111,8 @@
   gap: var(--vi-space-gap-comfortable-default);
   min-block-size: var(--vi-size-action-wide-default);
   padding-inline: var(--vi-graph-inset);
-  background: var(--vi-graph-inspector);
-  border-block-end: 1px solid var(--vi-graph-line);
+  background: var(--vi-graph-surface-shell);
+  border-block-end: 1px solid var(--vi-border-subtle, var(--vi-graph-line));
 }
 
 .vi-graph-header h1 {
@@ -141,7 +146,7 @@
 
   .vi-graph-inspector-dock {
     display: block;
-    border-inline-start: 1px solid var(--vi-graph-line);
+    border-inline-start: 1px solid var(--vi-border-subtle, var(--vi-graph-line));
   }
 
   .vi-graph-header .vi-graph-legend-trigger {
@@ -357,7 +362,7 @@
 }
 
 .vi-graph-explorer .vi-glass-core {
-  background: var(--vi-graph-inspector);
+  background: var(--vi-graph-surface-card);
 }
 
 .vi-graph-search .vi-glass-core {
@@ -383,8 +388,14 @@
 }
 
 .vi-graph-search button {
-  color: var(--vi-graph-ink);
-  background: var(--vi-graph-cell);
+  border-color: var(--vi-accent-border, var(--vi-graph-focus));
+  background: var(--vi-accent-solid, var(--vi-graph-focus));
+  color: var(--vi-accent-on-solid, var(--vi-graph-ink));
+}
+
+.vi-graph-search button:hover:not(:disabled) {
+  border-color: var(--vi-accent-focus, var(--vi-graph-focus));
+  background: color-mix(in oklch, var(--vi-accent-solid, var(--vi-graph-focus)) 86%, var(--vi-accent-focus, var(--vi-graph-focus)));
 }
 
 .vi-graph-starters {
@@ -395,8 +406,8 @@
 }
 
 .vi-graph-starters button {
-  border-color: var(--vi-graph-line);
-  background: var(--vi-graph-canvas);
+  border-color: var(--vi-border-subtle, var(--vi-graph-line));
+  background: var(--vi-graph-surface-card);
   color: var(--vi-graph-muted);
   font-size: var(--vi-typography-typography-size-xs-base);
   white-space: nowrap;
@@ -518,13 +529,13 @@
   display: inline-flex;
   align-items: center;
   gap: var(--vi-space-gap-compact-default);
-  background: var(--vi-graph-inspector);
-  border-color: var(--vi-graph-line);
+  background: var(--vi-graph-surface-card);
+  border-color: var(--vi-border-interactive, var(--vi-graph-line));
   white-space: nowrap;
 }
 
 .vi-graph-explorer .vi-graph-scene[aria-pressed="true"] {
-  border-color: var(--vi-graph-focus);
+  border-color: var(--vi-accent-border, var(--vi-graph-focus));
   background: var(--vi-graph-accent-wash);
 }
 
@@ -539,8 +550,8 @@
   display: flex;
   align-items: center;
   gap: var(--vi-space-gap-compact-default);
-  background: var(--vi-graph-inspector);
-  border-color: var(--vi-graph-line);
+  background: var(--vi-graph-surface-card);
+  border-color: var(--vi-border-interactive, var(--vi-graph-line));
   white-space: nowrap;
 }
 
@@ -654,8 +665,8 @@
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto auto;
   align-items: center;
-  background: var(--vi-graph-inspector);
-  border: 1px solid var(--vi-graph-line);
+  background: var(--vi-graph-surface-card);
+  border: 1px solid var(--vi-border-subtle, var(--vi-graph-line));
   border-radius: var(--vi-graph-corner);
 }
 
@@ -669,7 +680,7 @@
   overflow: auto;
   overscroll-behavior: contain;
   padding: var(--vi-space-rhythm-4-base);
-  background: var(--vi-graph-inspector);
+  background: var(--vi-graph-surface-shell);
 }
 
 .vi-graph-inspector-heading {
@@ -695,7 +706,7 @@
 .vi-graph-tabs {
   margin-block-end: var(--vi-space-rhythm-5-base);
   padding-block-end: var(--vi-space-rhythm-3-base);
-  border-block-end: 1px solid var(--vi-graph-line);
+  border-block-end: 1px solid var(--vi-border-subtle, var(--vi-graph-line));
 }
 
 .vi-graph-scopes {
@@ -717,7 +728,8 @@
   place-items: center;
   min-inline-size: var(--vi-graph-action);
   min-block-size: var(--vi-graph-action);
-  border: 1px solid var(--vi-graph-line);
+  background: var(--vi-graph-surface-card);
+  border: 1px solid var(--vi-border-subtle, var(--vi-graph-line));
   border-radius: var(--vi-graph-corner);
   font-size: var(--vi-typography-typography-size-xs-base);
   white-space: nowrap;
@@ -729,9 +741,11 @@
 
 .vi-graph-scopes input {
   position: absolute;
-  inset: 0;
-  inline-size: 100%;
-  block-size: 100%;
+  inset: -1px;
+  inline-size: calc(100% + 2px);
+  block-size: calc(100% + 2px);
+  min-inline-size: var(--vi-graph-action);
+  min-block-size: var(--vi-graph-action);
   margin: 0;
   opacity: 0;
   cursor: pointer;
@@ -759,13 +773,13 @@
   gap: var(--vi-space-gap-compact-default);
   inline-size: 100%;
   min-block-size: var(--vi-size-action-dense-default);
-  border-color: var(--vi-graph-line);
-  background: var(--vi-graph-inspector);
+  border-color: var(--vi-border-subtle, var(--vi-graph-line));
+  background: var(--vi-graph-surface-card);
   text-align: start;
 }
 
 .vi-graph-explorer .vi-graph-key[aria-pressed="true"] {
-  border-color: var(--vi-graph-line);
+  border-color: var(--vi-border-subtle, var(--vi-graph-line));
   background: var(--vi-graph-cell);
 }
 
@@ -802,8 +816,8 @@
   justify-content: space-between;
   inline-size: 100%;
   margin-block-start: var(--vi-space-rhythm-5-base);
-  border-color: var(--vi-graph-line);
-  background: var(--vi-graph-inspector);
+  border-color: var(--vi-border-subtle, var(--vi-graph-line));
+  background: var(--vi-graph-surface-card);
 }
 
 .vi-graph-legend-drawer {
@@ -813,11 +827,15 @@
   max-block-size: 78dvb;
   padding: 0;
   margin: 0;
-  border: 1px solid var(--vi-graph-line);
+  border: 1px solid var(--vi-border-interactive, var(--vi-graph-line));
   border-radius: var(--vi-spacing-layout-radius-standard-base) var(--vi-spacing-layout-radius-standard-base) 0 0;
-  background: var(--vi-graph-inspector);
+  background: var(--vi-graph-surface-card);
   color: var(--vi-graph-ink);
   overscroll-behavior: contain;
+}
+
+[data-theme="high-contrast"] :is(.vi-graph-header, .vi-graph-inspector-dock, .vi-graph-zoom, .vi-graph-tabs, .vi-graph-scopes label, .vi-graph-key, .vi-graph-label-toggle) {
+  border-color: var(--vi-border-interactive, var(--vi-graph-line));
 }
 
 .vi-graph-legend-drawer::backdrop {

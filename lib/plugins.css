@@ -2,8 +2,8 @@
 .vi-plugins-stage {
   container: vi-plugins-stage / inline-size;
   min-inline-size: 0;
-  background: var(--vi-plugin-surface);
-  color: var(--vi-colors-text-content-primary-base);
+  background: var(--vi-surface-canvas, var(--vi-plugin-surface));
+  color: var(--vi-ink-primary, var(--vi-colors-text-content-primary-base));
   font-family: var(--vi-typography-typography-family-sans-base);
   font-size: var(--vi-typography-typography-size-sm-base);
   line-height: var(--vi-typography-typography-leading-normal-base);
@@ -12,7 +12,8 @@
 .vi-plugin-manager,
 .vi-plugin-specimen {
   padding: clamp(var(--vi-space-rhythm-3-base), 3vi, var(--vi-space-rhythm-6-base));
-  border: 1px solid var(--vi-chat-border-subtle);
+  background: var(--vi-surface-shell, var(--vi-plugin-surface));
+  border: 1px solid var(--vi-border-subtle, var(--vi-chat-border-subtle));
   border-radius: var(--vi-spacing-layout-radius-standard-base);
 }
 
@@ -45,7 +46,7 @@
 .vi-plugin-row__description,
 .vi-plugin-meta,
 .vi-plugin-receipt {
-  color: var(--vi-colors-text-content-secondary-base);
+  color: var(--vi-ink-secondary, var(--vi-colors-text-content-secondary-base));
 }
 
 .vi-plugin-meta,
@@ -61,7 +62,7 @@
 .vi-plugin-label,
 .vi-plugin-group__title,
 .vi-plugin-row__title {
-  color: var(--vi-colors-text-content-primary-base);
+  color: var(--vi-ink-primary, var(--vi-colors-text-content-primary-base));
   font-weight: var(--vi-typography-typography-weight-semibold-base);
 }
 
@@ -84,10 +85,10 @@
   justify-content: center;
   max-inline-size: 100%;
   padding: var(--vi-space-rhythm-1-base) var(--vi-space-rhythm-2-base);
-  background: var(--vi-plugin-badge-bg);
-  border: 1px solid var(--vi-chat-border-subtle);
+  background: var(--vi-surface-elevated, var(--vi-plugin-badge-bg));
+  border: 1px solid var(--vi-border-subtle, var(--vi-chat-border-subtle));
   border-radius: var(--vi-spacing-layout-radius-full-base);
-  color: var(--vi-colors-text-content-primary-base);
+  color: var(--vi-ink-primary, var(--vi-colors-text-content-primary-base));
   font-family: var(--vi-typography-typography-family-mono-base);
   font-size: var(--vi-typography-typography-size-xs-base);
   overflow-wrap: anywhere;
@@ -100,10 +101,10 @@
   min-block-size: var(--vi-size-action-min-default);
   max-inline-size: 100%;
   padding-inline: var(--vi-space-rhythm-3-base);
-  background: var(--vi-plugin-surface);
-  border: 1px solid var(--vi-chat-border-subtle);
+  background: var(--vi-surface-card, var(--vi-plugin-surface));
+  border: 1px solid var(--vi-border-interactive, var(--vi-chat-border-strong));
   border-radius: var(--vi-spacing-layout-radius-control-base);
-  color: var(--vi-colors-text-content-primary-base);
+  color: var(--vi-ink-primary, var(--vi-colors-text-content-primary-base));
   font: inherit;
 }
 
@@ -119,7 +120,9 @@
 }
 
 .vi-plugin-action--primary {
-  border-color: var(--vi-chat-focus-ring);
+  background: var(--vi-accent-solid, var(--vi-chat-focus-ring));
+  border-color: var(--vi-accent-border, var(--vi-accent-focus, var(--vi-chat-focus-ring)));
+  color: var(--vi-accent-on-solid, var(--vi-colors-text-content-on-accent-base));
   font-weight: var(--vi-typography-typography-weight-semibold-base);
 }
 
@@ -135,25 +138,32 @@
 
 .vi-plugin-action[aria-selected="true"],
 .vi-plugin-action[aria-pressed="true"] {
-  background: var(--vi-plugin-badge-bg);
-  border-color: var(--vi-chat-focus-ring);
+  background: var(--vi-accent-soft, var(--vi-plugin-badge-bg));
+  border-color: var(--vi-accent-border, var(--vi-accent-focus, var(--vi-chat-focus-ring)));
+  color: var(--vi-ink-primary, var(--vi-colors-text-content-primary-base));
   font-weight: var(--vi-typography-typography-weight-semibold-base);
 }
 
-.vi-plugin-action:not(:disabled):hover,
+.vi-plugin-action--primary:not(:disabled):hover {
+  background: color-mix(in oklch, var(--vi-accent-solid, var(--vi-chat-focus-ring)) 86%, var(--vi-accent-focus, var(--vi-chat-focus-ring)));
+  border-color: var(--vi-accent-focus, var(--vi-chat-focus-ring));
+  color: var(--vi-accent-on-solid, var(--vi-colors-text-content-on-accent-base));
+}
+
+.vi-plugin-action:not(:disabled, .vi-plugin-action--primary):hover,
 .vi-plugin-summary:hover,
 .vi-plugin-row:hover,
 .vi-plugin-row:focus-within {
-  background: var(--vi-plugin-row-hover);
+  background: var(--vi-surface-elevated, var(--vi-plugin-row-hover));
 }
 
 .vi-plugin-action:disabled {
-  color: var(--vi-colors-text-content-secondary-base);
+  color: var(--vi-ink-secondary, var(--vi-colors-text-content-secondary-base));
   cursor: not-allowed;
 }
 
 .vi-plugin-input::placeholder {
-  color: var(--vi-colors-text-content-secondary-base);
+  color: var(--vi-ink-secondary, var(--vi-colors-text-content-secondary-base));
   opacity: 1;
 }
 
@@ -192,9 +202,9 @@ select.vi-plugin-input {
   gap: var(--vi-space-gap-compact-default);
   min-inline-size: 0;
   padding: var(--vi-space-rhythm-3-base);
-  border: 1px solid var(--vi-chat-border-subtle);
+  border: 1px solid var(--vi-border-subtle, var(--vi-chat-border-subtle));
   border-radius: var(--vi-spacing-layout-radius-standard-base);
-  background: var(--vi-plugin-badge-bg);
+  background: var(--vi-surface-card, var(--vi-plugin-badge-bg));
 }
 
 .vi-plugin-policy > select {
@@ -211,7 +221,9 @@ select.vi-plugin-input {
 }
 
 .vi-plugin-group {
-  border-block-start: 1px solid var(--vi-chat-border-subtle);
+  border-block-start: 1px solid var(--vi-border-subtle, var(--vi-chat-border-subtle));
+  background: var(--vi-surface-card, transparent);
+  border-radius: var(--vi-spacing-layout-radius-standard-base);
 }
 
 .vi-plugin-group__title {
@@ -230,7 +242,7 @@ select.vi-plugin-input {
   gap: var(--vi-space-rhythm-2-base) var(--vi-space-rhythm-3-base);
   min-inline-size: 0;
   padding: var(--vi-space-rhythm-3-base);
-  border-block-end: 1px solid var(--vi-chat-border-subtle);
+  border-block-end: 1px solid var(--vi-border-subtle, var(--vi-chat-border-subtle));
 }
 
 .vi-plugin-row:last-child {
@@ -243,9 +255,9 @@ select.vi-plugin-input {
   align-self: start;
   inline-size: var(--vi-size-icon-lg-base);
   aspect-ratio: 1;
-  border: 1px solid var(--vi-chat-border-strong);
+  border: 1px solid var(--vi-border-subtle, var(--vi-chat-border-strong));
   border-radius: var(--vi-spacing-layout-radius-control-base);
-  background: var(--vi-plugin-badge-bg);
+  background: var(--vi-surface-elevated, var(--vi-plugin-badge-bg));
   font-family: var(--vi-typography-typography-family-mono-base);
   font-weight: var(--vi-typography-typography-weight-semibold-base);
 }
@@ -362,9 +374,9 @@ select.vi-plugin-input {
 .vi-plugin-menu,
 .vi-plugin-drawer,
 .vi-plugin-manager-dialog {
-  color: var(--vi-colors-text-content-primary-base);
-  background: var(--vi-plugin-surface);
-  border: 1px solid var(--vi-chat-border-subtle);
+  color: var(--vi-ink-primary, var(--vi-colors-text-content-primary-base));
+  background: var(--vi-surface-elevated, var(--vi-plugin-surface));
+  border: 1px solid var(--vi-border-interactive, var(--vi-chat-border-strong));
   font-family: var(--vi-typography-typography-family-sans-base);
   font-size: var(--vi-typography-typography-size-sm-base);
   line-height: var(--vi-typography-typography-leading-normal-base);
@@ -446,7 +458,7 @@ select.vi-plugin-input {
 
 .vi-plugin-drawer::backdrop,
 .vi-plugin-manager-dialog::backdrop {
-  background: color-mix(in oklch, var(--vi-plugin-surface) 82%, transparent);
+  background: color-mix(in oklch, var(--vi-surface-canvas, var(--vi-plugin-surface)) 82%, transparent);
 }
 
 .vi-plugin-form {
@@ -463,8 +475,8 @@ select.vi-plugin-input {
   inset-block-end: 0;
   justify-content: end;
   padding-block: var(--vi-space-rhythm-2-base);
-  border-block-start: 1px solid var(--vi-chat-border-subtle);
-  background: var(--vi-plugin-surface);
+  border-block-start: 1px solid var(--vi-border-subtle, var(--vi-chat-border-subtle));
+  background: var(--vi-surface-card, var(--vi-plugin-surface));
 }
 
 :is(.vi-plugins-stage, .vi-plugin-drawer, .vi-plugin-manager-dialog) [hidden] {
@@ -472,8 +484,12 @@ select.vi-plugin-input {
 }
 
 :is(.vi-plugins-stage, .vi-plugin-drawer, .vi-plugin-manager-dialog) :focus-visible {
-  outline: 2px solid var(--vi-chat-focus-ring);
+  outline: 2px solid var(--vi-accent-focus, var(--vi-chat-focus-ring));
   outline-offset: 2px;
+}
+
+[data-theme="high-contrast"] :is(.vi-plugin-manager, .vi-plugin-specimen, .vi-plugin-policy, .vi-plugin-preflight, .vi-plugin-group, .vi-plugin-badge, .vi-plugin-mark) {
+  border-color: var(--vi-border-interactive);
 }
 
 @container vi-plugins-stage (min-width: 40rem) {
