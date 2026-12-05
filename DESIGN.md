@@ -338,6 +338,18 @@ Agents must utilize the Token Reference Syntax when binding component states (e.
 
 > [!IMPORTANT]
 >
+> ### Full VWXYZ palette, tonal elevation, zero-dot backdrops, and site canvas objects (ADR-027)
+>
+> Extends ADR-011, ADR-012, ADR-013, ADR-023, ADR-024, and ADR-025 so every modular component adapts across all five VWXYZ seats (`violet`, `wisteria`, `xylia`, `yarrow`, `zinnia`) and all three themes (`dark`, `light`, `high-contrast`), eliminates dotted backgrounds and stacked static borders in favor of stepped tonal elevation, and adds modular site canvas objects ready for composition.
+>
+> - **Full VWXYZ palette axis (`data-palette`).** Consuming apps and specimens switch accent semantics via `data-palette="violet|wisteria|xylia|yarrow|zinnia"` across `dark`, `light`, and `high-contrast` polarity using semantic CSS variables (`--vi-accent-focus`, `--vi-accent-ink`, `--vi-accent-solid`, `--vi-accent-on-solid`, `--vi-accent-soft`, `--vi-accent-border`), while keeping all-five-together persona canon badges (`canon/vwxyz/`) unchanged and CTA readability verified per seat/theme pair.
+> - **Borderless stepped tonal elevation and aligned controls.** Static cards, metadata chips, and controls separate surfaces through stepped luminance tiers (`--vi-surface-canvas` -> `--vi-surface-shell` -> `--vi-surface-card` -> `--vi-surface-elevated`) rather than stacked static enclosure borders, while keeping interactive hover/focus rings, dashed dropzones/empty states, explicit high-contrast boundaries, balanced horizontal CTA alignment (`.vi-btn-row`, `.vi-btn-align`), and wrapped mobile toolbar controls below `640px`.
+> - **Site-block CTA exception (pending ratification with ADR-027).** Inside `lib/site-blocks.css` objects, primary action buttons are compact `12px` mono weight-600 labels on the per-seat `--vi-accent-solid` fill (dark Violet `oklch(0.56 0.230 292.7)`, darker than the ratified `#8B5CF6` CTA fill), verified at 4.5:1 per seat and theme by `test/site-blocks.test.js`; this small-label, per-seat-solid convention is an ADR-027 exception to the ADR-011 item 10 large-label rule and stays scoped to site canvas objects.
+> - **Zero-dot calm backgrounds (`lintBackgroundPatterns()`).** Radial and repeating-radial dot matrices (`ambient-dots`, circular dotted `background-image` grids) are strictly banned on preview fragments and page backdrops; replace them with calm gradient washes and surface depth (`horizon`, `veil`, `tonal`, `scrim`).
+> - **Modular site canvas objects (`lib/site-blocks.css`, `lib/site-blocks.js`).** Lifts `COMPONENT_CATALOG` from 129 to 137 components across the existing 9 categories by adding `preview/canvas-atmosphere-backdrop.html`, `preview/vwxyz-palette-switcher.html`, `preview/announcement-ribbon.html`, `preview/split-feature-showcase.html`, `preview/editorial-callout-band.html`, `preview/faq-disclosure-list.html`, `preview/editorial-quote-block.html`, and `preview/resource-link-deck.html`, while tagging every catalog entry with `kind: "object"` (modular blocks) vs optional `kind: "reference-composition"` (`layout-*` multi-slot examples).
+
+> [!IMPORTANT]
+>
 > ### Explorable instrument (ADR-017)
 >
 > The standard for interactive panels inside articles and proofs.

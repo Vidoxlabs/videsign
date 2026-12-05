@@ -294,6 +294,23 @@ test('the token build writes dist/themes.css', () => {
   execFileSync(process.execPath, [path.join(root, 'scripts', 'generate-tokens.js')], {cwd: root, stdio: 'pipe'});
   assert.equal(fs.readFileSync(out, 'utf8'), emitThemeCSS(tokens));
 });
+test('themes.css cascade order: dark ramp precedes the light block so light without data-palette wins', () => {
+  const css = emitThemeCSS(tokens);
+  const darkAt = css.indexOf(':root,\n[data-theme="dark"] {');
+  const lightAt = css.indexOf('[data-theme="light"] {');
+  const hcAt = css.indexOf('[data-theme="high-contrast"] {');
+  const firstPaletteAt = css.indexOf(':root[data-palette="violet"]');
+  assert.ok(darkAt !== -1 && lightAt !== -1 && hcAt !== -1 && firstPaletteAt !== -1, 'all theme blocks exist');
+  assert.ok(darkAt < lightAt, 'the dark ramp block must be emitted before the light block: both selectors match a light page at specificity (0,1,0), so the later light accent values must win when data-palette is absent');
+  assert.ok(lightAt < hcAt, 'the light block precedes high-contrast so high-contrast remaps win');
+  assert.ok(hcAt < firstPaletteAt, 'palette blocks are emitted last so any data-palette overrides the theme defaults');
+  const darkFocus = css.slice(darkAt, lightAt).match(/--vi-accent-focus: ([^;]+);/)[1];
+  const lightFocus = css.slice(lightAt, hcAt).match(/--vi-accent-focus: ([^;]+);/)[1];
+  assert.notEqual(darkFocus, lightFocus, 'the light and dark violet ramps differ');
+  assert.equal(lightFocus, 'oklch(0.46 0.240 292.7)', 'a light page without data-palette resolves the light violet focus accent');
+  const dist = fs.readFileSync(path.join(root, 'dist', 'themes.css'), 'utf8');
+  assert.ok(dist.indexOf(':root,\n[data-theme="dark"] {') < dist.indexOf('[data-theme="light"] {'), 'the built dist/themes.css keeps the same order');
+});
 test('the light glass block pins border, rim, and blur', () => {
   const css = emitThemeCSS(tokens);
   const start = css.indexOf('[data-theme="light"] .vi-glass,');
@@ -364,4 +381,72 @@ test('high-contrast theme sets solid violet CTA token to oklch(0.42 0.240 292) w
 
   const catalogJs = fs.readFileSync(path.join(root, 'preview', 'catalog.js'), 'utf8');
   assert.equal([...catalogJs.matchAll(/--vi-colors-surface-accent-violet-base:\s*oklch\(0\.42 0\.240 292\)/g)].length, 2);
+});
+
+test('emitThemeCSS emits zero-hex VWXYZ palette variables across dark, light, and high-contrast themes', () => {
+  const themeCss = emitThemeCSS(tokens);
+  const withoutComments = themeCss.replace(/\/\*[\s\S]*?\*\//g, '');
+  // Palette-scoped rule blocks use pure oklch() without raw hex, rgb(), or hsl()
+  for (const palette of ['violet', 'wisteria', 'xylia', 'yarrow', 'zinnia']) {
+    for (const sel of [
+      `[data-palette="${palette}"]`,
+      `[data-theme="light"][data-palette="${palette}"]`,
+      `[data-theme="high-contrast"][data-palette="${palette}"]`,
+    ]) {
+      assert.ok(withoutComments.includes(sel), `dist/themes.css missing selector ${sel}`);
+    }
+    for (const prefix of [
+      `:root[data-palette="${palette}"]`,
+      `:root[data-theme="light"][data-palette="${palette}"]`,
+      `:root[data-theme="high-contrast"][data-palette="${palette}"]`,
+    ]) {
+      const blockStart = withoutComments.indexOf(prefix);
+      const blockEnd = withoutComments.indexOf('}', blockStart);
+      const block = withoutComments.slice(blockStart, blockEnd + 1);
+      assert.doesNotMatch(block, /#[0-9a-fA-F]{3,8}\b|\b(?:rgb|hsl)a?\(/i, `${prefix} must use pure oklch()`);
+      for (const varName of ['--vi-accent-focus', '--vi-accent-ink', '--vi-accent-solid', '--vi-accent-on-solid', '--vi-accent-soft', '--vi-accent-border']) {
+        assert.ok(block.includes(`${varName}:`), `${prefix} missing ${varName}`);
+      }
+      if (palette !== 'violet') {
+        assert.ok(block.includes('--vi-colors-surface-accent-violet-base: var(--vi-accent-solid);'), `${prefix} must remap brand accent fill`);
+      }
+    }
+  }
+
+  const oklchToRgb = (l, c, hDeg) => {
+    const h = (hDeg * Math.PI) / 180;
+    const a = c * Math.cos(h);
+    const b = c * Math.sin(h);
+    const l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+    const m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+    const s_ = (l - 0.0894841775 * a - 1.2914855480 * b) ** 3;
+    const enc = (x) => {
+      const clamped = Math.max(0, Math.min(1, x));
+      return Math.round((clamped <= 0.0031308 ? 12.92 * clamped : 1.055 * (clamped ** (1 / 2.4)) - 0.055) * 255);
+    };
+    return [
+      enc(4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_),
+      enc(-1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_),
+      enc(-0.0041960863 * l_ - 0.7034186147 * m_ + 1.7076147010 * s_),
+    ];
+  };
+
+  for (const palette of ['violet', 'wisteria', 'xylia', 'yarrow', 'zinnia']) {
+    for (const [themeName, selector] of [
+      ['dark', `:root[data-palette="${palette}"]`],
+      ['light', `:root[data-theme="light"][data-palette="${palette}"]`],
+      ['high-contrast', `:root[data-theme="high-contrast"][data-palette="${palette}"]`],
+    ]) {
+      const start = withoutComments.indexOf(selector);
+      const body = withoutComments.slice(start, withoutComments.indexOf('}', start) + 1);
+      const parseOk = (v) => {
+        const m = body.match(new RegExp(`${v}:\\s*oklch\\(\\s*([\\d.]+)\\s+([\\d.]+)\\s+([\\d.]+)`));
+        return m ? oklchToRgb(Number(m[1]), Number(m[2]), Number(m[3])) : null;
+      };
+      const solid = parseOk('--vi-accent-solid');
+      const onSolid = parseOk('--vi-accent-on-solid');
+      assert.ok(solid && onSolid, `${themeName} ${palette} missing solid/on-solid oklch`);
+      assert.ok(contrast(onSolid, solid) >= 4.5, `${themeName} ${palette} on-solid on solid must pass 4.5:1 (got ${contrast(onSolid, solid).toFixed(2)})`);
+    }
+  }
 });

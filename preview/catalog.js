@@ -50,7 +50,74 @@
     '../dist/family-surfaces.css',
     '../dist/harness-runtime.css',
     '../dist/bloom-workflows.css',
+    '../dist/site-blocks.css',
   ];
+
+  var PALETTE_CYCLE = ['violet', 'wisteria', 'xylia', 'yarrow', 'zinnia'];
+  var PALETTE_META = [
+    {
+      id: 'violet',
+      label: 'Violet',
+      dark: { focus: 'oklch(0.66 0.220 292.7)', ink: 'oklch(0.78 0.160 292.7)', solid: 'oklch(0.56 0.230 292.7)', onSolid: 'oklch(0.99 0.002 275)', softAlpha: '14%', glassA: 'oklch(0.66 0.220 292.7 / 0.22)' },
+      light: { focus: 'oklch(0.46 0.240 292.7)', ink: 'oklch(0.44 0.235 292.7)', solid: 'oklch(0.46 0.240 292.7)', onSolid: 'oklch(0.99 0.002 275)', softAlpha: '10%', glassA: 'oklch(0.46 0.240 292.7 / 0.14)' },
+      hc: { focus: 'oklch(0.80 0.200 292.7)', ink: 'oklch(0.86 0.150 292.7)', solid: 'oklch(0.42 0.240 292.7)', onSolid: 'oklch(0.99 0.002 275)', softAlpha: '22%', glassA: 'oklch(0.80 0.200 292.7 / 0.22)' },
+    },
+    {
+      id: 'wisteria',
+      label: 'Wisteria',
+      dark: { focus: 'oklch(0.74 0.130 280)', ink: 'oklch(0.82 0.105 280)', solid: 'oklch(0.74 0.125 280)', onSolid: 'oklch(0.14 0.025 275)', softAlpha: '14%', glassA: 'oklch(0.74 0.130 280 / 0.22)' },
+      light: { focus: 'oklch(0.47 0.175 280)', ink: 'oklch(0.43 0.180 280)', solid: 'oklch(0.45 0.185 280)', onSolid: 'oklch(0.99 0.002 275)', softAlpha: '10%', glassA: 'oklch(0.47 0.175 280 / 0.14)' },
+      hc: { focus: 'oklch(0.84 0.125 280)', ink: 'oklch(0.89 0.095 280)', solid: 'oklch(0.40 0.185 280)', onSolid: 'oklch(0.99 0.002 275)', softAlpha: '22%', glassA: 'oklch(0.84 0.125 280 / 0.22)' },
+    },
+    {
+      id: 'xylia',
+      label: 'Xylia',
+      dark: { focus: 'oklch(0.64 0.215 22.5)', ink: 'oklch(0.76 0.165 22.5)', solid: 'oklch(0.54 0.215 22.5)', onSolid: 'oklch(0.99 0.002 275)', softAlpha: '14%', glassA: 'oklch(0.64 0.215 22.5 / 0.22)' },
+      light: { focus: 'oklch(0.47 0.205 22.5)', ink: 'oklch(0.44 0.205 22.5)', solid: 'oklch(0.45 0.205 22.5)', onSolid: 'oklch(0.99 0.002 275)', softAlpha: '10%', glassA: 'oklch(0.47 0.205 22.5 / 0.14)' },
+      hc: { focus: 'oklch(0.76 0.185 22.5)', ink: 'oklch(0.85 0.140 22.5)', solid: 'oklch(0.40 0.200 22.5)', onSolid: 'oklch(0.99 0.002 275)', softAlpha: '22%', glassA: 'oklch(0.76 0.185 22.5 / 0.22)' },
+    },
+    {
+      id: 'yarrow',
+      label: 'Yarrow',
+      dark: { focus: 'oklch(0.76 0.165 75.5)', ink: 'oklch(0.82 0.150 75.5)', solid: 'oklch(0.76 0.165 75.5)', onSolid: 'oklch(0.14 0.020 275)', softAlpha: '14%', glassA: 'oklch(0.76 0.165 75.5 / 0.22)' },
+      light: { focus: 'oklch(0.52 0.150 75.5)', ink: 'oklch(0.46 0.135 75.5)', solid: 'oklch(0.46 0.135 75.5)', onSolid: 'oklch(0.99 0.002 275)', softAlpha: '10%', glassA: 'oklch(0.52 0.150 75.5 / 0.14)' },
+      hc: { focus: 'oklch(0.86 0.155 75.5)', ink: 'oklch(0.90 0.135 75.5)', solid: 'oklch(0.40 0.125 75.5)', onSolid: 'oklch(0.99 0.002 275)', softAlpha: '22%', glassA: 'oklch(0.86 0.155 75.5 / 0.22)' },
+    },
+    {
+      id: 'zinnia',
+      label: 'Zinnia',
+      dark: { focus: 'oklch(0.66 0.215 343.5)', ink: 'oklch(0.78 0.165 343.5)', solid: 'oklch(0.54 0.220 343.5)', onSolid: 'oklch(0.99 0.002 275)', softAlpha: '14%', glassA: 'oklch(0.66 0.215 343.5 / 0.22)' },
+      light: { focus: 'oklch(0.47 0.210 343.5)', ink: 'oklch(0.44 0.210 343.5)', solid: 'oklch(0.45 0.210 343.5)', onSolid: 'oklch(0.99 0.002 275)', softAlpha: '10%', glassA: 'oklch(0.47 0.210 343.5 / 0.14)' },
+      hc: { focus: 'oklch(0.79 0.185 343.5)', ink: 'oklch(0.87 0.145 343.5)', solid: 'oklch(0.40 0.205 343.5)', onSolid: 'oklch(0.99 0.002 275)', softAlpha: '22%', glassA: 'oklch(0.79 0.185 343.5 / 0.22)' },
+    },
+  ];
+
+  function buildPaletteRules(hostSel) {
+    var out = [];
+    var pushBlock = function (selector, vals, mapAccentTokens) {
+      out.push(selector + ' {');
+      out.push('  --vi-accent-focus: ' + vals.focus + ';');
+      out.push('  --vi-accent-ink: ' + vals.ink + ';');
+      out.push('  --vi-accent-solid: ' + vals.solid + ';');
+      out.push('  --vi-accent-on-solid: ' + vals.onSolid + ';');
+      out.push('  --vi-accent-soft: color-mix(in oklch, var(--vi-accent-focus) ' + vals.softAlpha + ', transparent);');
+      out.push('  --vi-accent-border: color-mix(in oklch, var(--vi-accent-focus) 52%, var(--vi-border-interactive));');
+      out.push('  --vi-dot-accent: ' + vals.focus + ';');
+      out.push('  --vi-glass-tint-a: ' + vals.glassA + ';');
+      if (mapAccentTokens) {
+        out.push('  --vi-colors-surface-accent-violet-base: var(--vi-accent-solid);');
+        out.push('  --vi-colors-text-content-on-accent-base: var(--vi-accent-on-solid);');
+      }
+      out.push('}');
+    };
+    PALETTE_META.forEach(function (entry) {
+      var mapTokens = entry.id !== 'violet';
+      pushBlock(hostSel + '[data-palette="' + entry.id + '"], ' + hostSel + '[data-theme="dark"][data-palette="' + entry.id + '"]', entry.dark, mapTokens);
+      pushBlock(hostSel + '[data-theme="light"][data-palette="' + entry.id + '"]', entry.light, mapTokens);
+      pushBlock(hostSel + '[data-theme="high-contrast"][data-palette="' + entry.id + '"]', entry.hc, mapTokens);
+    });
+    return out.join('\n');
+  }
 
   var ISOLATION_BASE_CSS = [
     ':host { display: block; inline-size: 100%; }',
@@ -136,6 +203,7 @@
     '.vi-specimen-root[data-motion="reduced"] *, .vi-specimen-root[data-motion="reduced"] *::before, .vi-specimen-root[data-motion="reduced"] *::after {',
     '  transition-duration: 0ms !important; animation-duration: 0ms !important; scroll-behavior: auto !important;',
     '}',
+    buildPaletteRules('.vi-specimen-root'),
   ].join('\n');
 
   var IFRAME_BASE_CSS = [
@@ -210,11 +278,12 @@
     '[data-motion="reduced"] *, [data-motion="reduced"] *::before, [data-motion="reduced"] *::after {',
     '  transition-duration: 0ms !important; animation-duration: 0ms !important; scroll-behavior: auto !important;',
     '}',
+    buildPaletteRules(':root'),
   ].join('\n');
 
   function parseHashState(rawHash) {
     var hash = String(rawHash || '').trim();
-    var out = { category: 'all', q: '', legacy: false, specimen: '' };
+    var out = { category: 'all', q: '', legacy: false, specimen: '', palette: 'violet' };
     if (!hash || hash === '#') return out;
     if (hash.indexOf('#frag-') === 0) {
       out.specimen = decodeURIComponent(hash.slice(6));
@@ -229,6 +298,11 @@
     if (params.get('q')) out.q = params.get('q');
     if (params.get('legacy') === '1' || params.get('legacy') === 'true') out.legacy = true;
     if (params.get('specimen')) out.specimen = params.get('specimen').trim();
+    var palParam = params.get('palette');
+    if (palParam) {
+      var palClean = palParam.trim().toLowerCase();
+      if (PALETTE_CYCLE.indexOf(palClean) !== -1) out.palette = palClean;
+    }
     return out;
   }
 
@@ -238,6 +312,7 @@
     if (state.q && state.q.trim()) params.set('q', state.q.trim());
     if (state.legacy) params.set('legacy', '1');
     if (state.specimen) params.set('specimen', state.specimen);
+    if (state.palette && state.palette !== 'violet') params.set('palette', state.palette);
     var qs = params.toString();
     return qs ? '#catalog?' + qs : '#catalog';
   }
@@ -404,7 +479,23 @@
         found.add('--vi-bw-border');
         found.add('--vi-bw-accent');
       }
-      if (base.indexOf('vi-viewport-') === 0 || base.indexOf('vi-brief-') === 0 || base.indexOf('vi-data-table') === 0 || base.indexOf('vi-bento-') === 0 || base.indexOf('vi-specimen-') === 0 || base.indexOf('vi-ledger') === 0 || base.indexOf('vi-inline-status') === 0 || base.indexOf('vi-kpi-') === 0 || base.indexOf('vi-hero-') === 0 || base.indexOf('vi-tactile-btn') === 0 || base.indexOf('vi-core-') === 0 || base.indexOf('vi-combo-') === 0 || base.indexOf('vi-cal-') === 0 || base.indexOf('vi-tip-') === 0 || base.indexOf('vi-tree') === 0 || base.indexOf('vi-split-') === 0 || base.indexOf('vi-chart-') === 0 || base.indexOf('vi-trace-') === 0 || base.indexOf('vi-cite-') === 0 || base.indexOf('vi-danger-') === 0 || base.indexOf('vi-err-') === 0 || base.indexOf('vi-ext-') === 0 || base.indexOf('vi-ws-') === 0 || base.indexOf('vi-fc-') === 0 || base.indexOf('vi-fs-') === 0 || base.indexOf('vi-hr-') === 0 || base.indexOf('vi-bw-') === 0) {
+      if (base.indexOf('vi-sb-') === 0) {
+        found.add('--vi-sb-canvas');
+        found.add('--vi-sb-surface');
+        found.add('--vi-sb-shell');
+        found.add('--vi-sb-card');
+        found.add('--vi-sb-elevated');
+        found.add('--vi-sb-ink');
+        found.add('--vi-sb-ink-secondary');
+        found.add('--vi-sb-ink-muted');
+        found.add('--vi-sb-hairline');
+        found.add('--vi-sb-border');
+        found.add('--vi-sb-accent');
+        found.add('--vi-sb-accent-ink');
+        found.add('--vi-sb-accent-solid');
+        found.add('--vi-sb-accent-soft');
+      }
+      if (base.indexOf('vi-viewport-') === 0 || base.indexOf('vi-brief-') === 0 || base.indexOf('vi-data-table') === 0 || base.indexOf('vi-bento-') === 0 || base.indexOf('vi-specimen-') === 0 || base.indexOf('vi-ledger') === 0 || base.indexOf('vi-inline-status') === 0 || base.indexOf('vi-kpi-') === 0 || base.indexOf('vi-hero-') === 0 || base.indexOf('vi-tactile-btn') === 0 || base.indexOf('vi-core-') === 0 || base.indexOf('vi-combo-') === 0 || base.indexOf('vi-cal-') === 0 || base.indexOf('vi-tip-') === 0 || base.indexOf('vi-tree') === 0 || base.indexOf('vi-split-') === 0 || base.indexOf('vi-chart-') === 0 || base.indexOf('vi-trace-') === 0 || base.indexOf('vi-cite-') === 0 || base.indexOf('vi-danger-') === 0 || base.indexOf('vi-err-') === 0 || base.indexOf('vi-ext-') === 0 || base.indexOf('vi-ws-') === 0 || base.indexOf('vi-fc-') === 0 || base.indexOf('vi-fs-') === 0 || base.indexOf('vi-hr-') === 0 || base.indexOf('vi-bw-') === 0 || base.indexOf('vi-sb-') === 0) {
         found.add('--vi-surface-canvas');
         found.add('--vi-surface-card');
         found.add('--vi-surface-elevated');
@@ -626,12 +717,17 @@
       : (initialMotionAttr === 'reduced' || initialMotionAttr === 'paused' ? 'reduced' : 'full');
     var initialGlassAttr = rootDoc.documentElement.getAttribute('data-glass');
     var initialGlass = initialGlassAttr === 'tactile-blur' ? 'tactile-blur' : 'opaque';
+    var rawHashStr = win && win.location ? String(win.location.hash || '') : '';
+    var hasHashPalette = /(?:[?&])palette=/i.test(rawHashStr);
+    var attrPalette = String(rootDoc.documentElement.getAttribute('data-palette') || 'violet').toLowerCase();
+    var fallbackPalette = PALETTE_CYCLE.indexOf(attrPalette) !== -1 ? attrPalette : 'violet';
     var state = {
       category: initialHash.category || 'all',
       q: initialHash.q || '',
       legacy: Boolean(initialHash.legacy),
       specimen: initialHash.specimen || '',
       theme: rootDoc.documentElement.getAttribute('data-theme') || 'dark',
+      palette: hasHashPalette ? initialHash.palette : fallbackPalette,
       motion: initialMotion,
       glass: initialGlass,
     };
@@ -663,16 +759,19 @@
     function syncRuntimeAttributes() {
       var el = rootDoc.documentElement;
       el.setAttribute('data-theme', state.theme);
+      el.setAttribute('data-palette', state.palette);
       el.setAttribute('data-motion', state.motion);
       el.setAttribute('data-glass', state.glass);
 
       mountedShadowRoots.forEach(function (entry) {
         if (entry.wrapper) {
           entry.wrapper.setAttribute('data-theme', state.theme);
+          entry.wrapper.setAttribute('data-palette', state.palette);
           entry.wrapper.setAttribute('data-motion', state.motion);
           entry.wrapper.setAttribute('data-glass', state.glass);
           Array.prototype.slice.call(entry.wrapper.querySelectorAll('vi-orbital-field')).forEach(function (orb) {
             orb.setAttribute('data-theme', state.theme);
+            orb.setAttribute('data-palette', state.palette);
             orb.setAttribute('data-motion', state.motion);
           });
         }
@@ -683,6 +782,7 @@
           var idoc = iframe.contentDocument;
           if (!idoc || !idoc.documentElement) return;
           idoc.documentElement.setAttribute('data-theme', state.theme);
+          idoc.documentElement.setAttribute('data-palette', state.palette);
           idoc.documentElement.setAttribute('data-motion', state.motion);
           idoc.documentElement.setAttribute('data-glass', state.glass);
         } catch (err) {
@@ -693,6 +793,7 @@
       if (inspectorState.open && inspectorState.record) {
         if (inspectorState.previewWrapper) {
           inspectorState.previewWrapper.setAttribute('data-theme', state.theme);
+          inspectorState.previewWrapper.setAttribute('data-palette', state.palette);
           inspectorState.previewWrapper.setAttribute('data-motion', state.motion);
           inspectorState.previewWrapper.setAttribute('data-glass', state.glass);
         }
@@ -751,7 +852,7 @@
       var links = DIST_SHEETS.map(function (href) {
         return '<link rel="stylesheet" href="' + href + '">';
       }).join('');
-      return '<!DOCTYPE html><html lang="en" data-theme="' + state.theme + '" data-motion="' + state.motion + '" data-glass="' + state.glass + '"><head><base href="' + base + '">' +
+      return '<!DOCTYPE html><html lang="en" data-theme="' + state.theme + '" data-palette="' + state.palette + '" data-motion="' + state.motion + '" data-glass="' + state.glass + '"><head><base href="' + base + '">' +
         '<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />' +
         links +
         '<script type="module" src="../dist/vi-orbital-field.js"></scr' + 'ipt>' +
@@ -765,6 +866,7 @@
         '<script defer src="../dist/family-surfaces.js"></scr' + 'ipt>' +
         '<script defer src="../dist/harness-runtime.js"></scr' + 'ipt>' +
         '<script defer src="../dist/bloom-workflows.js"></scr' + 'ipt>' +
+        '<script defer src="../dist/site-blocks.js"></scr' + 'ipt>' +
         '<style>' + IFRAME_BASE_CSS + '</style>' +
         '</head><body>' + html + '</body></html>';
     }
@@ -839,6 +941,9 @@
       if (win.ViBloomWorkflows && typeof win.ViBloomWorkflows.initBloomWorkflows === 'function') {
         register(win.ViBloomWorkflows.initBloomWorkflows(container));
       }
+      if (win.ViSiteBlocks && typeof win.ViSiteBlocks.initSiteBlocks === 'function') {
+        register(win.ViSiteBlocks.initSiteBlocks(container));
+      }
       Array.prototype.slice.call(container.querySelectorAll('img[data-chibi-fallback]')).forEach(function (img) {
         img.addEventListener('error', function () {
           img.classList.add('hidden');
@@ -868,6 +973,7 @@
         var wrapper = rootDoc.createElement('div');
         wrapper.className = 'vi-specimen-root' + (meta && meta.stageSpecimen ? ' is-stage-specimen' : '');
         wrapper.setAttribute('data-theme', state.theme);
+        wrapper.setAttribute('data-palette', state.palette);
         wrapper.setAttribute('data-motion', state.motion);
         wrapper.setAttribute('data-glass', state.glass);
         wrapper.innerHTML = html;
@@ -997,6 +1103,7 @@
     var resetFiltersBtn = rootDoc.getElementById('reset-filters');
 
     var themeBtn = rootDoc.getElementById('toggle-theme');
+    var paletteBtn = rootDoc.getElementById('toggle-palette');
     var motionBtn = rootDoc.getElementById('toggle-motion');
     var glassBtn = rootDoc.getElementById('toggle-glass');
 
@@ -1061,6 +1168,16 @@
         var tLbl = themeBtn.querySelector('[data-toggle-label]');
         if (tLbl) tLbl.textContent = 'Theme: ' + state.theme;
       }
+      if (paletteBtn) {
+        var palEntry = PALETTE_META.find(function (p) { return p.id === state.palette; }) || PALETTE_META[0];
+        paletteBtn.setAttribute('aria-pressed', state.palette !== 'violet' ? 'true' : 'false');
+        paletteBtn.setAttribute('data-state', state.palette !== 'violet' ? 'accent' : 'default');
+        paletteBtn.setAttribute('data-palette', state.palette);
+        var pDot = paletteBtn.querySelector('.palette-dot');
+        if (pDot) pDot.setAttribute('data-palette', state.palette);
+        var pLbl = paletteBtn.querySelector('[data-toggle-label]');
+        if (pLbl) pLbl.textContent = 'Palette: ' + palEntry.label;
+      }
       if (motionBtn) {
         var isFull = state.motion === 'full';
         motionBtn.setAttribute('aria-pressed', !isFull ? 'true' : 'false');
@@ -1105,8 +1222,9 @@
         'oklch(0.16 0.016 275)';
       var surfaceL = colorToOklchL(surfaceVal);
       if (inspectorTokensTheme) {
+        var palLabel = (PALETTE_META.find(function (p) { return p.id === state.palette; }) || PALETTE_META[0]).label;
         var surfLabel = surfaceL !== null ? ' · ref surface L=' + surfaceL.toFixed(2) : '';
-        inspectorTokensTheme.textContent = 'Theme: ' + state.theme + surfLabel;
+        inspectorTokensTheme.textContent = 'Theme: ' + state.theme + ' · Palette: ' + palLabel + surfLabel;
       }
       var tokenNames = extractTokenReferences(rawHtml, allCssVarNames);
       inspectorTokensBody.innerHTML = '';
@@ -1136,7 +1254,7 @@
           tdVal.appendChild(sw);
           var tokenL = colorToOklchL(val);
           if (tokenL !== null && surfaceL !== null) {
-            var isSurfaceToken = name.indexOf('surface-canvas') !== -1 || name.indexOf('surface-shell') !== -1 || name.indexOf('surface-card') !== -1 || name.indexOf('surface-elevated') !== -1 || name.indexOf('surface-background') !== -1 || /-(?:ext|ws|fc|fs|hr|bw)-(?:canvas|shell|card|elevated)$/.test(name);
+            var isSurfaceToken = name.indexOf('surface-canvas') !== -1 || name.indexOf('surface-shell') !== -1 || name.indexOf('surface-card') !== -1 || name.indexOf('surface-elevated') !== -1 || name.indexOf('surface-background') !== -1 || /-(?:ext|ws|fc|fs|hr|bw|sb)-(?:canvas|surface|shell|card|elevated)$/.test(name);
             var dl = Math.abs(tokenL - surfaceL);
             var pill = rootDoc.createElement('span');
             pill.className = 'inspector-dl-pill';
@@ -1980,6 +2098,16 @@
       });
     }
 
+    if (paletteBtn) {
+      on(paletteBtn, 'click', function () {
+        var pIdx = PALETTE_CYCLE.indexOf(state.palette);
+        state.palette = PALETTE_CYCLE[(pIdx + 1) % PALETTE_CYCLE.length];
+        updateRuntimeButtons();
+        syncRuntimeAttributes();
+        pushHashState();
+      });
+    }
+
     if (motionBtn) {
       on(motionBtn, 'click', function () {
         state.motion = state.motion === 'full' ? 'reduced' : 'full';
@@ -2039,6 +2167,11 @@
         state.category = next.category || 'all';
         state.legacy = Boolean(next.legacy);
         state.specimen = next.specimen || '';
+        if (/(?:[?&])palette=/i.test(raw) && next.palette && next.palette !== state.palette) {
+          state.palette = next.palette;
+          updateRuntimeButtons();
+          syncRuntimeAttributes();
+        }
         setSearchQuery(next.q || '', false);
         if (state.specimen && recordById[state.specimen]) {
           focusSpecimen(state.specimen, false);

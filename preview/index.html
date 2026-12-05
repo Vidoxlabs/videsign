@@ -7,7 +7,7 @@
     python3 -m http.server 8000
 -->
 <!DOCTYPE html>
-<html lang="en" data-theme="dark" data-motion="full" data-glass="opaque">
+<html lang="en" data-theme="dark" data-motion="full" data-glass="opaque" data-palette="violet">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="../dist/family-surfaces.css" />
   <link rel="stylesheet" href="../dist/harness-runtime.css" />
   <link rel="stylesheet" href="../dist/bloom-workflows.css" />
+  <link rel="stylesheet" href="../dist/site-blocks.css" />
   <link rel="stylesheet" href="./catalog.css" />
   <script type="module" src="../dist/vi-orbital-field.js"></script>
   <script defer src="../dist/docs-portal.js"></script>
@@ -43,6 +44,7 @@
   <script defer src="../dist/family-surfaces.js"></script>
   <script defer src="../dist/harness-runtime.js"></script>
   <script defer src="../dist/bloom-workflows.js"></script>
+  <script defer src="../dist/site-blocks.js"></script>
   <script defer src="./catalog.js"></script>
 </head>
 <body>
@@ -109,6 +111,10 @@
               <svg class="vi-ico-third" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="5.5" /><path d="M8 2.5a5.5 5.5 0 0 1 0 11Z" fill="currentColor" /></svg>
             </span>
             <span data-toggle-label>Theme: dark</span>
+          </button>
+          <button type="button" class="ctl-btn runtime-toggle" id="toggle-palette" data-state="default" data-palette="violet" aria-pressed="false">
+            <span class="palette-dot" data-palette="violet" aria-hidden="true"></span>
+            <span data-toggle-label>Palette: Violet</span>
           </button>
           <button type="button" class="ctl-btn runtime-toggle" id="toggle-motion" data-state="active" data-mode="full" aria-pressed="false">
             <span class="vi-toggle-icon" aria-hidden="true">
@@ -219,14 +225,25 @@
   <script>
     window.VIDESIGN_CATALOG_DATA = {
       tiers: [
+        { id: 'site-blocks', label: 'Site building blocks', shortLabel: 'Site blocks', summary: 'Modular borderless tonal site canvas objects, zero-dot atmosphere backdrops, live VWXYZ palette picker, and narrative blocks ready for any page slot.' },
         { id: 'foundations', label: 'Foundations and persona canon', shortLabel: 'Foundations', summary: 'VWXYZ persona marks, dialects, chibi companion stage, deliberation stepper, and quarantined stage backdrop.' },
         { id: 'primitives', label: 'UI primitives and code', shortLabel: 'Primitives', summary: 'Core controls, forms, navigation, overlays, KPI strips, GFM markdown, diffs, run logs, and changelogs.' },
         { id: 'workspace', label: 'Conversation, workspace and harness', shortLabel: 'Workspace', summary: 'Library surfaces, single and group conversations, approval gates, tool traces, memory notes, handoffs, settings, and harness contracts.' },
         { id: 'public', label: 'Public site, maps and studio', shortLabel: 'Public site', summary: 'Public navigation island, mobile drawer, hero, bento grids, graphic constellation maps, and design studio review surfaces.' },
-        { id: 'layouts', label: 'Page layouts', shortLabel: 'Layouts', summary: 'Full-viewport compositions lazy-loaded in resizable viewport frames.' },
+        { id: 'layouts', label: 'Reference page compositions (optional)', shortLabel: 'Reference layouts', summary: 'Optional multi-slot page composition examples built from modular building blocks; compose freely rather than treating layouts as rigid page shells.' },
         { id: 'legacy', label: 'Atomic and legacy reference', shortLabel: 'Legacy', summary: 'Superseded single-component specimens and atomic sub-parts retained for backwards compatibility.', collapsed: true }
       ],
       fragments: [
+        // Site building blocks (modular canvas objects)
+        { file: 'canvas-atmosphere-backdrop.html', tier: 'site-blocks', label: 'Canvas atmosphere backdrop', desc: 'Zero-dot horizon wash, directional surface veil, stepped tonal elevation, and contrast scrim with live preset and palette tinting (ADR-027).' },
+        { file: 'vwxyz-palette-switcher.html', tier: 'site-blocks', label: 'VWXYZ palette switcher', desc: 'Interactive five-seat VWXYZ palette selector updating focus, ink, solid CTA, soft wash, and border tokens across dark, light, and high-contrast themes (ADR-027).' },
+        { file: 'announcement-ribbon.html', tier: 'site-blocks', label: 'Announcement ribbon', desc: 'Borderless tonal release and status banner with dismiss/restore continuity, paired text indicator, and 44px action link (ADR-027).' },
+        { file: 'split-feature-showcase.html', tier: 'site-blocks', label: 'Split feature showcase', desc: 'Asymmetric two-column narrative showcase pairing a tabbed schematic ledger panel with primary and secondary 44px calls to action (ADR-027).' },
+        { file: 'editorial-callout-band.html', tier: 'site-blocks', label: 'Editorial callout band', desc: 'Borderless elevated callout band pairing balanced display copy, tonal accent wash, and single-line primary/secondary 44px controls (ADR-027).' },
+        { file: 'faq-disclosure-list.html', tier: 'site-blocks', label: 'FAQ disclosure list', desc: 'Hairline collapsible Q&A rows built on native <details> with Expand all, Collapse all, and a live expanded counter (ADR-027).' },
+        { file: 'editorial-quote-block.html', tier: 'site-blocks', label: 'Editorial quote block', desc: 'Pull-quote attribution surface using subtle accent rule instead of enclosure borders, monospace scope metadata, and claim-maturity attribution (ADR-027).' },
+        { file: 'resource-link-deck.html', tier: 'site-blocks', label: 'Resource link deck', desc: 'Borderless tonal three-up resource cards using bottom-aligned subgrid rows and grounded Vidoxlabs family links (ADR-027).' },
+
         // Foundations and persona canon
         { file: 'five-bar-rule.html', tier: 'foundations', label: 'Five-bar rule', desc: 'Five hard segments in canon order; never a blended gradient (ADR-013).' },
         { file: 'persona-identity-badge.html', tier: 'foundations', label: 'Persona identity badges', desc: 'Deterministic SVG micro-badges for the five seats; signature hexes on dark tile, mono light-field row, set of five only (ADR-013).' },

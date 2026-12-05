@@ -19,7 +19,11 @@
   --vi-bw-border: var(--vi-border-interactive, oklch(0.56 0.020 275));
   --vi-bw-border-strong: var(--vi-border-strong, oklch(0.68 0.022 275));
   --vi-bw-accent: var(--vi-accent-focus, oklch(0.66 0.220 292));
-  --vi-bw-accent-tint: oklch(0.66 0.220 292 / 0.16);
+  --vi-bw-accent-ink: var(--vi-accent-ink, oklch(0.78 0.160 292.7));
+  --vi-bw-accent-solid: var(--vi-accent-solid, oklch(0.56 0.230 292.7));
+  --vi-bw-accent-on-solid: var(--vi-accent-on-solid, oklch(0.99 0.002 275));
+  --vi-bw-accent-border: var(--vi-accent-border, oklch(0.62 0.160 292.7));
+  --vi-bw-accent-tint: var(--vi-accent-soft, oklch(0.66 0.220 292 / 0.16));
   --vi-bw-chip-bg: oklch(1 0 0 / 0.05);
 
   --vi-bw-ok: oklch(0.74 0.160 162);
@@ -54,7 +58,11 @@
   --vi-bw-border: var(--vi-border-interactive, oklch(0.48 0.025 275));
   --vi-bw-border-strong: var(--vi-border-strong, oklch(0.36 0.025 275));
   --vi-bw-accent: var(--vi-accent-focus, oklch(0.46 0.240 292));
-  --vi-bw-accent-tint: oklch(0.46 0.240 292 / 0.10);
+  --vi-bw-accent-ink: var(--vi-accent-ink, oklch(0.44 0.235 292.7));
+  --vi-bw-accent-solid: var(--vi-accent-solid, oklch(0.46 0.240 292.7));
+  --vi-bw-accent-on-solid: var(--vi-accent-on-solid, oklch(0.99 0.002 275));
+  --vi-bw-accent-border: var(--vi-accent-border, oklch(0.46 0.180 292.7));
+  --vi-bw-accent-tint: var(--vi-accent-soft, oklch(0.46 0.240 292 / 0.10));
   --vi-bw-chip-bg: oklch(0.16 0.020 275 / 0.06);
 
   --vi-bw-ok: oklch(0.46 0.140 162);
@@ -79,8 +87,12 @@
   --vi-bw-hairline: oklch(1 0 0 / 0.28);
   --vi-bw-border: oklch(0.74 0.020 275);
   --vi-bw-border-strong: oklch(0.88 0.018 275);
-  --vi-bw-accent: oklch(0.80 0.200 292);
-  --vi-bw-accent-tint: oklch(0.80 0.200 292 / 0.18);
+  --vi-bw-accent: var(--vi-accent-focus, oklch(0.80 0.200 292));
+  --vi-bw-accent-ink: var(--vi-accent-ink, oklch(0.86 0.150 292.7));
+  --vi-bw-accent-solid: var(--vi-accent-solid, oklch(0.42 0.240 292.7));
+  --vi-bw-accent-on-solid: var(--vi-accent-on-solid, oklch(0.99 0.002 275));
+  --vi-bw-accent-border: var(--vi-accent-border, oklch(0.80 0.200 292.7));
+  --vi-bw-accent-tint: var(--vi-accent-soft, oklch(0.80 0.200 292 / 0.18));
   --vi-bw-chip-bg: oklch(1 0 0 / 0.12);
 
   --vi-bw-ok: oklch(0.84 0.150 162);
@@ -88,6 +100,13 @@
   --vi-bw-danger: oklch(0.82 0.200 20);
   --vi-bw-danger-bg: oklch(0.20 0.050 20);
   --vi-bw-info: oklch(0.82 0.140 230);
+}
+
+[data-theme="high-contrast"] .vi-bw-card,
+.vi-bw-scope[data-theme="high-contrast"] .vi-bw-card,
+[data-theme="high-contrast"] .vi-bw-stage-item,
+.vi-bw-scope[data-theme="high-contrast"] .vi-bw-stage-item {
+  border-color: var(--vi-bw-hairline);
 }
 
 .vi-bw-scope {
@@ -129,7 +148,7 @@
   min-inline-size: 0;
   padding: 1.125rem;
   border-radius: var(--vi-bw-radius-card);
-  border: 0.0625rem solid var(--vi-bw-hairline);
+  border: 0.0625rem solid transparent;
   background-color: var(--vi-bw-card);
 }
 
@@ -229,6 +248,7 @@
   color: var(--vi-bw-ink);
   font-family: var(--vi-bw-font-mono);
   font-size: 0.75rem;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   cursor: pointer;
@@ -295,6 +315,7 @@
   color: var(--vi-bw-ink-muted);
   font-family: var(--vi-bw-font-mono);
   font-size: 0.75rem;
+  line-height: 1.15;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   cursor: pointer;
@@ -579,7 +600,7 @@
   gap: 0.25rem;
   padding: 0.625rem 0.75rem;
   border-radius: var(--vi-bw-radius-control);
-  border: 0.0625rem solid var(--vi-bw-hairline);
+  border: 0.0625rem solid transparent;
   background-color: var(--vi-bw-shell);
   min-inline-size: 0;
 }
@@ -630,7 +651,8 @@
   min-block-size: var(--vi-bw-touch);
   font-family: var(--vi-bw-font-mono);
   font-size: 0.75rem;
-  color: var(--vi-bw-accent);
+  line-height: 1.15;
+  color: var(--vi-bw-accent-ink);
   text-decoration: underline;
   text-underline-offset: 0.1875rem;
   overflow-wrap: anywhere;
