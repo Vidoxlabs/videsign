@@ -453,9 +453,10 @@
         dialog.remove();
         trigger.focus();
       }, { once: true });
-      const host = trigger.getRootNode?.() instanceof ShadowRoot
-        ? (trigger.getRootNode().querySelector('.vi-specimen-root') ?? trigger.getRootNode())
-        : document.body;
+      const rootNode = trigger.getRootNode?.();
+      const host = typeof ShadowRoot !== 'undefined' && rootNode instanceof ShadowRoot
+        ? (rootNode.querySelector('.vi-specimen-root') ?? rootNode)
+        : document.body
       host.append(dialog);
       await init(manager, trigger.dataset.pluginLaunch === 'skills' ? 'skills' : undefined);
       if (!trigger.isConnected) {
