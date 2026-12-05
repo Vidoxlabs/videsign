@@ -172,7 +172,7 @@
   overflow: clip;
   touch-action: none;
   user-select: none;
-  background: radial-gradient(circle, var(--vi-graph-cell) 1px, transparent 1px) 0 0 / var(--vi-space-rhythm-5-base) var(--vi-space-rhythm-5-base);
+  background: linear-gradient(180deg, color-mix(in oklch, var(--vi-graph-focus) 5%, var(--vi-graph-canvas)) 0%, var(--vi-graph-canvas) 68%);
   cursor: grab;
 }
 

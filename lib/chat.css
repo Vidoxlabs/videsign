@@ -159,7 +159,7 @@ dialog.vi-chat-stage:not([open]) {
   padding-block: var(--vi-space-rhythm-2-base);
 }
 
-.vi-composer {
+.vi-chat-stage .vi-composer {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--vi-space-gap-dense-default);
@@ -171,11 +171,11 @@ dialog.vi-chat-stage:not([open]) {
   transition: border-color var(--vi-transition-transition-duration-fast-base) var(--vi-transition-transition-easing-standard-base);
 }
 
-.vi-composer:focus-within {
+.vi-chat-stage .vi-composer:focus-within {
   border-color: var(--vi-chat-focus-ring);
 }
 
-.vi-composer textarea {
+.vi-chat-stage .vi-composer textarea {
   field-sizing: content;
   display: block;
   inline-size: 100%;
@@ -191,15 +191,15 @@ dialog.vi-chat-stage:not([open]) {
   resize: none;
 }
 
-.vi-composer textarea::placeholder {
+.vi-chat-stage .vi-composer textarea::placeholder {
   color: var(--vi-colors-text-content-secondary-base);
   opacity: 1;
 }
 
-.vi-composer__attachments,
-.vi-composer__actions,
-.vi-composer__actions > div,
-.vi-composer__attachments ul,
+.vi-chat-stage .vi-composer__attachments,
+.vi-chat-stage .vi-composer__actions,
+.vi-chat-stage .vi-composer__actions > div,
+.vi-chat-stage .vi-composer__attachments ul,
 .vi-chat-starters,
 .vi-chat-turn-footer,
 .vi-chat-card-actions,
@@ -209,24 +209,24 @@ dialog.vi-chat-stage:not([open]) {
   gap: var(--vi-space-gap-dense-default);
 }
 
-.vi-composer__attachments,
-.vi-composer__attachments ul,
+.vi-chat-stage .vi-composer__attachments,
+.vi-chat-stage .vi-composer__attachments ul,
 .vi-chat-starters,
 .vi-chat-turn-footer,
 .vi-chat-card-actions {
   flex-wrap: wrap;
 }
 
-.vi-composer__attachments,
-.vi-composer__actions {
+.vi-chat-stage .vi-composer__attachments,
+.vi-chat-stage .vi-composer__actions {
   justify-content: space-between;
 }
 
-.vi-composer__attachments {
+.vi-chat-stage .vi-composer__attachments {
   padding-inline: var(--vi-space-rhythm-1-base);
 }
 
-.vi-composer__attachment {
+.vi-chat-stage .vi-composer__attachment {
   display: flex;
   align-items: center;
   gap: var(--vi-space-gap-dense-default);
@@ -237,11 +237,11 @@ dialog.vi-chat-stage:not([open]) {
   overflow-wrap: anywhere;
 }
 
-.vi-composer__actions {
+.vi-chat-stage .vi-composer__actions {
   flex-wrap: wrap;
 }
 
-.vi-composer__actions > :last-child {
+.vi-chat-stage .vi-composer__actions > :last-child {
   margin-inline-start: auto;
 }
 
@@ -310,12 +310,12 @@ dialog.vi-chat-stage:not([open]) {
   background: var(--vi-colors-surface-accent-violet-hover);
 }
 
-.vi-composer [data-chat-stop-icon],
-.vi-composer[data-state="streaming"] [data-chat-send-icon] {
+.vi-chat-stage .vi-composer [data-chat-stop-icon],
+.vi-chat-stage .vi-composer[data-state="streaming"] [data-chat-send-icon] {
   display: none;
 }
 
-.vi-composer[data-state="streaming"] [data-chat-stop-icon] {
+.vi-chat-stage .vi-composer[data-state="streaming"] [data-chat-stop-icon] {
   display: block;
 }
 
@@ -542,7 +542,7 @@ details[open] > .vi-chat-summary [data-chat-chevron] {
     clip-path: none;
   }
 
-  .vi-composer {
+  .vi-chat-stage .vi-composer {
     padding: var(--vi-space-rhythm-2-base);
   }
 
