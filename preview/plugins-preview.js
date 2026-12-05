@@ -453,7 +453,11 @@
         trigger.focus();
       }, { once: true });
       document.body.append(dialog);
-      void init(manager, trigger.dataset.pluginLaunch === 'skills' ? 'skills' : undefined);
+      await init(manager, trigger.dataset.pluginLaunch === 'skills' ? 'skills' : undefined);
+      if (!trigger.isConnected) {
+        dialog.remove();
+        return;
+      }
       trigger.disabled = false;
       trigger.focus();
       dialog.showModal();

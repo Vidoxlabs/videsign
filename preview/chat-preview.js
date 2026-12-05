@@ -421,7 +421,7 @@
     if (!input.matches?.('[data-chat-input]') || event.metaKey || event.ctrlKey || event.altKey) return;
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
-      if (!pendingTurns.has(stage) && input.value.trim()) input.form.requestSubmit();
+      if (pendingTurns.has(stage) || input.value.trim()) input.form.requestSubmit();
     } else if (event.key === '/' && !input.value) {
       event.preventDefault();
       const menu = document.getElementById(stage.dataset.chatSkills);
