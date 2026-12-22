@@ -30,6 +30,17 @@
     }
   }
 })(typeof globalThis !== 'undefined' ? globalThis : this, function createCatalogShellApi() {
+  var CATALOG_ASSET_VERSION = '';
+  if (typeof document !== 'undefined' && document.currentScript && document.currentScript.src) {
+    var versionMatch = String(document.currentScript.src).match(/[?&]v=([^&#]+)/);
+    if (versionMatch) CATALOG_ASSET_VERSION = versionMatch[1];
+  }
+
+  function withVersion(url) {
+    if (!CATALOG_ASSET_VERSION) return url;
+    return url + (url.indexOf('?') === -1 ? '?v=' : '&v=') + encodeURIComponent(CATALOG_ASSET_VERSION);
+  }
+
   var DIST_SHEETS = [
     '../dist/tokens.css',
     '../dist/themes.css',
@@ -932,7 +943,7 @@
       }
       sharedSheetsPromise = Promise.all(
         DIST_SHEETS.map(function (href) {
-          return fetch(href)
+          return fetch(withVersion(href))
             .then(function (r) { return r.ok ? r.text() : ''; })
             .then(function (cssText) {
               var m;
@@ -957,7 +968,7 @@
     function framedDocument(html) {
       var base = String(rootDoc.baseURI || '').split('#')[0].split('?')[0];
       var links = DIST_SHEETS.map(function (href) {
-        return '<link rel="stylesheet" href="' + href + '">';
+        return '<link rel="stylesheet" href="' + withVersion(href) + '">';
       }).join('');
       return '<!DOCTYPE html><html lang="en" data-theme="' + state.theme + '" data-palette="' + state.palette + '" data-motion="' + state.motion + '" data-glass="' + state.glass + '"><head><base href="' + base + '">' +
         '<meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" /><link rel="icon" type="image/svg+xml" href="../brand/brand_mark_header_v008.svg" />' +
@@ -1649,14 +1660,25 @@
           b.setAttribute('aria-pressed', b.getAttribute('data-pull-target') === pullState.target ? 'true' : 'false');
         });
       }
+      if (pullCopyHtmlBtn) {
+        pullCopyHtmlBtn.textContent = 'Copy ' + (pullState.target === 'html' ? 'HTML' : (pullState.target === 'astro' ? 'Astro' : 'React'));
+      }
     }
 
     function openPullDrawer(record, triggerBtn) {
       if (!pullBackdrop || !record) return;
       if (inspectorState.open) closeInspector();
+      var prevTrigger = pullState.trigger || (pullState.record && pullState.record.pullBtn);
+      if (prevTrigger && typeof prevTrigger.setAttribute === 'function') {
+        prevTrigger.setAttribute('aria-expanded', 'false');
+      }
+      var nextTrigger = triggerBtn || record.pullBtn || null;
       pullState.open = true;
       pullState.record = record;
-      pullState.trigger = triggerBtn || null;
+      pullState.trigger = nextTrigger;
+      if (nextTrigger && typeof nextTrigger.setAttribute === 'function') {
+        nextTrigger.setAttribute('aria-expanded', 'true');
+      }
       if (pullTitle) pullTitle.textContent = 'Pull: ' + record.meta.label;
       if (pullAdr) {
         pullAdr.textContent = record.adr || 'Canon';
@@ -1678,8 +1700,12 @@
 
     function closePullDrawer() {
       if (!pullState.open || !pullBackdrop) return;
+      var activeTrigger = pullState.trigger || (pullState.record && pullState.record.pullBtn);
       pullState.open = false;
       pullBackdrop.hidden = true;
+      if (activeTrigger && typeof activeTrigger.setAttribute === 'function') {
+        activeTrigger.setAttribute('aria-expanded', 'false');
+      }
       if (pullState.trigger && typeof pullState.trigger.focus === 'function') {
         pullState.trigger.focus();
       }
@@ -1987,6 +2013,9 @@
         pullBtn.type = 'button';
         pullBtn.className = 'ctl-btn ctl-btn--pull';
         pullBtn.setAttribute('data-pull-specimen', id);
+        pullBtn.setAttribute('aria-label', 'Pull ' + (cleanLabel || id));
+        pullBtn.setAttribute('aria-expanded', 'false');
+        pullBtn.setAttribute('aria-controls', 'specimen-pull-backdrop');
         pullBtn.textContent = 'Pull';
         tools.appendChild(pullBtn);
 
@@ -2046,6 +2075,7 @@
           stageSlot: stageSlot,
           viewport: viewport,
           openLink: openLink,
+          pullBtn: pullBtn,
           link: link,
           loaded: false,
           loadPromise: null,
@@ -2236,10 +2266,14 @@
         allActiveBtn.setAttribute('aria-pressed', state.category === 'all' && state.surface === 'all' && !q ? 'true' : 'false');
       }
       surfaceFilterBtns.forEach(function (btn) {
-        btn.setAttribute('aria-pressed', btn.getAttribute('data-surface-filter') === state.surface ? 'true' : 'false');
+        var isActive = btn.getAttribute('data-surface-filter') === state.surface;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        btn.classList.toggle('is-active', isActive);
       });
       subfacetFilterBtns.forEach(function (btn) {
-        btn.setAttribute('aria-pressed', btn.getAttribute('data-subfacet-filter') === state.category ? 'true' : 'false');
+        var isActive = btn.getAttribute('data-subfacet-filter') === state.category;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        btn.classList.toggle('is-active', isActive);
       });
 
       cardRecords.forEach(function (rec) {
@@ -2485,7 +2519,7 @@
 
     // Fetch generated manifest dynamically for zero hardcoded counts & authoritative ADR tags
     if (typeof fetch === 'function') {
-      fetch('../dist/components.manifest.json')
+      fetch(withVersion('../dist/components.manifest.json'))
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (manifest) {
           if (!manifest || !Array.isArray(manifest.components)) return;

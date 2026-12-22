@@ -55,6 +55,19 @@ jobs:
           rm -rf _site
           mkdir -p _site
           cp -R dist preview lib brand _site/
+          ASSET_VER="${GITHUB_SHA:-local}"
+          ASSET_VER="${ASSET_VER:0:12}"
+          node -e "
+            const fs = require('fs');
+            const p = '_site/preview/index.html';
+            const ver = process.argv[1];
+            const html = fs.readFileSync(p, 'utf8');
+            const stamped = html.replace(
+              /((?:href|src)=\")(\.\.?\/(?:dist\/)?[A-Za-z0-9._/-]+\.(?:css|js))(\")/g,
+              (_, pre, url, post) => pre + url + '?v=' + ver + post
+            );
+            fs.writeFileSync(p, stamped, 'utf8');
+          " "$ASSET_VER"
           touch _site/.nojekyll
           cat <<'EOF' > _site/index.html
           <!DOCTYPE html>
