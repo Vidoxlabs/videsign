@@ -21,7 +21,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const { contrastRatio } = require('../lib/contrast');
-const { initSiteBlocks } = require('../lib/site-blocks');
+const { initSiteBlocks, mount: mountSiteBlocks } = require('../lib/site-blocks');
 const { emitSiteBlocksArtifacts } = require('../scripts/generate-tokens');
 const { lintFragment } = require('../scripts/lint-preview');
 
@@ -403,4 +403,37 @@ test('initSiteBlocks drives backdrop, palette picker, announcement, split showca
   assert.equal(faqHost._viSbFaqBound, false);
   assert.equal(veilBtn.listeners.get('click').size, 0);
   assert.equal(tabList.listeners.get('keydown').size, 0);
+
+  // Calling destroy() twice must be a safe no-op
+  ctrl.destroy();
+
+  // React StrictMode & Astro View Transitions: double-init is idempotent and remount after unmount works
+  const unmount1 = mountSiteBlocks(mockRoot);
+  const ctrlDup = initSiteBlocks(mockRoot);
+  assert.equal(veilBtn.listeners.get('click').size, 1, 'idempotent init must not double-bind listeners');
+  ctrlDup.destroy();
+  unmount1();
+  assert.equal(veilBtn.listeners.get('click').size, 0, 'unmount must remove all listeners');
+  assert.equal(faqHost._viSbFaqBound, false);
+
+  const unmount2 = mountSiteBlocks(mockRoot);
+  assert.equal(veilBtn.listeners.get('click').size, 1, 'remount after unmount must re-bind cleanly');
+  unmount2();
+  assert.equal(veilBtn.listeners.get('click').size, 0);
+
+  // Direct-host matching: mount(hostEl) binds when root itself matches [data-vi-*]
+  const directStage = makeMockEl({ attrs: { 'data-backdrop-kind': 'horizon' } });
+  const directPreset = makeMockEl({ attrs: { 'data-backdrop-preset': 'veil', 'aria-pressed': 'false' } });
+  const directHost = {
+    ...makeMockEl(),
+    matches: (sel) => sel === '[data-vi-backdrop]',
+    querySelector: (sel) => (sel === '[data-backdrop-stage]' ? directStage : null),
+    querySelectorAll: (sel) => (sel === '[data-backdrop-preset]' ? [directPreset] : []),
+  };
+  const directUnmount = mountSiteBlocks(directHost);
+  assert.equal(directHost._viSbBackdropBound, true);
+  directPreset.dispatch('click');
+  assert.equal(directStage.getAttribute('data-backdrop-kind'), 'veil');
+  directUnmount();
+  assert.equal(directHost._viSbBackdropBound, false);
 });

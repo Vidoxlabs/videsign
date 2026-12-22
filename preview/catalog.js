@@ -291,7 +291,7 @@
 
   function parseHashState(rawHash) {
     var hash = String(rawHash || '').trim();
-    var out = { category: 'all', q: '', legacy: false, specimen: '', palette: 'violet' };
+    var out = { category: 'all', surface: 'all', q: '', legacy: false, specimen: '', palette: 'violet' };
     if (!hash || hash === '#') return out;
     if (hash.indexOf('#frag-') === 0) {
       out.specimen = decodeURIComponent(hash.slice(6));
@@ -303,6 +303,11 @@
     var params = new URLSearchParams(queryStr);
     var catParam = params.get('category') || params.get('cat');
     if (catParam) out.category = catParam.trim().toLowerCase();
+    var surfParam = params.get('surface');
+    if (surfParam) {
+      var surfClean = surfParam.trim().toLowerCase();
+      if (['all', 'website', 'docs', 'workspace', 'universal'].indexOf(surfClean) !== -1) out.surface = surfClean;
+    }
     if (params.get('q')) out.q = params.get('q');
     if (params.get('legacy') === '1' || params.get('legacy') === 'true') out.legacy = true;
     if (params.get('specimen')) out.specimen = params.get('specimen').trim();
@@ -317,6 +322,7 @@
   function serializeHashState(state) {
     var params = new URLSearchParams();
     if (state.category && state.category !== 'all') params.set('category', state.category);
+    if (state.surface && state.surface !== 'all') params.set('surface', state.surface);
     if (state.q && state.q.trim()) params.set('q', state.q.trim());
     if (state.legacy) params.set('legacy', '1');
     if (state.specimen) params.set('specimen', state.specimen);
@@ -711,6 +717,27 @@
 
   var WORKSPACE_TIERS = ['conversation', 'governance-gates', 'memory-context', 'harness-eval'];
 
+  function inferSurfacesForTier(tierId) {
+    if (tierId === 'site-blocks') return ['website', 'docs', 'workspace', 'universal'];
+    if (tierId === 'public') return ['website', 'docs'];
+    if (WORKSPACE_TIERS.indexOf(tierId) !== -1) return ['workspace'];
+    return ['universal'];
+  }
+
+  function getPullAdapter() {
+    if (typeof globalThis !== 'undefined' && globalThis.ViPullAdapter) {
+      return globalThis.ViPullAdapter;
+    }
+    if (typeof require === 'function') {
+      try {
+        return require('../lib/pull-adapter');
+      } catch (err) {
+        return null;
+      }
+    }
+    return null;
+  }
+
   function formatPullBundle(entry, rawHtml, target) {
     var mode = target === 'astro' || target === 'react' ? target : 'html';
     var id = entry && entry.id ? entry.id : 'component';
@@ -722,8 +749,12 @@
     var initHook = pull.initHook || null;
     var mcpCall = JSON.stringify({
       tool: 'pull_component',
-      arguments: { id: id, target: mode, includeTokens: true },
+      arguments: { id: id, target: mode, includeTokens: true, withProvenance: true },
     }, null, 2);
+    var adapter = getPullAdapter();
+    var cliCommand = adapter
+      ? adapter.formatPullCliCommand(id, mode)
+      : ('npx videsign pull ' + id + ' --target ' + mode);
     var pkgImport = function (rel) { return '@vidoxlabs/videsign/' + rel; };
     var depsLines = [];
     if (mode === 'html') {
@@ -746,27 +777,29 @@
       if (initHook) depsLines.push('// Mount via useEffect -> ' + initHook);
     }
     var markup = String(rawHtml || '').trim();
-    if (mode === 'react' && markup) {
+    if (adapter && markup) {
+      markup = adapter.formatTargetComponent({
+        entry: entry || { id: id, adr: 'ADR-029' },
+        rawHtml: markup,
+        deps: { css: cssDeps, js: jsDeps, initHook: initHook },
+        slots: (entry && entry.slots) || {},
+        states: (entry && entry.states) || {},
+        target: mode,
+        withProvenance: true,
+        manifestVersion: adapter.DEFAULT_MANIFEST_VERSION,
+      });
+    } else if (mode === 'react' && markup) {
       markup = markup
         .replace(/<!--([\s\S]*?)-->/g, function (_, c) { return '{/* ' + c.trim() + ' */}'; })
         .replace(/\bclass=/g, 'className=')
-        .replace(/\bfor=/g, 'htmlFor=')
-        .replace(/\btabindex=/g, 'tabIndex=')
-        .replace(/\bstroke-width=/g, 'strokeWidth=')
-        .replace(/\bstroke-linecap=/g, 'strokeLinecap=')
-        .replace(/\bstroke-linejoin=/g, 'strokeLinejoin=')
-        .replace(/\bstroke-dasharray=/g, 'strokeDasharray=')
-        .replace(/\bfill-opacity=/g, 'fillOpacity=')
-        .replace(/\bfill-rule=/g, 'fillRule=')
-        .replace(/\bclip-rule=/g, 'clipRule=')
-        .replace(/\bviewbox=/gi, 'viewBox=')
-        .replace(/<(input|img|br|hr)\b([^>]*?)(?<!\/)>/gi, '<$1$2 />');
+        .replace(/\bfor=/g, 'htmlFor=');
     } else if (mode === 'astro' && markup) {
       markup = depsLines.slice(0, cssDeps.length + 2).join('\n') + '\n\n' + markup;
     }
     return {
       id: id,
       target: mode,
+      cliCommand: cliCommand,
       mcpUri: pull.mcpUri || ('file://preview/' + id + '.html'),
       mcpCall: mcpCall,
       depsSnippet: depsLines.join('\n'),
@@ -796,6 +829,7 @@
     var fallbackPalette = PALETTE_CYCLE.indexOf(attrPalette) !== -1 ? attrPalette : 'violet';
     var state = {
       category: initialHash.category || 'all',
+      surface: initialHash.surface || 'all',
       q: initialHash.q || '',
       legacy: Boolean(initialHash.legacy),
       specimen: initialHash.specimen || '',
@@ -1219,12 +1253,16 @@
     var pullCloseBtn = rootDoc.getElementById('pull-close');
     var pullTargetGroup = rootDoc.getElementById('pull-target-group');
     var pullCopyStatus = rootDoc.getElementById('pull-copy-status');
+    var pullCliCode = rootDoc.getElementById('pull-cli-code');
+    var pullCopyCliBtn = rootDoc.getElementById('pull-copy-cli');
     var pullMcpCode = rootDoc.getElementById('pull-mcp-code');
     var pullDepsCode = rootDoc.getElementById('pull-deps-code');
     var pullHtmlCode = rootDoc.getElementById('pull-html-code');
     var pullCopyMcpBtn = rootDoc.getElementById('pull-copy-mcp');
     var pullCopyDepsBtn = rootDoc.getElementById('pull-copy-deps');
     var pullCopyHtmlBtn = rootDoc.getElementById('pull-copy-html');
+    var surfaceFilterBtns = Array.prototype.slice.call(rootDoc.querySelectorAll('[data-surface-filter]'));
+    var subfacetFilterBtns = Array.prototype.slice.call(rootDoc.querySelectorAll('[data-subfacet-filter]'));
 
     var inspectorState = { open: false, record: null, trigger: null, activeTab: 'preview', previewWrapper: null, controllers: [], rawHtml: '' };
     var pullState = { open: false, record: null, trigger: null, target: 'html', rawHtml: '', bundle: null };
@@ -1601,6 +1639,7 @@
       var bundle = formatPullBundle(entry, pullState.rawHtml, pullState.target);
       pullState.bundle = bundle;
       if (pullUri) pullUri.textContent = bundle.mcpUri;
+      if (pullCliCode) pullCliCode.textContent = bundle.cliCommand;
       if (pullMcpCode) pullMcpCode.textContent = bundle.mcpCall;
       if (pullDepsCode) pullDepsCode.textContent = bundle.depsSnippet;
       if (pullHtmlCode) pullHtmlCode.textContent = bundle.markup;
@@ -1659,6 +1698,11 @@
           pullState.target = btn.getAttribute('data-pull-target') || 'html';
           renderPullDrawerBundle();
         });
+      });
+    }
+    if (pullCopyCliBtn) {
+      on(pullCopyCliBtn, 'click', function () {
+        if (pullState.bundle) copyTextToClipboard(pullState.bundle.cliCommand, 'CLI command', pullCopyStatus);
       });
     }
     if (pullCopyMcpBtn) {
@@ -2006,6 +2050,7 @@
           loadPromise: null,
           mountedRoot: null,
           iframe: null,
+          surfaces: inferSurfacesForTier(f.tier),
           isolationMode: f.frame ? 'Iframe srcdoc isolated' : 'Shadow DOM isolated',
           haystack: (f.label + ' ' + f.file + ' ' + (f.desc || '') + ' ' + (f.note || '') + ' ' + f.tier + ' ' + adrText).toLowerCase(),
         };
@@ -2187,8 +2232,14 @@
       var tierCounts = {};
 
       if (allActiveBtn) {
-        allActiveBtn.setAttribute('aria-pressed', state.category === 'all' && !q ? 'true' : 'false');
+        allActiveBtn.setAttribute('aria-pressed', state.category === 'all' && state.surface === 'all' && !q ? 'true' : 'false');
       }
+      surfaceFilterBtns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-surface-filter') === state.surface ? 'true' : 'false');
+      });
+      subfacetFilterBtns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.getAttribute('data-subfacet-filter') === state.category ? 'true' : 'false');
+      });
 
       cardRecords.forEach(function (rec) {
         var isLegacy = rec.meta.tier === 'legacy';
@@ -2201,8 +2252,12 @@
         var tierMatch = state.category === 'all' ||
           rec.meta.tier === state.category ||
           (state.category === 'workspace' && WORKSPACE_TIERS.indexOf(rec.meta.tier) !== -1);
+        var surfList = Array.isArray(rec.surfaces) && rec.surfaces.length ? rec.surfaces : ['universal'];
+        var surfaceMatch = state.surface === 'all' ||
+          surfList.indexOf(state.surface) !== -1 ||
+          (state.surface !== 'universal' && surfList.indexOf('universal') !== -1);
         var queryMatch = !q || rec.haystack.indexOf(q) !== -1;
-        var show = tierMatch && queryMatch;
+        var show = tierMatch && surfaceMatch && queryMatch;
         rec.card.classList.toggle('hidden-item', !show);
         rec.link.classList.toggle('hidden-item', !show);
         if (show) {
@@ -2220,15 +2275,16 @@
         var node = sectionNodes[t.id];
         var count = tierCounts[t.id] || 0;
         var isLegacy = t.id === 'legacy';
+        var hasNarrowFilter = Boolean(q) || state.surface !== 'all';
         var showTier = count > 0;
         node.container.classList.toggle('hidden-item', !showTier);
-        node.navGroup.classList.toggle('hidden-item', isLegacy ? (!state.legacy && state.category !== 'legacy') : (q && !showTier));
+        node.navGroup.classList.toggle('hidden-item', isLegacy ? (!state.legacy && state.category !== 'legacy') : (hasNarrowFilter && !showTier));
         node.navHead.setAttribute('data-active', state.category === t.id ? 'true' : 'false');
         if (node.mobBtn) node.mobBtn.setAttribute('aria-pressed', state.category === t.id ? 'true' : 'false');
         if (node.secCount) node.secCount.textContent = count + (count === 1 ? ' specimen' : ' specimens');
-        if (q && showTier) {
+        if (hasNarrowFilter && showTier) {
           node.navGroup.open = true;
-        } else if (!q && !isLegacy) {
+        } else if (!hasNarrowFilter && !isLegacy) {
           node.navGroup.open = state.category === 'all' || state.category === t.id;
         } else if (isLegacy) {
           node.navGroup.open = state.legacy || state.category === 'legacy';
@@ -2279,10 +2335,29 @@
     if (allActiveBtn) {
       on(allActiveBtn, 'click', function () {
         state.category = 'all';
+        state.surface = 'all';
         state.specimen = '';
         setSearchQuery('', true);
       });
     }
+
+    surfaceFilterBtns.forEach(function (btn) {
+      on(btn, 'click', function () {
+        var nextSurface = btn.getAttribute('data-surface-filter') || 'all';
+        state.surface = nextSurface;
+        state.specimen = '';
+        applyFilters(true);
+      });
+    });
+
+    subfacetFilterBtns.forEach(function (btn) {
+      on(btn, 'click', function () {
+        var nextFacet = btn.getAttribute('data-subfacet-filter') || 'all';
+        state.category = state.category === nextFacet ? 'all' : nextFacet;
+        state.specimen = '';
+        applyFilters(true);
+      });
+    });
 
     if (legacyToggleBtn) {
       on(legacyToggleBtn, 'click', function () {
@@ -2302,6 +2377,7 @@
     if (resetFiltersBtn) {
       on(resetFiltersBtn, 'click', function () {
         state.category = 'all';
+        state.surface = 'all';
         state.specimen = '';
         setSearchQuery('', true);
         focusSearchInput();
@@ -2391,6 +2467,7 @@
         }
         var next = parseHashState(raw);
         state.category = next.category || 'all';
+        state.surface = next.surface || 'all';
         state.legacy = Boolean(next.legacy);
         state.specimen = next.specimen || '';
         if (/(?:[?&])palette=/i.test(raw) && next.palette && next.palette !== state.palette) {
@@ -2415,15 +2492,19 @@
           manifest.components.forEach(function (entry) {
             manifestMap[entry.id] = entry;
             var rec = recordById[entry.id];
+            if (rec && Array.isArray(entry.surfaces) && entry.surfaces.length) {
+              rec.surfaces = entry.surfaces.slice();
+            }
             if (rec && entry.adr) {
               rec.adr = entry.adr;
               rec.adrBadge.textContent = entry.adr;
               rec.adrBadge.hidden = false;
               if (rec.adrSep) rec.adrSep.hidden = false;
-              rec.haystack += ' ' + entry.adr.toLowerCase() + (entry.subFacet ? ' ' + entry.subFacet.toLowerCase() : '');
+              rec.haystack += ' ' + entry.adr.toLowerCase() + (entry.subFacet ? ' ' + entry.subFacet.toLowerCase() : '') + (Array.isArray(entry.surfaces) ? ' ' + entry.surfaces.join(' ').toLowerCase() : '');
             }
           });
           updateDynamicHeaderCounts();
+          applyFilters(false);
           cardRecords.forEach(function (rec) {
             if (rec.mountedRoot) syncManifestMetricsIn(rec.mountedRoot);
           });

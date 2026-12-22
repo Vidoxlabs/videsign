@@ -4,6 +4,32 @@
   "description": "Canonical Nocturne Museum design system for Vidoxlabs",
   "license": "SEE LICENSE IN LICENSE",
   "main": "mcp-server.js",
+  "bin": {
+    "videsign": "./scripts/pull-component.js"
+  },
+  "files": [
+    "dist/",
+    "lib/",
+    "preview/",
+    "consumer/",
+    "canon/",
+    "brand/",
+    "scripts/pull-component.js",
+    "scripts/generate-tokens.js",
+    "scripts/generate-standard.js",
+    "scripts/generate-platforms.js",
+    "scripts/generate-canon-style-pack.js",
+    "scripts/lint-preview.js",
+    "scripts/sync-fixture-metrics.js",
+    "scripts/lib/",
+    "mcp-server.js",
+    "DESIGN.md",
+    "SKILL.md",
+    "README.md",
+    "LICENSE",
+    "CONTRIBUTING.md",
+    "TRADEMARKS.md"
+  ],
   "exports": {
     ".": "./mcp-server.js",
     "./dist/tokens.css": "./dist/tokens.css",
@@ -11,6 +37,7 @@
     "./dist/glass.css": "./dist/glass.css",
     "./dist/site-blocks.css": "./dist/site-blocks.css",
     "./dist/site-blocks.js": "./dist/site-blocks.js",
+    "./dist/pull-adapter.js": "./dist/pull-adapter.js",
     "./dist/chat.css": "./dist/chat.css",
     "./dist/plugins.css": "./dist/plugins.css",
     "./dist/docs-portal.css": "./dist/docs-portal.css",
@@ -68,6 +95,7 @@
     "./consumer/*": "./consumer/*",
     "./lib/contrast": "./lib/contrast.js",
     "./lib/design-studio": "./lib/design-studio.js",
+    "./lib/pull-adapter": "./lib/pull-adapter.js",
     "./lib/stage": "./lib/stage.js",
     "./lib/dialects": "./lib/dialects.js",
     "./lib/memory-field": "./lib/memory-field.js",
@@ -88,7 +116,8 @@
     "dialects:fragment": "node scripts/generate-dialect-fragment.js",
     "safety:scan": "node scripts/check-public-safety.js",
     "consumer:sync": "node consumer/sync-videsign-tokens.mjs",
-    "consumer:test": "node --test consumer/test/*.test.mjs"
+    "consumer:test": "node --test consumer/test/*.test.mjs",
+    "prepack": "npm run tokens"
   },
   "devDependencies": {
     "eslint": "10.16.0",

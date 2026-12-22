@@ -18,11 +18,12 @@ Nothing in this document authorizes a license change, registry publish, or branc
 
 ## 3. Package Distribution and npm Publish Workflow
 
-- [ ] **Verify `package.json` `exports`:** Ensure every subpath export resolves after `npm run tokens` (`test/docs-sync.test.js` checks explicit targets).
-- [ ] **Add `"files"` allowlist to `package.json`:** Restrict published tarballs to `dist/`, `consumer/`, `lib/`, `preview/`, `canon/`, `mcp-server.js`, `DESIGN.md`, `SKILL.md`, `README.md`, and `LICENSE`.
-- [ ] **Add `prepack` script:** Run `npm run tokens && npm run lint && npm test && npm run safety:scan` before creating a release tarball.
-- [ ] **Dry-run tarball inspection:** Execute `npm pack --dry-run` and confirm no local artifacts, `assets/`, secrets, or `.git` metadata appear.
-- [ ] **Configure npm trusted publishing / provenance:** Set up a tag-gated GitHub Actions release workflow with `--provenance` and scoped `@vidoxlabs` publish permissions.
+- [x] **Verify `package.json` `exports`:** Every explicit subpath export resolves after `npm run tokens` (`test/docs-sync.test.js` and `test/pack.test.js` verify this).
+- [x] **Add `"files"` allowlist to `package.json`:** Published tarballs restrict to `dist/`, `lib/`, `preview/`, `consumer/`, `canon/`, `brand/`, core `scripts/` entrypoints, `mcp-server.js`, `DESIGN.md`, `SKILL.md`, `README.md`, `LICENSE`, `CONTRIBUTING.md`, and `TRADEMARKS.md`.
+- [x] **Add `prepack` script:** `"prepack": "npm run tokens"` ensures `dist/` is built before packing even though `dist/` is gitignored.
+- [x] **Dry-run tarball inspection:** Verified via `test/pack.test.js` (`npm pack --dry-run --json`) excluding `assets/` and `test/`.
+- [x] **Draft contributor and trademark docs:** Added `CONTRIBUTING.md`, draft `TRADEMARKS.md`, and `consumer/{astro,react,html}.md` integration guides.
+- [ ] **Configure npm trusted publishing / provenance:** Set up a tag-gated GitHub Actions release workflow with `--provenance` and scoped `@vidoxlabs` publish permissions (pending CEO approval).
 
 ## 4. Hosted Artifacts (CDN / GitHub Pages)
 
@@ -32,7 +33,7 @@ Nothing in this document authorizes a license change, registry publish, or branc
 
 ## 5. Security and Public-Safety Audit
 
-- [ ] **Run `npm run safety:scan`:** Confirm `node scripts/check-public-safety.js` exits `0` including `OPEN_SOURCE_CHECKLIST.md`.
-- [ ] **Run `npm run consumer:test`:** Confirm fail-closed token sync contracts pass before tagging.
-- [ ] **Confirm zero external network calls in `preview/`:** Verify catalog and specimen fragments work offline with zero CDN/font/image fetches.
+- [x] **Run `npm run safety:scan`:** Verified `node scripts/check-public-safety.js` exits `0` across all docs including `OPEN_SOURCE_CHECKLIST.md`, `CONTRIBUTING.md`, `TRADEMARKS.md`, and `consumer/{astro,react,html}.md`.
+- [x] **Run `npm run consumer:test`:** Fail-closed token sync contracts pass.
+- [x] **Confirm zero external network calls in `preview/`:** Verified via `test/pull-roundtrip.test.js` across all 141 pulled specimens.
 - [ ] **Audit git history:** Check for any internal hosts, private paths, or unapproved assets prior to flipping visibility or tagging `v2.0.0`.

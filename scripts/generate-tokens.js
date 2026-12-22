@@ -752,6 +752,13 @@ function emitSiteBlocksArtifacts() {
   return artifacts;
 }
 
+function emitPullAdapterArtifact() {
+  const adapterPath = path.join(__dirname, '..', 'lib', 'pull-adapter.js');
+  return fs.existsSync(adapterPath)
+    ? { 'pull-adapter.js': fs.readFileSync(adapterPath, 'utf-8') }
+    : {};
+}
+
 function emitJSON(tokens) {
   return JSON.stringify(tokens, null, 2) + '\n';
 }
@@ -797,6 +804,7 @@ function main() {
     ...emitHarnessRuntimeArtifacts(),
     ...emitBloomWorkflowsArtifacts(),
     ...emitSiteBlocksArtifacts(),
+    ...emitPullAdapterArtifact(),
   };
 
   if (dryRun) {

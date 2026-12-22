@@ -21,6 +21,7 @@ videsign/
 │   ├── stage.js          Stage backdrop primitive: geometry, SVG renderer, contrast report (ADR-013)
 │   ├── stage.css         Stage colour and motion from emitted tokens
 │   ├── design-studio.js  Collaborative studio briefs, archetypes, manifest, and page scaffolding (ADR-023)
+│   ├── pull-adapter.js   Shared HTML/Astro/React pull transformer, provenance header emitter, and JSX normalizer (ADR-029)
 │   └── asset-service.js  Phase 0 read-only VI persona asset service Worker logic (ADR-022)
 ├── preview/         Pure, flat, semantic, state-free HTML component fragments + layout compositions
 ├── preview/index.html  Visual catalog (open in a browser)
@@ -33,12 +34,16 @@ videsign/
 │   ├── generate-canon-style-pack.js  dist/canon-style-pack.json: one-call canon and style reference
 │   ├── generate-stage-fragment.js    preview/stage-backdrop.html from lib/stage.js
 │   ├── new-component.js          Scaffold generator for ADR-029 compliant components (`npm run component:new`)
+│   ├── pull-component.js         Local CLI binary (`videsign search|pull|kit|audit`) for MCP-free pulling and audits
 │   ├── lint-preview.js           Static checks for preview/ fragments and ADR-029 component contracts
 │   ├── check-brand-svg.js        Brand master checks
 │   ├── check-public-safety.js    Fail-closed public-safety scan (CI)
 │   └── canon-tool.js             Character canon candidate validator and sidecar generator
-├── test/            node --test contracts: tokens, themes, preview, standard, brand, canon, docs sync, MCP
-├── mcp-server.js    Read-only MCP server: docs, canon, standard, style pack, manifest, fragments; tools resolve_token, style_pack, check_contrast, memory_field, stage_backdrop, component_catalog, search_components, pull_component, design_brief, scaffold_page
+├── test/            node --test contracts: tokens, themes, preview, standard, brand, canon, docs sync, pack, pull round-trip, MCP
+├── mcp-server.js    Read-only MCP server: docs, canon, standard, style pack, manifest, fragments; tools resolve_token, style_pack, check_contrast, memory_field, stage_backdrop, component_catalog, search_components, pull_component, pull_kit, design_brief, scaffold_page
+├── consumer/        Token sync toolkit plus Astro, React/Next.js, and plain HTML integration guides
+├── CONTRIBUTING.md  Contributor workflow, ADR rules, and PR verification checklist
+├── TRADEMARKS.md    Draft trademark and VWXYZ canon carve-out policy (pending CEO approval)
 ├── OPEN_SOURCE_CHECKLIST.md  Release checklist pending license and publish approval
 ├── assets/          Local-only design images (gitignored, never committed)
 ├── dist/            Generated artifacts (gitignored, run `npm run tokens` to regenerate)
@@ -87,8 +92,17 @@ thread. The agent workspace offers 1440px, 1024px and 390px frames, plus an isol
      **4 sub-facets**: `conversation`, `governance-gates`, `memory-context`, and
      `harness-eval`.
    - `pull_component` fetches a single self-contained bundle for `html`, `astro`, or
-     `react` with required `dist/` CSS/JS dependencies, init/destroy hooks, exact CSS
-     custom properties used, slots/states, and ADR constraints (ADR-029).
+     `react` via `lib/pull-adapter.js` with provenance headers (`withProvenance`),
+     required `dist/` CSS/JS dependencies, idempotent `mount(root) => () => void`
+     lifecycle hooks, exact CSS custom properties used, slots/states, and ADR constraints (ADR-029).
+   - `pull_kit` returns a cohesive multi-component starter kit for `website`, `docs`,
+     or `workspace` with deduplicated CSS/JS imports and combined token subsets.
+   - **Local CLI (`videsign` binary, no MCP required)**:
+     - `npx videsign search [query] [--category ...] [--sub-facet ...] [--surface ...]`
+     - `npx videsign pull <id> --target <html|astro|react> [--out <dir>]`
+     - `npx videsign kit <website|docs|workspace> --target <html|astro|react> [--out <dir>]`
+     - `npx videsign audit <dir>`
+     - Integration guides: [consumer/astro.md](consumer/astro.md), [consumer/react.md](consumer/react.md), [consumer/html.md](consumer/html.md).
    - `component_catalog` lists or fetches fragments directly (or read
      `file://preview/<id>.html`).
    - `design_brief` (proactive Design Read, inferred `variance`/`motion`/`visualDensity`

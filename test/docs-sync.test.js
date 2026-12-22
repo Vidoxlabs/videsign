@@ -72,4 +72,13 @@ test('LICENSE remains proprietary pending CEO approval and OPEN_SOURCE_CHECKLIST
   assert.match(checklist, /CEO approval/i);
   assert.match(checklist, /MIT/);
   assert.deepEqual(scanPaths(['OPEN_SOURCE_CHECKLIST.md'], ROOT), { ok: true, hits: [] });
+
+  assert.equal(pkg.bin && pkg.bin.videsign, './scripts/pull-component.js');
+  assert.equal(pkg.scripts && pkg.scripts.prepack, 'npm run tokens');
+  assert.ok(Array.isArray(pkg.files) && pkg.files.includes('dist/'), 'package.json files must include dist/');
+
+  for (const rel of ['CONTRIBUTING.md', 'TRADEMARKS.md', 'consumer/astro.md', 'consumer/react.md', 'consumer/html.md']) {
+    assert.ok(fs.existsSync(path.join(ROOT, rel)), `missing required release/consumer doc: ${rel}`);
+    assert.deepEqual(scanPaths([rel], ROOT), { ok: true, hits: [] }, `public-safety failure in ${rel}`);
+  }
 });

@@ -438,4 +438,37 @@ test('search_components and pull_component work over MCP alongside site-blocks r
   });
   assert.equal(missingPull.isError, true);
   assert.match(missingPull.content[0].text, /UNKNOWN_COMPONENT/);
+
+  const noProvRes = await client.callTool({
+    name: 'pull_component',
+    arguments: { id: 'owner-approval-gate', target: 'html', withProvenance: false },
+  });
+  assert.notEqual(noProvRes.isError, true, noProvRes.content[0].text);
+  const noProv = JSON.parse(noProvRes.content[0].text);
+  assert.equal(noProv.withProvenance, false);
+  assert.doesNotMatch(noProv.markup, /@videsign-provenance/);
+
+  assert.ok(tools.some((t) => t.name === 'pull_kit'));
+  assert.ok(uris.includes('file://dist/pull-adapter.js'));
+
+  const kitRes = await client.callTool({
+    name: 'pull_kit',
+    arguments: { surface: 'website', target: 'astro', palette: 'wisteria' },
+  });
+  assert.notEqual(kitRes.isError, true, kitRes.content[0].text);
+  const kit = JSON.parse(kitRes.content[0].text);
+  assert.equal(kit.schemaVersion, 'videsign.pull-kit/v1');
+  assert.equal(kit.surface, 'website');
+  assert.equal(kit.target, 'astro');
+  assert.equal(kit.palette, 'wisteria');
+  assert.equal(kit.components.length, 6);
+  assert.equal(kit.cssDeps.length, new Set(kit.cssDeps).size);
+  assert.ok(kit.sharedImportsSnippet.includes("import '@vidoxlabs/videsign/dist/tokens.css';"));
+
+  const badKit = await client.callTool({
+    name: 'pull_kit',
+    arguments: { surface: 'mobile' },
+  });
+  assert.equal(badKit.isError, true);
+  assert.match(badKit.content[0].text, /INVALID_SURFACE/);
 });

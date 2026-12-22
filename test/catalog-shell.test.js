@@ -246,9 +246,21 @@ test('preview/index.html enforces zero-JS runtime contract, distinct toggle icon
     'data-pull-target="html"',
     'data-pull-target="astro"',
     'data-pull-target="react"',
+    'id="pull-copy-cli"',
+    'id="pull-cli-code"',
     'id="pull-copy-mcp"',
     'id="pull-copy-deps"',
     'id="pull-copy-html"',
+    'id="surface-filter-bar"',
+    'id="subfacet-filter-bar"',
+    'data-surface-filter="website"',
+    'data-surface-filter="docs"',
+    'data-surface-filter="workspace"',
+    'data-surface-filter="universal"',
+    'data-subfacet-filter="conversation"',
+    'data-subfacet-filter="governance-gates"',
+    'data-subfacet-filter="memory-context"',
+    'data-subfacet-filter="harness-eval"',
     "id: 'conversation'",
     "id: 'governance-gates'",
     "id: 'memory-context'",
@@ -267,11 +279,15 @@ test('preview/index.html enforces zero-JS runtime contract, distinct toggle icon
     assert.ok(html.includes(needle), `preview/index.html missing required shell hook: ${needle}`);
   }
   assert.equal(html.includes('palette-dot'), false, 'preview/index.html must not contain legacy .palette-dot');
+  const catalogCss = fs.readFileSync(path.join(ROOT, 'preview', 'catalog.css'), 'utf-8');
+  assert.match(catalogCss, /\.search-box input:focus-visible\s*\{[^}]*--vi-accent-focus/, 'search input must have explicit :focus-visible ring');
+  assert.ok(catalogCss.includes('.catalog-filter-bar'), 'catalog.css must style .catalog-filter-bar');
 });
 
 test('formatPullBundle emits html, astro, and react bundles with JSX conversion', () => {
   const entry = {
     id: 'owner-approval-gate',
+    adr: 'ADR-021',
     pull: {
       mcpUri: 'file://preview/owner-approval-gate.html',
       cssDeps: ['dist/tokens.css', 'dist/themes.css'],
@@ -282,21 +298,30 @@ test('formatPullBundle emits html, astro, and react bundles with JSX conversion'
   const rawHtml = '<!-- Sample -->\n<div class="vi-sb-card"><label for="x">OK</label><input id="x" type="checkbox"></div>';
   const htmlBundle = formatPullBundle(entry, rawHtml, 'html');
   assert.equal(htmlBundle.target, 'html');
+  assert.equal(htmlBundle.cliCommand, 'npx videsign pull owner-approval-gate --target html');
   assert.match(htmlBundle.mcpCall, /"tool": "pull_component"/);
   assert.match(htmlBundle.depsSnippet, /<link rel="stylesheet" href="@vidoxlabs\/videsign\/dist\/tokens\.css" \/>/);
+  assert.match(htmlBundle.markup, /@videsign-provenance/);
   assert.match(htmlBundle.markup, /class="vi-sb-card"/);
 
   const astroBundle = formatPullBundle(entry, rawHtml, 'astro');
   assert.equal(astroBundle.target, 'astro');
+  assert.equal(astroBundle.cliCommand, 'npx videsign pull owner-approval-gate --target astro');
   assert.match(astroBundle.depsSnippet, /import '@vidoxlabs\/videsign\/dist\/tokens\.css';/);
   assert.match(astroBundle.markup, /^---/);
+  assert.match(astroBundle.markup, /export interface Props/);
+  assert.match(astroBundle.markup, /astro:page-load/);
+  assert.match(astroBundle.markup, /astro:before-swap/);
 
   const reactBundle = formatPullBundle(entry, rawHtml, 'react');
   assert.equal(reactBundle.target, 'react');
+  assert.equal(reactBundle.cliCommand, 'npx videsign pull owner-approval-gate --target react');
   assert.match(reactBundle.markup, /\{\/\* Sample \*\/\}/);
   assert.match(reactBundle.markup, /className="vi-sb-card"/);
   assert.match(reactBundle.markup, /htmlFor="x"/);
   assert.match(reactBundle.markup, /<input id="x" type="checkbox" \/>/);
+  assert.match(reactBundle.markup, /export function OwnerApprovalGate\(/);
+  assert.match(reactBundle.markup, /useEffect/);
   assert.match(reactBundle.depsSnippet, /useEffect/);
 });
 
@@ -358,30 +383,33 @@ test('preview/catalog.js pure helpers parse/serialize URL hashes, extract tokens
   const parsed = parseHashState('#catalog?category=foundations&q=dialect&legacy=1&specimen=persona-dialects');
   assert.deepEqual(parsed, {
     category: 'foundations',
+    surface: 'all',
     q: 'dialect',
     legacy: true,
     specimen: 'persona-dialects',
     palette: 'violet',
   });
   assert.equal(serializeHashState(parsed), '#catalog?category=foundations&q=dialect&legacy=1&specimen=persona-dialects');
-  const withPalette = parseHashState('#catalog?category=site-blocks&q=ribbon&palette=zinnia');
+  const withPalette = parseHashState('#catalog?category=site-blocks&surface=docs&q=ribbon&palette=zinnia');
   assert.deepEqual(withPalette, {
     category: 'site-blocks',
+    surface: 'docs',
     q: 'ribbon',
     legacy: false,
     specimen: '',
     palette: 'zinnia',
   });
-  assert.equal(serializeHashState(withPalette), '#catalog?category=site-blocks&q=ribbon&palette=zinnia');
+  assert.equal(serializeHashState(withPalette), '#catalog?category=site-blocks&surface=docs&q=ribbon&palette=zinnia');
   assert.equal(parseHashState('#catalog?palette=unknown').palette, 'violet');
   assert.deepEqual(parseHashState('#frag-five-bar-rule'), {
     category: 'all',
+    surface: 'all',
     q: '',
     legacy: false,
     specimen: 'five-bar-rule',
     palette: 'violet',
   });
-  assert.equal(serializeHashState({ category: 'all', q: '', legacy: false, specimen: '', palette: 'violet' }), '#catalog');
+  assert.equal(serializeHashState({ category: 'all', surface: 'all', q: '', legacy: false, specimen: '', palette: 'violet' }), '#catalog');
 
   // OKLCH lightness parsing & conversion checks
   assert.equal(colorToOklchL('oklch(0.96 0.006 275)'), 0.96);

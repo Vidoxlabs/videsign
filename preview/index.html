@@ -52,6 +52,7 @@
   <script defer src="../dist/harness-runtime.js"></script>
   <script defer src="../dist/bloom-workflows.js"></script>
   <script defer src="../dist/site-blocks.js"></script>
+  <script defer src="../dist/pull-adapter.js"></script>
   <script defer src="./catalog.js"></script>
 </head>
 <body>
@@ -77,6 +78,28 @@
         <span>All active</span>
         <span class="count-num" id="all-active-count"></span>
       </button>
+
+      <div class="catalog-filter-bar" aria-label="Surface and sub-facet filters">
+        <div class="filter-group">
+          <span class="filter-group-label" id="surface-filter-label">Surface</span>
+          <div class="filter-chip-row" id="surface-filter-bar" role="group" aria-labelledby="surface-filter-label">
+            <button type="button" class="filter-chip" data-surface-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-chip" data-surface-filter="website" aria-pressed="false">Website</button>
+            <button type="button" class="filter-chip" data-surface-filter="docs" aria-pressed="false">Docs</button>
+            <button type="button" class="filter-chip" data-surface-filter="workspace" aria-pressed="false">Workspace</button>
+            <button type="button" class="filter-chip" data-surface-filter="universal" aria-pressed="false">Universal</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-group-label" id="subfacet-filter-label">Workspace facet</span>
+          <div class="filter-chip-row" id="subfacet-filter-bar" role="group" aria-labelledby="subfacet-filter-label">
+            <button type="button" class="filter-chip" data-subfacet-filter="conversation" aria-pressed="false">Conversation</button>
+            <button type="button" class="filter-chip" data-subfacet-filter="governance-gates" aria-pressed="false">Governance</button>
+            <button type="button" class="filter-chip" data-subfacet-filter="memory-context" aria-pressed="false">Memory</button>
+            <button type="button" class="filter-chip" data-subfacet-filter="harness-eval" aria-pressed="false">Harness</button>
+          </div>
+        </div>
+      </div>
 
       <nav class="sidebar-nav" aria-label="Component index" id="sidebar-index"></nav>
 
@@ -253,6 +276,14 @@
           </div>
           <span class="toolbar-status" id="pull-copy-status" role="status" aria-live="polite"></span>
         </div>
+
+        <section class="pull-section" aria-labelledby="pull-cli-heading">
+          <div class="pull-section-head">
+            <h3 class="pull-section-title" id="pull-cli-heading">CLI command</h3>
+            <button type="button" class="ctl-btn" id="pull-copy-cli">Copy CLI command</button>
+          </div>
+          <pre class="pull-code"><code id="pull-cli-code"></code></pre>
+        </section>
 
         <section class="pull-section" aria-labelledby="pull-mcp-heading">
           <div class="pull-section-head">

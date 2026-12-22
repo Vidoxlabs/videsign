@@ -41,11 +41,14 @@ const {
   PULL_TARGETS,
   STABILITY_LEVELS,
   STUDIO_ARCHETYPES,
+  SURFACE_KITS,
   SURFACE_TARGETS,
+  VALID_PALETTES,
   WORKSPACE_SUB_FACETS,
   DesignStudioError,
   buildDesignBrief,
   pullComponent,
+  pullKit,
   scaffoldPage,
   searchComponents,
 } = require('./lib/design-studio');
@@ -161,6 +164,7 @@ const STANDARD_RESOURCES = [
   { file: 'dist/plugins.css', name: 'Plugins and connectors', mimeType: 'text/css', description: 'Shared solid connector rows, management surface and custom connector drawer (ADR-021, ADR-024).' },
   { file: 'dist/site-blocks.css', name: 'Site canvas blocks (CSS)', mimeType: 'text/css', description: 'Borderless tonal site canvas blocks with VWXYZ palette accents and calibrated horizon/veil washes (ADR-027, ADR-029).' },
   { file: 'dist/site-blocks.js', name: 'Site canvas blocks (JS)', mimeType: 'text/javascript', description: 'Progressive-enhancement controller for site canvas blocks (ADR-027).' },
+  { file: 'dist/pull-adapter.js', name: 'Deterministic pull adapter (JS)', mimeType: 'text/javascript', description: 'Shared HTML/Astro/React pull transformer, provenance header emitter, and JSX attribute normalizer (ADR-029).' },
   { file: 'dist/memory-graph-explorer.css', name: 'Memory graph explorer styles', mimeType: 'text/css', description: 'Solid graph workspace, category shapes and responsive legend drawer (ADR-018).' },
   { file: 'dist/memory-graph-explorer.js', name: 'Memory graph explorer controller', mimeType: 'text/javascript', description: 'Browser-only catalog interactions for the local graph fixture (ADR-018).' },
   { file: 'dist/memory-graph-explorer.json', name: 'Memory graph explorer fixture', mimeType: 'application/json', description: 'Sample memory entities and relationships with three deterministic layouts (ADR-018).' },
@@ -396,8 +400,24 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
             id: { type: 'string', description: 'Component id (e.g., "owner-approval-gate" or "file://preview/owner-approval-gate.html").' },
             target: { type: 'string', enum: PULL_TARGETS, description: 'Output markup target (default "html").' },
             includeTokens: { type: 'boolean', description: 'Include resolved CSS custom properties for tokens used by the fragment (default true).' },
+            withProvenance: { type: 'boolean', description: 'Include structured @videsign-provenance header comment in emitted markup (default true).' },
           },
           required: ['id'],
+        },
+      },
+      {
+        name: 'pull_kit',
+        description: `Pull a cohesive multi-component starter kit for a target surface (${Object.keys(SURFACE_KITS).join(', ')}) with deduplicated CSS/JS imports, combined token subset, provenance headers, and ordered slot layout notes (ADR-029).`,
+        inputSchema: {
+          type: 'object',
+          properties: {
+            surface: { type: 'string', enum: Object.keys(SURFACE_KITS), description: 'Starter kit surface ("website", "docs", or "workspace").' },
+            target: { type: 'string', enum: PULL_TARGETS, description: 'Output component target (default "html").' },
+            palette: { type: 'string', enum: [...VALID_PALETTES], description: 'VWXYZ palette key (default "violet").' },
+            includeTokens: { type: 'boolean', description: 'Include combined resolved token subset (default true).' },
+            withProvenance: { type: 'boolean', description: 'Include @videsign-provenance headers in every component (default true).' },
+          },
+          required: ['surface'],
         },
       },
       {
@@ -568,6 +588,15 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     try {
       const bundle = pullComponent(args || {}, TOKENS, __dirname, COMPONENT_CATALOG);
       return textResult(JSON.stringify(bundle, null, 2));
+    } catch (err) {
+      if (err instanceof DesignStudioError) return textResult(`Error [${err.code}]: ${err.message}`, true);
+      throw err;
+    }
+  }
+  if (name === 'pull_kit') {
+    try {
+      const kit = pullKit(args || {}, TOKENS, __dirname, COMPONENT_CATALOG);
+      return textResult(JSON.stringify(kit, null, 2));
     } catch (err) {
       if (err instanceof DesignStudioError) return textResult(`Error [${err.code}]: ${err.message}`, true);
       throw err;
