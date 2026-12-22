@@ -41,6 +41,7 @@ const DEFAULT_TARGETS = [
   'README.md',
   'AGENTS.md',
   'CLAUDE.md',
+  'OPEN_SOURCE_CHECKLIST.md',
   'assets/README.md',
   'mcp-server.js',
   'preview',

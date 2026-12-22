@@ -151,6 +151,10 @@ test('lib/site-blocks.css upholds OKLCH ΔL contrast floors, full VWXYZ palettes
   ]) {
     assert.ok(css.includes(needle), `lib/site-blocks.css missing: ${needle}`);
   }
+  assert.match(css, /var\(\s*--vi-wash-horizon\b/, 'lib/site-blocks.css must consume --vi-wash-horizon');
+  assert.match(css, /var\(\s*--vi-wash-veil\b/, 'lib/site-blocks.css must consume --vi-wash-veil');
+  assert.match(css, /\.vi-sb-swatch\s*\{[^}]*inline-size:\s*0\.1875rem;[^}]*block-size:\s*0\.75rem;/, '.vi-sb-swatch must be a 3x12px vertical canon bar');
+  assert.match(css, /\.vi-sb-meta\s*\{[^}]*font-family:\s*var\(--vi-sb-font-sans\);/, '.vi-sb-meta must use --vi-sb-font-sans');
 
   for (const m of css.matchAll(/transition:\s*([^;]+);/g)) {
     assert.doesNotMatch(m[1], /\b(width|height|padding|margin|backdrop-filter|all)\b/i, `non-GPU transition in site-blocks.css: ${m[1]}`);
@@ -164,9 +168,14 @@ test('lib/site-blocks.css upholds OKLCH ΔL contrast floors, full VWXYZ palettes
     const vars = parseOklchL(block);
     for (const tier of ['--vi-sb-canvas', '--vi-sb-surface', '--vi-sb-card', '--vi-sb-elevated']) {
       const tierL = vars[tier][0];
+      const bg = oklchToRgb(...vars[tier]);
       assert.ok(Math.abs(vars['--vi-sb-ink'][0] - tierL) >= 0.75, `${themeName} --vi-sb-ink on ${tier} ΔL < 0.75`);
       assert.ok(Math.abs(vars['--vi-sb-ink-secondary'][0] - tierL) >= 0.45, `${themeName} --vi-sb-ink-secondary on ${tier} ΔL < 0.45`);
       assert.ok(Math.abs(vars['--vi-sb-ink-muted'][0] - tierL) >= 0.45, `${themeName} --vi-sb-ink-muted on ${tier} ΔL < 0.45`);
+      for (const ink of ['--vi-sb-ink', '--vi-sb-ink-secondary', '--vi-sb-ink-muted']) {
+        const ratio = contrastRatio(oklchToRgb(...vars[ink]), bg);
+        assert.ok(ratio >= 4.5, `${themeName} ${ink} on ${tier} WCAG ratio=${ratio.toFixed(2)} < 4.5`);
+      }
       assert.ok(Math.abs(vars['--vi-sb-border'][0] - tierL) >= 0.35, `${themeName} --vi-sb-border on ${tier} ΔL < 0.35`);
       assert.ok(Math.abs(vars['--vi-sb-accent'][0] - tierL) >= 0.35, `${themeName} --vi-sb-accent on ${tier} ΔL < 0.35`);
     }

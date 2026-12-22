@@ -34,6 +34,7 @@ const {
   extractTokenReferences,
   colorToOklchL,
   buildAccessibilitySnapshot,
+  formatPullBundle,
 } = require('../preview/catalog');
 
 const ROOT = path.join(__dirname, '..');
@@ -88,7 +89,9 @@ test('preview/catalog.css, dist/tokens.css, dist/themes.css, and iframe styles e
     assert.doesNotMatch(sheet, /\bhsla?\(/i, `${label} must not contain hsl()/hsla()`);
     assert.doesNotMatch(sheet, /radial-gradient\([^)]*\d+(?:\.\d+)?px\s*,\s*transparent|\bambient-dots\b/i, `${label} must not contain dot-grid backgrounds`);
   }
-  assert.ok(css.includes('.palette-dot[data-palette="violet"]'), 'catalog.css must define palette indicator dots');
+  assert.ok(css.includes('.palette-bar[data-palette="violet"]'), 'catalog.css must define vertical palette identity bars');
+  assert.match(css, /\.palette-bar\s*\{[^}]*(?:inline-size|width):\s*0\.1875rem;[^}]*(?:block-size|height):\s*0\.75rem;/, 'palette bar must be 3x12px');
+  assert.equal(css.includes('.palette-dot'), false, 'circular .palette-dot must be replaced by .palette-bar');
   for (const sheet of [ISOLATION_BASE_CSS, IFRAME_BASE_CSS]) {
     for (const palette of ['violet', 'wisteria', 'xylia', 'yarrow', 'zinnia']) {
       assert.ok(sheet.includes(`[data-palette="${palette}"]`), `base isolation CSS must carry [data-palette="${palette}"]`);
@@ -96,19 +99,31 @@ test('preview/catalog.css, dist/tokens.css, dist/themes.css, and iframe styles e
   }
 
   for (const needle of [
-    '--vi-surface-canvas: oklch(0.10 0.012 275)',
-    '--vi-surface-shell: oklch(0.13 0.014 275)',
-    '--vi-surface-card: oklch(0.16 0.016 275)',
-    '--vi-surface-elevated: oklch(0.20 0.018 275)',
-    '--vi-ink-primary: oklch(0.96 0.006 275)',
-    '--vi-ink-muted: oklch(0.70 0.012 275)',
+    '--vi-surface-canvas: oklch(0.125 0.010 275)',
+    '--vi-surface-shell: oklch(0.145 0.012 275)',
+    '--vi-surface-card: oklch(0.185 0.014 275)',
+    '--vi-surface-elevated: oklch(0.220 0.016 275)',
+    '--vi-ink-primary: oklch(0.975 0.005 275)',
+    '--vi-ink-secondary: oklch(0.860 0.010 275)',
+    '--vi-ink-muted: oklch(0.750 0.012 275)',
     '--vi-border-subtle: oklch(1 0 0 / 0.08)',
-    '--vi-border-interactive: oklch(0.56 0.020 275)',
+    '--vi-border-interactive: oklch(0.580 0.020 275)',
+    '--vi-border-strong: oklch(0.700 0.022 275)',
     '--vi-radius-outer: 12px',
     '--vi-radius-inner: 8px',
   ]) {
     assert.ok(css.includes(needle), `preview/catalog.css missing required token: ${needle}`);
     assert.ok(tokensCss.includes(needle), `dist/tokens.css missing required token: ${needle}`);
+  }
+
+  for (const crumbClass of ['.breadcrumb-cat', '.breadcrumb-id', '.breadcrumb-adr']) {
+    assert.ok(css.includes(crumbClass), `preview/catalog.css missing compact breadcrumb rule: ${crumbClass}`);
+  }
+  for (const sansSelector of ['.catalog-brand-sub', '.tier-summary', '.fragment-note']) {
+    const start = css.indexOf(sansSelector);
+    assert.ok(start >= 0, `preview/catalog.css missing selector ${sansSelector}`);
+    const block = css.slice(start, css.indexOf('}', start) + 1);
+    assert.match(block, /--vi-font-sans/, `${sansSelector} must use --vi-font-sans`);
   }
 
   assert.ok(themesCss.includes('[data-theme="high-contrast"]'), 'dist/themes.css must emit high-contrast theme');
@@ -138,7 +153,7 @@ test('preview/catalog.css, dist/tokens.css, dist/themes.css, and iframe styles e
     'color-scheme: light',
     ':root[data-theme="high-contrast"]',
     'scrollbar-width: thin',
-    'oklch(0.34 0.015 275)',
+    'oklch(0.36 0.015 275)',
     '::-webkit-scrollbar-thumb',
   ]) {
     assert.ok(IFRAME_BASE_CSS.includes(iframeRule), `IFRAME_BASE_CSS missing required scrollbar/theme rule: ${iframeRule}`);
@@ -220,13 +235,24 @@ test('preview/index.html enforces zero-JS runtime contract, distinct toggle icon
     'id="toggle-legacy"',
     'id="toggle-theme"',
     'id="toggle-palette"',
-    'class="palette-dot"',
+    'class="palette-bar"',
     'id="toggle-motion"',
     'id="toggle-glass"',
     'class="vi-toggle-icon"',
     'class="search-kbd"',
     '>Reset Filters<',
     'id="specimen-inspector-backdrop"',
+    'id="specimen-pull-backdrop"',
+    'data-pull-target="html"',
+    'data-pull-target="astro"',
+    'data-pull-target="react"',
+    'id="pull-copy-mcp"',
+    'id="pull-copy-deps"',
+    'id="pull-copy-html"',
+    "id: 'conversation'",
+    "id: 'governance-gates'",
+    "id: 'memory-context'",
+    "id: 'harness-eval'",
     'role="tablist"',
     'role="tabpanel"',
     'data-inspector-tab="preview"',
@@ -240,6 +266,38 @@ test('preview/index.html enforces zero-JS runtime contract, distinct toggle icon
   ]) {
     assert.ok(html.includes(needle), `preview/index.html missing required shell hook: ${needle}`);
   }
+  assert.equal(html.includes('palette-dot'), false, 'preview/index.html must not contain legacy .palette-dot');
+});
+
+test('formatPullBundle emits html, astro, and react bundles with JSX conversion', () => {
+  const entry = {
+    id: 'owner-approval-gate',
+    pull: {
+      mcpUri: 'file://preview/owner-approval-gate.html',
+      cssDeps: ['dist/tokens.css', 'dist/themes.css'],
+      jsDeps: ['dist/site-blocks.js'],
+      initHook: 'ViSiteBlocks.initSiteBlocks(root) -> { destroy() }',
+    },
+  };
+  const rawHtml = '<!-- Sample -->\n<div class="vi-sb-card"><label for="x">OK</label><input id="x" type="checkbox"></div>';
+  const htmlBundle = formatPullBundle(entry, rawHtml, 'html');
+  assert.equal(htmlBundle.target, 'html');
+  assert.match(htmlBundle.mcpCall, /"tool": "pull_component"/);
+  assert.match(htmlBundle.depsSnippet, /<link rel="stylesheet" href="@vidoxlabs\/videsign\/dist\/tokens\.css" \/>/);
+  assert.match(htmlBundle.markup, /class="vi-sb-card"/);
+
+  const astroBundle = formatPullBundle(entry, rawHtml, 'astro');
+  assert.equal(astroBundle.target, 'astro');
+  assert.match(astroBundle.depsSnippet, /import '@vidoxlabs\/videsign\/dist\/tokens\.css';/);
+  assert.match(astroBundle.markup, /^---/);
+
+  const reactBundle = formatPullBundle(entry, rawHtml, 'react');
+  assert.equal(reactBundle.target, 'react');
+  assert.match(reactBundle.markup, /\{\/\* Sample \*\/\}/);
+  assert.match(reactBundle.markup, /className="vi-sb-card"/);
+  assert.match(reactBundle.markup, /htmlFor="x"/);
+  assert.match(reactBundle.markup, /<input id="x" type="checkbox" \/>/);
+  assert.match(reactBundle.depsSnippet, /useEffect/);
 });
 
 test('anti-slop specimen refactors enforce proportional Subgrid frames, constrained brief ledger, grounded data-table rows, and container-query bento', () => {

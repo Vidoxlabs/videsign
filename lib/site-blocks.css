@@ -5,19 +5,19 @@
 
 :root,
 .vi-sb-scope {
-  --vi-sb-canvas: var(--vi-surface-canvas, oklch(0.10 0.012 275));
-  --vi-sb-surface: var(--vi-surface-shell, oklch(0.13 0.014 275));
-  --vi-sb-shell: var(--vi-surface-shell, oklch(0.13 0.014 275));
-  --vi-sb-card: var(--vi-surface-card, oklch(0.16 0.016 275));
-  --vi-sb-elevated: var(--vi-surface-elevated, oklch(0.20 0.018 275));
+  --vi-sb-canvas: var(--vi-surface-canvas, oklch(0.125 0.010 275));
+  --vi-sb-surface: var(--vi-surface-shell, oklch(0.145 0.012 275));
+  --vi-sb-shell: var(--vi-surface-shell, oklch(0.145 0.012 275));
+  --vi-sb-card: var(--vi-surface-card, oklch(0.185 0.014 275));
+  --vi-sb-elevated: var(--vi-surface-elevated, oklch(0.220 0.016 275));
 
-  --vi-sb-ink: var(--vi-ink-primary, oklch(0.96 0.006 275));
-  --vi-sb-ink-secondary: var(--vi-ink-secondary, oklch(0.82 0.010 275));
-  --vi-sb-ink-muted: var(--vi-ink-muted, oklch(0.70 0.012 275));
+  --vi-sb-ink: var(--vi-ink-primary, oklch(0.975 0.005 275));
+  --vi-sb-ink-secondary: var(--vi-ink-secondary, oklch(0.860 0.010 275));
+  --vi-sb-ink-muted: var(--vi-ink-muted, oklch(0.750 0.012 275));
 
   --vi-sb-hairline: var(--vi-border-subtle, oklch(1 0 0 / 0.08));
-  --vi-sb-border: var(--vi-border-interactive, oklch(0.56 0.020 275));
-  --vi-sb-border-strong: var(--vi-border-strong, oklch(0.68 0.022 275));
+  --vi-sb-border: var(--vi-border-interactive, oklch(0.580 0.020 275));
+  --vi-sb-border-strong: var(--vi-border-strong, oklch(0.700 0.022 275));
 
   --vi-sb-accent: var(--vi-accent-focus, oklch(0.66 0.220 292.7));
   --vi-sb-accent-ink: var(--vi-accent-ink, oklch(0.78 0.160 292.7));
@@ -47,19 +47,19 @@
 [data-theme="light"] .vi-sb-scope,
 .vi-sb-scope[data-theme="light"],
 :host([data-theme="light"]) .vi-sb-scope {
-  --vi-sb-canvas: var(--vi-surface-canvas, oklch(0.95 0.007 275));
+  --vi-sb-canvas: var(--vi-surface-canvas, oklch(0.950 0.007 275));
   --vi-sb-surface: var(--vi-surface-shell, oklch(0.975 0.005 275));
   --vi-sb-shell: var(--vi-surface-shell, oklch(0.975 0.005 275));
-  --vi-sb-card: var(--vi-surface-card, oklch(1 0 275));
-  --vi-sb-elevated: var(--vi-surface-elevated, oklch(0.92 0.009 275));
+  --vi-sb-card: var(--vi-surface-card, oklch(1.000 0.000 275));
+  --vi-sb-elevated: var(--vi-surface-elevated, oklch(0.920 0.009 275));
 
-  --vi-sb-ink: var(--vi-ink-primary, oklch(0.16 0.020 275));
-  --vi-sb-ink-secondary: var(--vi-ink-secondary, oklch(0.32 0.020 275));
-  --vi-sb-ink-muted: var(--vi-ink-muted, oklch(0.42 0.020 275));
+  --vi-sb-ink: var(--vi-ink-primary, oklch(0.160 0.020 275));
+  --vi-sb-ink-secondary: var(--vi-ink-secondary, oklch(0.310 0.020 275));
+  --vi-sb-ink-muted: var(--vi-ink-muted, oklch(0.410 0.020 275));
 
   --vi-sb-hairline: var(--vi-border-subtle, oklch(0.16 0.020 275 / 0.14));
-  --vi-sb-border: var(--vi-border-interactive, oklch(0.48 0.025 275));
-  --vi-sb-border-strong: var(--vi-border-strong, oklch(0.36 0.025 275));
+  --vi-sb-border: var(--vi-border-interactive, oklch(0.480 0.025 275));
+  --vi-sb-border-strong: var(--vi-border-strong, oklch(0.360 0.025 275));
 
   --vi-sb-accent: var(--vi-accent-focus, oklch(0.46 0.240 292.7));
   --vi-sb-accent-ink: var(--vi-accent-ink, oklch(0.44 0.235 292.7));
@@ -78,19 +78,19 @@
 [data-theme="high-contrast"] .vi-sb-scope,
 .vi-sb-scope[data-theme="high-contrast"],
 :host([data-theme="high-contrast"]) .vi-sb-scope {
-  --vi-sb-canvas: oklch(0.06 0.008 275);
-  --vi-sb-surface: oklch(0.09 0.010 275);
-  --vi-sb-shell: oklch(0.09 0.010 275);
-  --vi-sb-card: oklch(0.12 0.012 275);
-  --vi-sb-elevated: oklch(0.16 0.014 275);
+  --vi-sb-canvas: oklch(0.060 0.008 275);
+  --vi-sb-surface: oklch(0.090 0.010 275);
+  --vi-sb-shell: oklch(0.090 0.010 275);
+  --vi-sb-card: oklch(0.120 0.012 275);
+  --vi-sb-elevated: oklch(0.160 0.014 275);
 
-  --vi-sb-ink: oklch(0.99 0.002 275);
-  --vi-sb-ink-secondary: oklch(0.88 0.008 275);
-  --vi-sb-ink-muted: oklch(0.78 0.010 275);
+  --vi-sb-ink: oklch(0.990 0.002 275);
+  --vi-sb-ink-secondary: oklch(0.900 0.008 275);
+  --vi-sb-ink-muted: oklch(0.810 0.010 275);
 
   --vi-sb-hairline: oklch(1 0 0 / 0.28);
-  --vi-sb-border: oklch(0.74 0.020 275);
-  --vi-sb-border-strong: oklch(0.88 0.018 275);
+  --vi-sb-border: oklch(0.740 0.020 275);
+  --vi-sb-border-strong: oklch(0.880 0.018 275);
 
   --vi-sb-accent: var(--vi-accent-focus, oklch(0.80 0.200 292.7));
   --vi-sb-accent-ink: var(--vi-accent-ink, oklch(0.86 0.150 292.7));
@@ -112,6 +112,7 @@
 .vi-sb-scope [data-palette="violet"],
 :host([data-palette="violet"]) .vi-sb-scope {
   --vi-sb-accent: oklch(0.66 0.220 292.7);
+  --vi-accent-focus: oklch(0.66 0.220 292.7);
   --vi-sb-accent-ink: oklch(0.78 0.160 292.7);
   --vi-sb-accent-solid: oklch(0.56 0.230 292.7);
   --vi-sb-accent-on-solid: oklch(0.99 0.002 275);
@@ -124,6 +125,7 @@
 .vi-sb-scope [data-palette="wisteria"],
 :host([data-palette="wisteria"]) .vi-sb-scope {
   --vi-sb-accent: oklch(0.74 0.130 280);
+  --vi-accent-focus: oklch(0.74 0.130 280);
   --vi-sb-accent-ink: oklch(0.82 0.105 280);
   --vi-sb-accent-solid: oklch(0.74 0.125 280);
   --vi-sb-accent-on-solid: oklch(0.14 0.025 275);
@@ -136,6 +138,7 @@
 .vi-sb-scope [data-palette="xylia"],
 :host([data-palette="xylia"]) .vi-sb-scope {
   --vi-sb-accent: oklch(0.64 0.215 22.5);
+  --vi-accent-focus: oklch(0.64 0.215 22.5);
   --vi-sb-accent-ink: oklch(0.76 0.165 22.5);
   --vi-sb-accent-solid: oklch(0.54 0.215 22.5);
   --vi-sb-accent-on-solid: oklch(0.99 0.002 275);
@@ -148,6 +151,7 @@
 .vi-sb-scope [data-palette="yarrow"],
 :host([data-palette="yarrow"]) .vi-sb-scope {
   --vi-sb-accent: oklch(0.76 0.165 75.5);
+  --vi-accent-focus: oklch(0.76 0.165 75.5);
   --vi-sb-accent-ink: oklch(0.82 0.150 75.5);
   --vi-sb-accent-solid: oklch(0.76 0.165 75.5);
   --vi-sb-accent-on-solid: oklch(0.14 0.020 275);
@@ -160,6 +164,7 @@
 .vi-sb-scope [data-palette="zinnia"],
 :host([data-palette="zinnia"]) .vi-sb-scope {
   --vi-sb-accent: oklch(0.66 0.215 343.5);
+  --vi-accent-focus: oklch(0.66 0.215 343.5);
   --vi-sb-accent-ink: oklch(0.78 0.165 343.5);
   --vi-sb-accent-solid: oklch(0.54 0.220 343.5);
   --vi-sb-accent-on-solid: oklch(0.99 0.002 275);
@@ -178,6 +183,7 @@
 :host([data-theme="light"]) .vi-sb-scope[data-palette="violet"],
 :host([data-theme="light"]) .vi-sb-scope [data-palette="violet"] {
   --vi-sb-accent: oklch(0.46 0.240 292.7);
+  --vi-accent-focus: oklch(0.46 0.240 292.7);
   --vi-sb-accent-ink: oklch(0.44 0.235 292.7);
   --vi-sb-accent-solid: oklch(0.46 0.240 292.7);
   --vi-sb-accent-on-solid: oklch(0.99 0.002 275);
@@ -194,6 +200,7 @@
 :host([data-theme="light"]) .vi-sb-scope[data-palette="wisteria"],
 :host([data-theme="light"]) .vi-sb-scope [data-palette="wisteria"] {
   --vi-sb-accent: oklch(0.47 0.175 280);
+  --vi-accent-focus: oklch(0.47 0.175 280);
   --vi-sb-accent-ink: oklch(0.43 0.180 280);
   --vi-sb-accent-solid: oklch(0.45 0.185 280);
   --vi-sb-accent-on-solid: oklch(0.99 0.002 275);
@@ -210,6 +217,7 @@
 :host([data-theme="light"]) .vi-sb-scope[data-palette="xylia"],
 :host([data-theme="light"]) .vi-sb-scope [data-palette="xylia"] {
   --vi-sb-accent: oklch(0.47 0.205 22.5);
+  --vi-accent-focus: oklch(0.47 0.205 22.5);
   --vi-sb-accent-ink: oklch(0.44 0.205 22.5);
   --vi-sb-accent-solid: oklch(0.45 0.205 22.5);
   --vi-sb-accent-on-solid: oklch(0.99 0.002 275);
@@ -226,6 +234,7 @@
 :host([data-theme="light"]) .vi-sb-scope[data-palette="yarrow"],
 :host([data-theme="light"]) .vi-sb-scope [data-palette="yarrow"] {
   --vi-sb-accent: oklch(0.52 0.150 75.5);
+  --vi-accent-focus: oklch(0.52 0.150 75.5);
   --vi-sb-accent-ink: oklch(0.46 0.135 75.5);
   --vi-sb-accent-solid: oklch(0.46 0.135 75.5);
   --vi-sb-accent-on-solid: oklch(0.99 0.002 275);
@@ -242,6 +251,7 @@
 :host([data-theme="light"]) .vi-sb-scope[data-palette="zinnia"],
 :host([data-theme="light"]) .vi-sb-scope [data-palette="zinnia"] {
   --vi-sb-accent: oklch(0.47 0.210 343.5);
+  --vi-accent-focus: oklch(0.47 0.210 343.5);
   --vi-sb-accent-ink: oklch(0.44 0.210 343.5);
   --vi-sb-accent-solid: oklch(0.45 0.210 343.5);
   --vi-sb-accent-on-solid: oklch(0.99 0.002 275);
@@ -260,6 +270,7 @@
 :host([data-theme="high-contrast"]) .vi-sb-scope[data-palette="violet"],
 :host([data-theme="high-contrast"]) .vi-sb-scope [data-palette="violet"] {
   --vi-sb-accent: oklch(0.80 0.200 292.7);
+  --vi-accent-focus: oklch(0.80 0.200 292.7);
   --vi-sb-accent-ink: oklch(0.86 0.150 292.7);
   --vi-sb-accent-solid: oklch(0.42 0.240 292.7);
   --vi-sb-accent-on-solid: oklch(0.99 0.002 275);
@@ -276,6 +287,7 @@
 :host([data-theme="high-contrast"]) .vi-sb-scope[data-palette="wisteria"],
 :host([data-theme="high-contrast"]) .vi-sb-scope [data-palette="wisteria"] {
   --vi-sb-accent: oklch(0.84 0.125 280);
+  --vi-accent-focus: oklch(0.84 0.125 280);
   --vi-sb-accent-ink: oklch(0.89 0.095 280);
   --vi-sb-accent-solid: oklch(0.40 0.185 280);
   --vi-sb-accent-on-solid: oklch(0.99 0.002 275);
@@ -292,6 +304,7 @@
 :host([data-theme="high-contrast"]) .vi-sb-scope[data-palette="xylia"],
 :host([data-theme="high-contrast"]) .vi-sb-scope [data-palette="xylia"] {
   --vi-sb-accent: oklch(0.76 0.185 22.5);
+  --vi-accent-focus: oklch(0.76 0.185 22.5);
   --vi-sb-accent-ink: oklch(0.85 0.140 22.5);
   --vi-sb-accent-solid: oklch(0.40 0.200 22.5);
   --vi-sb-accent-on-solid: oklch(0.99 0.002 275);
@@ -308,6 +321,7 @@
 :host([data-theme="high-contrast"]) .vi-sb-scope[data-palette="yarrow"],
 :host([data-theme="high-contrast"]) .vi-sb-scope [data-palette="yarrow"] {
   --vi-sb-accent: oklch(0.86 0.155 75.5);
+  --vi-accent-focus: oklch(0.86 0.155 75.5);
   --vi-sb-accent-ink: oklch(0.90 0.135 75.5);
   --vi-sb-accent-solid: oklch(0.40 0.125 75.5);
   --vi-sb-accent-on-solid: oklch(0.99 0.002 275);
@@ -324,6 +338,7 @@
 :host([data-theme="high-contrast"]) .vi-sb-scope[data-palette="zinnia"],
 :host([data-theme="high-contrast"]) .vi-sb-scope [data-palette="zinnia"] {
   --vi-sb-accent: oklch(0.79 0.185 343.5);
+  --vi-accent-focus: oklch(0.79 0.185 343.5);
   --vi-sb-accent-ink: oklch(0.87 0.145 343.5);
   --vi-sb-accent-solid: oklch(0.40 0.205 343.5);
   --vi-sb-accent-on-solid: oklch(0.99 0.002 275);
@@ -447,11 +462,10 @@
 
 .vi-sb-meta {
   margin: 0;
-  font-family: var(--vi-sb-font-mono);
-  font-size: 0.75rem;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-  color: var(--vi-sb-ink-muted);
+  font-family: var(--vi-sb-font-sans);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--vi-sb-ink-secondary);
   overflow-wrap: break-word;
 }
 
@@ -571,17 +585,28 @@
 }
 
 .vi-sb-backdrop[data-backdrop-kind="horizon"] {
-  background-image: radial-gradient(ellipse 85% 65% at 50% -10%, var(--vi-sb-accent-soft) 0%, transparent 72%);
+  background-image: var(
+    --vi-wash-horizon,
+    radial-gradient(
+      ellipse 92% 72% at 50% -12%,
+      color-mix(in oklch, var(--vi-sb-accent) 24%, transparent) 0%,
+      color-mix(in oklch, var(--vi-sb-accent) 8%, transparent) 44%,
+      transparent 76%
+    )
+  );
   background-size: 100% 100%;
   background-repeat: no-repeat;
 }
 
 .vi-sb-backdrop[data-backdrop-kind="veil"] {
-  background-image: linear-gradient(
-    155deg,
-    color-mix(in oklch, var(--vi-sb-accent) 11%, var(--vi-sb-surface)) 0%,
-    var(--vi-sb-surface) 58%,
-    var(--vi-sb-canvas) 100%
+  background-image: var(
+    --vi-wash-veil,
+    linear-gradient(
+      155deg,
+      color-mix(in oklch, var(--vi-sb-accent) 18%, var(--vi-sb-surface)) 0%,
+      color-mix(in oklch, var(--vi-sb-card) 72%, var(--vi-sb-surface)) 54%,
+      var(--vi-sb-canvas) 100%
+    )
   );
   background-size: 100% 100%;
   background-repeat: no-repeat;
@@ -625,9 +650,9 @@
 
 .vi-sb-swatch {
   display: inline-block;
-  inline-size: 0.625rem;
-  block-size: 0.625rem;
-  border-radius: var(--vi-sb-radius-pill);
+  inline-size: 0.1875rem;
+  block-size: 0.75rem;
+  border-radius: 0.09375rem;
   flex-shrink: 0;
 }
 
