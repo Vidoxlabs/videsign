@@ -90,7 +90,7 @@ test('preview/catalog.css, dist/tokens.css, dist/themes.css, and iframe styles e
     assert.doesNotMatch(sheet, /radial-gradient\([^)]*\d+(?:\.\d+)?px\s*,\s*transparent|\bambient-dots\b/i, `${label} must not contain dot-grid backgrounds`);
   }
   assert.ok(css.includes('.palette-bar[data-palette="violet"]'), 'catalog.css must define vertical palette identity bars');
-  assert.match(css, /\.palette-bar\s*\{[^}]*(?:inline-size|width):\s*0\.1875rem;[^}]*(?:block-size|height):\s*0\.75rem;/, 'palette bar must be 3x12px');
+  assert.match(css, /\.palette-bar\s*\{[^}]*(?:inline-size|width):\s*(?:3px|0\.1875rem);[^}]*(?:block-size|height):\s*(?:12px|0\.75rem);/, 'palette bar must be 3x12px');
   assert.equal(css.includes('.palette-dot'), false, 'circular .palette-dot must be replaced by .palette-bar');
   for (const sheet of [ISOLATION_BASE_CSS, IFRAME_BASE_CSS]) {
     for (const palette of ['violet', 'wisteria', 'xylia', 'yarrow', 'zinnia']) {
