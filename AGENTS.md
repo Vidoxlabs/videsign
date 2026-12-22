@@ -125,7 +125,7 @@ Within the `videsign` repository, agents are restricted to the following command
   the stage primitive contract (`test/stage.test.js`), the memory field contract
   (`test/memory-field.test.js`), the platform token contract (`test/platforms.test.js`),
   the persona dialect contract (`test/dialects.test.js`), the avatar canon contract
-  (`test/avatar-canon.test.js`).
+  (`test/avatar-canon.test.js`), the avatar format contract (`test/avatar-format.test.js`).
   Run this after changing `mcp-server.js`, `DESIGN.md` tokens, `canon/vwxyz/`, `canon/avatar/`, `brand/`, or any fragment.
 - `npm run canon:check`: Runs the persona canon contract on its own.
 - `node scripts/avatar-tool.js`: Checks a built avatar file against `canon/avatar/avatar-format.json`.
