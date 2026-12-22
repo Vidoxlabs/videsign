@@ -48,21 +48,6 @@ before(() => {
   MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'components.manifest.json'), 'utf-8'));
 });
 
-function assertDepExists(dep, contextLabel) {
-  const abs = path.join(ROOT, dep);
-  if (fs.existsSync(abs)) return;
-  // test/themes.test.js briefly unlinks and regenerates dist/themes.css during parallel runs.
-  if (dep === 'dist/themes.css') {
-    const deadline = Date.now() + 2500;
-    const waitBuf = new Int32Array(new SharedArrayBuffer(4));
-    while (Date.now() < deadline) {
-      Atomics.wait(waitBuf, 0, 0, 25);
-      if (fs.existsSync(abs)) return;
-    }
-  }
-  assert.fail(`${contextLabel} missing declared dep ${dep}`);
-}
-
 test('all 141 active specimens round-trip cleanly to html, astro, and react', () => {
   assert.equal(MANIFEST.componentCount, 141);
 
@@ -84,7 +69,7 @@ test('all 141 active specimens round-trip cleanly to html, astro, and react', ()
       assert.equal(bundle.lifecycle.idempotent, true);
 
       for (const dep of [...bundle.cssDeps, ...bundle.jsDeps]) {
-        assertDepExists(dep, `${id} (${target})`);
+        assert.ok(fs.existsSync(path.join(ROOT, dep)), `${id} (${target}) missing declared dep ${dep}`);
       }
 
       // Zero external http(s) asset loads

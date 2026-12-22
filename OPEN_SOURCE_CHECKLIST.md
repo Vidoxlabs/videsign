@@ -19,9 +19,9 @@ Nothing in this document authorizes a license change, registry publish, or branc
 ## 3. Package Distribution and npm Publish Workflow
 
 - [x] **Verify `package.json` `exports`:** Every explicit subpath export resolves after `npm run tokens` (`test/docs-sync.test.js` and `test/pack.test.js` verify this).
-- [x] **Add `"files"` allowlist to `package.json`:** Published tarballs restrict to `dist/`, `lib/`, `preview/`, `consumer/`, `canon/`, `brand/`, core `scripts/` entrypoints, `mcp-server.js`, `DESIGN.md`, `SKILL.md`, `README.md`, `LICENSE`, `CONTRIBUTING.md`, and `TRADEMARKS.md`.
+- [x] **Add `"files"` allowlist to `package.json`:** Minimal explicit allowlist shipping `dist/`, required `lib/*.js` runtime modules, `preview/*.html` (excluding catalog-only `index.html` / `catalog.{css,js}`), `consumer/` runtime + guides (excluding `consumer/test/`), required `scripts/` entrypoints, `mcp-server.js`, `DESIGN.md`, `SKILL.md`, `README.md`, `CONTRIBUTING.md`, `TRADEMARKS.md`, and `LICENSE`.
 - [x] **Add `prepack` script:** `"prepack": "npm run tokens"` ensures `dist/` is built before packing even though `dist/` is gitignored.
-- [x] **Dry-run tarball inspection:** Verified via `test/pack.test.js` (`npm pack --dry-run --json`) excluding `assets/` and `test/`.
+- [x] **Dry-run tarball inspection & size/boundary gates:** Verified via `test/pack.test.js` (`250` files, `3,862,697` bytes unpacked / `630,289` bytes `.tgz`, budgets `5 MiB` unpacked / `1.5 MiB` `.tgz`; excludes `brand/`, `canon/`, `assets/`, `test/`, `consumer/test/`, `.github/`, and binary/raster media; runs standalone `videsign` CLI smoke checks inside an extracted temp tarball).
 - [x] **Draft contributor and trademark docs:** Added `CONTRIBUTING.md`, draft `TRADEMARKS.md`, and `consumer/{astro,react,html}.md` integration guides.
 - [ ] **Configure npm trusted publishing / provenance:** Set up a tag-gated GitHub Actions release workflow with `--provenance` and scoped `@vidoxlabs` publish permissions (pending CEO approval).
 

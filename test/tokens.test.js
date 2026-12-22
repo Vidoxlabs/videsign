@@ -320,15 +320,21 @@ test('CTA fill and focus outline are #8B5CF6 and the violet glow stays put', () 
 });
 
 test('generated dist has no retired hover hex', () => {
+  const os = require('os');
   const root = path.join(__dirname, '..');
-  execFileSync(process.execPath, [path.join(root, 'scripts', 'generate-tokens.js')], {
-    cwd: root,
-    stdio: 'ignore',
-  });
-  const retiredHover = ['#6B', '46C1'].join('');
-  for (const name of fs.readdirSync(path.join(root, 'dist'))) {
-    const text = fs.readFileSync(path.join(root, 'dist', name), 'utf-8');
-    assert.equal(text.includes(retiredHover), false, name);
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'videsign-tokens-'));
+  try {
+    execFileSync(process.execPath, [path.join(root, 'scripts', 'generate-tokens.js'), '--out-dir', tmpDir], {
+      cwd: root,
+      stdio: 'ignore',
+    });
+    const retiredHover = ['#6B', '46C1'].join('');
+    for (const name of fs.readdirSync(tmpDir)) {
+      const text = fs.readFileSync(path.join(tmpDir, name), 'utf-8');
+      assert.equal(text.includes(retiredHover), false, name);
+    }
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });
 

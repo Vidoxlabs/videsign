@@ -382,19 +382,22 @@ function emitGlassCSS(tokens) {
  * dist/catalog.css — Tailwind utilities for preview/ fragments only.
  * Not shipped to consumers; the catalog needs it so fragments render styled.
  */
-function emitCatalogCSS() {
+function emitCatalogCSS(outDir = DIST_DIR) {
   const cli = require.resolve('tailwindcss/lib/cli.js');
   const input = path.join(os.tmpdir(), `videsign-catalog-${process.pid}.css`);
-  const output = path.join(DIST_DIR, 'catalog.css');
+  const output = path.join(outDir, 'catalog.css');
+  const tmpOutput = path.join(outDir, `.catalog.css.${process.pid}.${Date.now()}.tmp`);
   fs.writeFileSync(input, '@tailwind base;\n@tailwind components;\n@tailwind utilities;\n', 'utf-8');
   try {
     execFileSync(
       process.execPath,
-      [cli, '-c', path.join(DIST_DIR, 'tailwind.config.js'), '-i', input, '-o', output],
+      [cli, '-c', path.join(outDir, 'tailwind.config.js'), '-i', input, '-o', tmpOutput],
       { cwd: ROOT, stdio: ['ignore', 'ignore', 'pipe'] },
     );
+    fs.renameSync(tmpOutput, output);
   } finally {
     fs.rmSync(input, { force: true });
+    fs.rmSync(tmpOutput, { force: true });
   }
   return output;
 }
@@ -765,9 +768,30 @@ function emitJSON(tokens) {
 
 // --- Main ---
 
+function resolveOutDir(args) {
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === '--out-dir' && args[i + 1]) return path.resolve(args[i + 1]);
+    if (args[i].startsWith('--out-dir=')) return path.resolve(args[i].slice('--out-dir='.length));
+  }
+  if (process.env.VIDESIGN_OUT_DIR) return path.resolve(process.env.VIDESIGN_OUT_DIR);
+  return DIST_DIR;
+}
+
+function writeAtomic(filePath, content) {
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  try {
+    fs.writeFileSync(tmpPath, content, 'utf-8');
+    fs.renameSync(tmpPath, filePath);
+  } finally {
+    if (fs.existsSync(tmpPath)) fs.rmSync(tmpPath, { force: true });
+  }
+}
+
 function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
+  const outDir = resolveOutDir(args);
+  const isDefaultDist = path.resolve(outDir) === path.resolve(DIST_DIR);
 
   const content = fs.readFileSync(DESIGN_FILE, 'utf-8');
   const tokens = parseFrontMatter(content);
@@ -815,23 +839,25 @@ function main() {
     return;
   }
 
-  if (!fs.existsSync(DIST_DIR)) {
-    fs.mkdirSync(DIST_DIR, { recursive: true });
+  if (!fs.existsSync(outDir)) {
+    fs.mkdirSync(outDir, { recursive: true });
   }
 
   for (const [file, content] of Object.entries(outputs)) {
-    const filePath = path.join(DIST_DIR, file);
-    fs.writeFileSync(filePath, content, 'utf-8');
+    const filePath = path.join(outDir, file);
+    writeAtomic(filePath, content);
     process.stdout.write(`wrote dist/${file}\n`);
   }
 
-  emitCatalogCSS();
+  emitCatalogCSS(outDir);
   process.stdout.write('wrote dist/catalog.css\n');
 
-  const { syncFixtureMetrics } = require('./sync-fixture-metrics');
-  const syncedFixtures = syncFixtureMetrics(ROOT, COMPONENT_CATALOG.length);
-  if (syncedFixtures.length) {
-    process.stdout.write(`synced manifest metrics in ${syncedFixtures.length} preview fragment(s)\n`);
+  if (isDefaultDist) {
+    const { syncFixtureMetrics } = require('./sync-fixture-metrics');
+    const syncedFixtures = syncFixtureMetrics(ROOT, COMPONENT_CATALOG.length);
+    if (syncedFixtures.length) {
+      process.stdout.write(`synced manifest metrics in ${syncedFixtures.length} preview fragment(s)\n`);
+    }
   }
 }
 

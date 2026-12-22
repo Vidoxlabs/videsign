@@ -52,7 +52,10 @@ const {
   scaffoldPage,
   searchComponents,
 } = require('./lib/design-studio');
-const BRAND_TOKENS = JSON.parse(fs.readFileSync(path.join(__dirname, 'brand', 'tokens.json'), 'utf-8'));
+const BRAND_TOKENS_PATH = path.join(__dirname, 'brand', 'tokens.json');
+const BRAND_TOKENS = fs.existsSync(BRAND_TOKENS_PATH)
+  ? JSON.parse(fs.readFileSync(BRAND_TOKENS_PATH, 'utf-8'))
+  : { 'brand-field-dark': '#121214' };
 
 /** An opaque sRGB colour literal or a colours token path. */
 function resolveColour(input) {
@@ -206,13 +209,15 @@ function buildResourceList() {
     file: r.file,
   }));
 
-  const canonResources = CANON_RESOURCES.map((r) => ({
-    uri: `file://${r.file}`,
-    name: r.name,
-    mimeType: r.mimeType,
-    description: r.description,
-    file: r.file,
-  }));
+  const canonResources = CANON_RESOURCES
+    .filter((r) => fs.existsSync(path.join(__dirname, r.file)))
+    .map((r) => ({
+      uri: `file://${r.file}`,
+      name: r.name,
+      mimeType: r.mimeType,
+      description: r.description,
+      file: r.file,
+    }));
 
   const standardResources = STANDARD_RESOURCES
     .filter((r) => fs.existsSync(path.join(__dirname, r.file)))
