@@ -145,6 +145,6 @@ The brand v1 set (mark C), the favicon, lockups, and wordmarks are documented in
 
 ## License
 
-Copyright (c) 2026 Vidoxlabs LLC. All rights reserved. See [LICENSE](LICENSE)
-for the full terms of use. This repository is proprietary — no copying, cloning,
-modification, distribution, or commercial use without written permission.
+This software is licensed under the MIT License. See [LICENSE](LICENSE).
+
+The Vidoxlabs name and mark are trademarks of Vidoxlabs LLC. They are not covered by this repository's MIT license.
