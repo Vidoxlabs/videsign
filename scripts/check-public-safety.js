@@ -43,6 +43,7 @@ const DEFAULT_TARGETS = [
   'CLAUDE.md',
   'CONTRIBUTING.md',
   'TRADEMARKS.md',
+  'RELEASING.md',
   'OPEN_SOURCE_CHECKLIST.md',
   'consumer/astro.md',
   'consumer/react.md',
