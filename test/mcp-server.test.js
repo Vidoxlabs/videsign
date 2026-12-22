@@ -362,3 +362,113 @@ test('design_brief and scaffold_page tools plus components.manifest.json work ov
   assert.equal(badScaffold.isError, true);
   assert.match(badScaffold.content[0].text, /UNKNOWN_ARCHETYPE/);
 });
+
+test('search_components and pull_component work over MCP alongside site-blocks resources (ADR-029)', async () => {
+  const { tools } = await client.listTools();
+  assert.ok(tools.some((t) => t.name === 'search_components'));
+  assert.ok(tools.some((t) => t.name === 'pull_component'));
+
+  const { resources } = await client.listResources();
+  const uris = resources.map((r) => r.uri);
+  assert.ok(uris.includes('file://dist/site-blocks.css'));
+  assert.ok(uris.includes('file://dist/site-blocks.js'));
+
+  const searchRes = await client.callTool({
+    name: 'search_components',
+    arguments: { subFacet: 'governance-gates', limit: 5 },
+  });
+  assert.notEqual(searchRes.isError, true, searchRes.content[0].text);
+  const searchBody = JSON.parse(searchRes.content[0].text);
+  assert.equal(searchBody.returned, 5);
+  assert.equal(searchBody.truncated, true);
+  assert.ok(searchBody.results.every((r) => r.subFacet === 'governance-gates' && r.html === undefined));
+
+  const govAll = await client.callTool({
+    name: 'search_components',
+    arguments: { subFacet: 'governance-gates', query: 'owner-approval', limit: 5 },
+  });
+  assert.notEqual(govAll.isError, true, govAll.content[0].text);
+  assert.ok(JSON.parse(govAll.content[0].text).results.some((r) => r.id === 'owner-approval-gate'));
+
+  const legacyRes = await client.callTool({
+    name: 'search_components',
+    arguments: { stability: 'legacy', limit: 5 },
+  });
+  assert.notEqual(legacyRes.isError, true, legacyRes.content[0].text);
+  const legacyBody = JSON.parse(legacyRes.content[0].text);
+  assert.ok(legacyBody.returned > 0 && legacyBody.returned <= 5);
+  assert.ok(legacyBody.results.every((r) => r.stability === 'legacy'));
+
+  const badSearch = await client.callTool({
+    name: 'search_components',
+    arguments: { category: 'nonexistent-category' },
+  });
+  assert.equal(badSearch.isError, true);
+  assert.match(badSearch.content[0].text, /INVALID_CATEGORY/);
+
+  const pullReactRes = await client.callTool({
+    name: 'pull_component',
+    arguments: { id: 'owner-approval-gate', target: 'react', includeTokens: true },
+  });
+  assert.notEqual(pullReactRes.isError, true, pullReactRes.content[0].text);
+  const reactBundle = JSON.parse(pullReactRes.content[0].text);
+  assert.equal(reactBundle.id, 'owner-approval-gate');
+  assert.equal(reactBundle.target, 'react');
+  assert.match(reactBundle.markup, /className=/);
+  assert.ok(Array.isArray(reactBundle.cssDeps) && reactBundle.cssDeps.includes('dist/tokens.css'));
+  assert.ok(reactBundle.packageImports && Array.isArray(reactBundle.packageImports.css));
+  assert.ok(reactBundle.tokenValues && Object.keys(reactBundle.tokenValues).length > 0);
+  assert.ok(Array.isArray(reactBundle.adrConstraints) && reactBundle.adrConstraints.length > 0);
+
+  const pullAstroRes = await client.callTool({
+    name: 'pull_component',
+    arguments: { id: 'canvas-atmosphere-backdrop', target: 'astro', includeTokens: false },
+  });
+  assert.notEqual(pullAstroRes.isError, true, pullAstroRes.content[0].text);
+  const astroBundle = JSON.parse(pullAstroRes.content[0].text);
+  assert.equal(astroBundle.id, 'canvas-atmosphere-backdrop');
+  assert.equal(astroBundle.target, 'astro');
+  assert.match(astroBundle.markup, /^---/);
+  assert.match(astroBundle.initHook, /initSiteBlocks/);
+  assert.equal(astroBundle.tokenValues, undefined);
+
+  const missingPull = await client.callTool({
+    name: 'pull_component',
+    arguments: { id: 'does-not-exist' },
+  });
+  assert.equal(missingPull.isError, true);
+  assert.match(missingPull.content[0].text, /UNKNOWN_COMPONENT/);
+
+  const noProvRes = await client.callTool({
+    name: 'pull_component',
+    arguments: { id: 'owner-approval-gate', target: 'html', withProvenance: false },
+  });
+  assert.notEqual(noProvRes.isError, true, noProvRes.content[0].text);
+  const noProv = JSON.parse(noProvRes.content[0].text);
+  assert.equal(noProv.withProvenance, false);
+  assert.doesNotMatch(noProv.markup, /@videsign-provenance/);
+
+  assert.ok(tools.some((t) => t.name === 'pull_kit'));
+  assert.ok(uris.includes('file://dist/pull-adapter.js'));
+
+  const kitRes = await client.callTool({
+    name: 'pull_kit',
+    arguments: { surface: 'website', target: 'astro', palette: 'wisteria' },
+  });
+  assert.notEqual(kitRes.isError, true, kitRes.content[0].text);
+  const kit = JSON.parse(kitRes.content[0].text);
+  assert.equal(kit.schemaVersion, 'videsign.pull-kit/v1');
+  assert.equal(kit.surface, 'website');
+  assert.equal(kit.target, 'astro');
+  assert.equal(kit.palette, 'wisteria');
+  assert.equal(kit.components.length, 6);
+  assert.equal(kit.cssDeps.length, new Set(kit.cssDeps).size);
+  assert.ok(kit.sharedImportsSnippet.includes("import '@vidoxlabs/videsign/dist/tokens.css';"));
+
+  const badKit = await client.callTool({
+    name: 'pull_kit',
+    arguments: { surface: 'mobile' },
+  });
+  assert.equal(badKit.isError, true);
+  assert.match(badKit.content[0].text, /INVALID_SURFACE/);
+});

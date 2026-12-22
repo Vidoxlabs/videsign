@@ -121,7 +121,7 @@ test('accepted status is limited to ratified items and Adopted/Proposed statuses
     if (line.startsWith('**Status**:') && current) statuses.push({ id: current, status: line.slice('**Status**:'.length).trim() });
   }
   const adoptedIds = ['ADR-013', 'ADR-016', 'ADR-017', 'ADR-018', 'ADR-019'];
-  const proposedIds = ['ADR-006', 'ADR-007', 'ADR-008', 'ADR-009', 'ADR-014', 'ADR-015', 'ADR-020', 'ADR-021', 'ADR-022', 'ADR-023', 'ADR-024', 'ADR-025', 'ADR-027', 'ADR-028'];
+  const proposedIds = ['ADR-006', 'ADR-007', 'ADR-008', 'ADR-009', 'ADR-014', 'ADR-015', 'ADR-020', 'ADR-021', 'ADR-022', 'ADR-023', 'ADR-024', 'ADR-025', 'ADR-027', 'ADR-028', 'ADR-029'];
   const byId = new Map(statuses.map((adr) => [adr.id, adr.status]));
   for (const id of ['ADR-010', 'ADR-011', 'ADR-012', 'ADR-026', ...adoptedIds, ...proposedIds]) {
     assert.ok(byId.has(id), `missing **Status**: line for ${id}`);
@@ -677,4 +677,20 @@ test('standard carries ADR-027 VWXYZ palette, tonal elevation, zero-dot backdrop
     assert.ok(prose.includes(phrase), `DESIGN.md missing ADR-027 phrase: ${phrase}`);
   }
   assert.ok(md.includes('## VWXYZ palette, tonal elevation, and site canvas objects (ADR-027)'), 'standard.md missing ADR-027 section');
+});
+
+test('standard carries ADR-029 canonical component contract and agent pulling with DESIGN.md parity', () => {
+  const { standard, 'standard.md': md } = generateStandardArtifacts(TOKENS);
+  const { componentContract } = standard.rules;
+  assert.ok(standard.adrs.some((a) => a.id === 'ADR-029' && a.status.startsWith('Proposed')));
+  assert.equal(componentContract.adr, 'ADR-029');
+  assert.deepEqual(componentContract.workspaceSubFacets, ['conversation', 'governance-gates', 'memory-context', 'harness-eval']);
+  assert.deepEqual(componentContract.stabilityLevels, ['stable', 'experimental', 'legacy']);
+  assert.deepEqual(componentContract.surfaces, ['website', 'docs', 'workspace', 'universal']);
+  assert.deepEqual(componentContract.pullTargets, ['html', 'astro', 'react']);
+  assert.ok(componentContract.mcpTools.includes('search_components'));
+  assert.ok(componentContract.mcpTools.includes('pull_component'));
+  assert.equal(componentContract.scaffoldCommand, 'npm run component:new -- --id <slug> --category <cat>');
+  assert.ok(DESIGN.toLowerCase().includes('canonical component contract and agent pulling (adr-029)'), 'DESIGN.md missing ADR-029 prose');
+  assert.ok(md.includes('## Canonical component contract and agent pulling (ADR-029)'), 'standard.md missing ADR-029 section');
 });

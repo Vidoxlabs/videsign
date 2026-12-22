@@ -52,6 +52,7 @@
   <script defer src="../dist/harness-runtime.js"></script>
   <script defer src="../dist/bloom-workflows.js"></script>
   <script defer src="../dist/site-blocks.js"></script>
+  <script defer src="../dist/pull-adapter.js"></script>
   <script defer src="./catalog.js"></script>
 </head>
 <body>
@@ -77,6 +78,28 @@
         <span>All active</span>
         <span class="count-num" id="all-active-count"></span>
       </button>
+
+      <div class="catalog-filter-bar" aria-label="Surface and sub-facet filters">
+        <div class="filter-group">
+          <span class="filter-group-label" id="surface-filter-label">Surface</span>
+          <div class="filter-chip-row" id="surface-filter-bar" role="group" aria-labelledby="surface-filter-label">
+            <button type="button" class="filter-chip" data-surface-filter="all" aria-pressed="true">All</button>
+            <button type="button" class="filter-chip" data-surface-filter="website" aria-pressed="false">Website</button>
+            <button type="button" class="filter-chip" data-surface-filter="docs" aria-pressed="false">Docs</button>
+            <button type="button" class="filter-chip" data-surface-filter="workspace" aria-pressed="false">Workspace</button>
+            <button type="button" class="filter-chip" data-surface-filter="universal" aria-pressed="false">Universal</button>
+          </div>
+        </div>
+        <div class="filter-group">
+          <span class="filter-group-label" id="subfacet-filter-label">Workspace facet</span>
+          <div class="filter-chip-row" id="subfacet-filter-bar" role="group" aria-labelledby="subfacet-filter-label">
+            <button type="button" class="filter-chip" data-subfacet-filter="conversation" aria-pressed="false">Conversation</button>
+            <button type="button" class="filter-chip" data-subfacet-filter="governance-gates" aria-pressed="false">Governance</button>
+            <button type="button" class="filter-chip" data-subfacet-filter="memory-context" aria-pressed="false">Memory</button>
+            <button type="button" class="filter-chip" data-subfacet-filter="harness-eval" aria-pressed="false">Harness</button>
+          </div>
+        </div>
+      </div>
 
       <nav class="sidebar-nav" aria-label="Component index" id="sidebar-index"></nav>
 
@@ -120,7 +143,7 @@
             <span data-toggle-label>Theme: dark</span>
           </button>
           <button type="button" class="ctl-btn runtime-toggle" id="toggle-palette" data-state="default" data-palette="violet" aria-pressed="false">
-            <span class="palette-dot" data-palette="violet" aria-hidden="true"></span>
+            <span class="palette-bar" data-palette="violet" aria-hidden="true"></span>
             <span data-toggle-label>Palette: Violet</span>
           </button>
           <button type="button" class="ctl-btn runtime-toggle" id="toggle-motion" data-state="active" data-mode="full" aria-pressed="false">
@@ -229,13 +252,76 @@
     </div>
   </div>
 
+  <!-- Shared Solid Tier-4 Pull Bundle Drawer -->
+  <div class="inspector-backdrop" id="specimen-pull-backdrop" hidden>
+    <div class="pull-drawer" role="dialog" aria-modal="true" aria-labelledby="pull-title">
+      <div class="inspector-head">
+        <div class="inspector-head-copy">
+          <div class="pull-meta-row">
+            <h2 class="inspector-title" id="pull-title">Pull component</h2>
+            <span class="fragment-adr" id="pull-adr"></span>
+          </div>
+          <p class="pull-uri" id="pull-uri"></p>
+          <p class="pull-desc" id="pull-desc"></p>
+        </div>
+        <button type="button" class="ctl-btn" id="pull-close">Close</button>
+      </div>
+
+      <div class="inspector-body">
+        <div class="inspector-bar">
+          <div class="pull-target-group" role="group" aria-label="Pull output target" id="pull-target-group">
+            <button type="button" class="vp-btn" data-pull-target="html" aria-pressed="true">HTML</button>
+            <button type="button" class="vp-btn" data-pull-target="astro" aria-pressed="false">Astro</button>
+            <button type="button" class="vp-btn" data-pull-target="react" aria-pressed="false">React</button>
+          </div>
+          <span class="toolbar-status" id="pull-copy-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <section class="pull-section" aria-labelledby="pull-cli-heading">
+          <div class="pull-section-head">
+            <h3 class="pull-section-title" id="pull-cli-heading">CLI command</h3>
+            <button type="button" class="ctl-btn" id="pull-copy-cli">Copy CLI command</button>
+          </div>
+          <pre class="pull-code"><code id="pull-cli-code"></code></pre>
+        </section>
+
+        <section class="pull-section" aria-labelledby="pull-mcp-heading">
+          <div class="pull-section-head">
+            <h3 class="pull-section-title" id="pull-mcp-heading">MCP pull call</h3>
+            <button type="button" class="ctl-btn" id="pull-copy-mcp">Copy MCP call</button>
+          </div>
+          <pre class="pull-code"><code id="pull-mcp-code"></code></pre>
+        </section>
+
+        <section class="pull-section" aria-labelledby="pull-deps-heading">
+          <div class="pull-section-head">
+            <h3 class="pull-section-title" id="pull-deps-heading">CSS and JS dependencies</h3>
+            <button type="button" class="ctl-btn" id="pull-copy-deps">Copy dependencies</button>
+          </div>
+          <pre class="pull-code"><code id="pull-deps-code"></code></pre>
+        </section>
+
+        <section class="pull-section" aria-labelledby="pull-html-heading">
+          <div class="pull-section-head">
+            <h3 class="pull-section-title" id="pull-html-heading">Markup snippet</h3>
+            <button type="button" class="ctl-btn" id="pull-copy-html">Copy HTML</button>
+          </div>
+          <pre class="pull-code"><code id="pull-html-code"></code></pre>
+        </section>
+      </div>
+    </div>
+  </div>
+
   <script>
     window.VIDESIGN_CATALOG_DATA = {
       tiers: [
         { id: 'site-blocks', label: 'Site building blocks', shortLabel: 'Site blocks', summary: 'Modular borderless tonal site canvas objects, zero-dot atmosphere backdrops, live VWXYZ palette picker, and narrative blocks ready for any page slot.' },
         { id: 'foundations', label: 'Foundations and persona canon', shortLabel: 'Foundations', summary: 'VWXYZ persona marks, dialects, chibi companion stage, deliberation stepper, and quarantined stage backdrop.' },
         { id: 'primitives', label: 'UI primitives and code', shortLabel: 'Primitives', summary: 'Core controls, forms, navigation, overlays, KPI strips, GFM markdown, diffs, run logs, and changelogs.' },
-        { id: 'workspace', label: 'Conversation, workspace and harness', shortLabel: 'Workspace', summary: 'Library surfaces, single and group conversations, approval gates, tool traces, memory notes, handoffs, settings, and harness contracts.' },
+        { id: 'conversation', label: 'Workspace: conversation', shortLabel: 'Conversation', summary: 'Single and group conversation canvases, floating composers, speaker markers, turn states, citations, and voice capture.' },
+        { id: 'governance-gates', label: 'Workspace: governance and gates', shortLabel: 'Governance gates', summary: 'Owner approval gates, policy matrices, credential ledgers, connector triage, hook chains, sandbox scopes, and settings.' },
+        { id: 'memory-context', label: 'Workspace: memory and context', shortLabel: 'Memory context', summary: 'Context packet inspectors, consent epochs, symbol token maps, shared files, lineage readers, notes, and library rosters.' },
+        { id: 'harness-eval', label: 'Workspace: harness and eval', shortLabel: 'Harness eval', summary: 'Run lifecycles, tool traces, reasoning blocks, eval reports, replay panels, probe matrices, and step-graph checkpoints.' },
         { id: 'public', label: 'Public site, maps and studio', shortLabel: 'Public site', summary: 'Public navigation island, mobile drawer, hero, bento grids, graphic constellation maps, and design studio review surfaces.' },
         { id: 'layouts', label: 'Reference page compositions (optional)', shortLabel: 'Reference layouts', summary: 'Optional multi-slot page composition examples built from modular building blocks; compose freely rather than treating layouts as rigid page shells.' },
         { id: 'legacy', label: 'Atomic and legacy reference', shortLabel: 'Legacy', summary: 'Superseded single-component specimens and atomic sub-parts retained for backwards compatibility.', collapsed: true }
@@ -294,67 +380,74 @@
         { file: 'api-reference-row.html', tier: 'primitives', label: 'Endpoint reference rows', desc: 'Harness endpoint rows pairing protocol method chips and mono paths with effect classes (read, write, destructive, credential) and hairline parameter ledgers (ADR-021, ADR-024).' },
         { file: 'changelog-timeline.html', tier: 'primitives', label: 'Changelog timeline', desc: 'Release notes with version chips, tabular dates, an unreleased block, and Added / Changed / Fixed / Planned hairline ledger rows (ADR-007, ADR-024).' },
 
-        // Conversation, workspace and harness
-        { file: 'skills-library-surface.html', tier: 'workspace', label: 'Skills library', desc: 'Canvas-first Skills catalog with JIT token index budget, ownership tabs, category pills, Subgrid cards, Auto-trigger vs Manual only switches, and a solid SKILL.md inspector drawer (ADR-011, ADR-020, ADR-024).' },
-        { file: 'agents-library-surface.html', tier: 'workspace', label: 'Agents and routines roster', desc: 'Separates the five quarantined sovereign VWXYZ persona seats from on-demand specialist agents and scheduled routines with explicit approval posture and handoff tags (ADR-013, ADR-020, ADR-024).' },
-        { file: 'projects-library-surface.html', tier: 'workspace', label: 'Projects directory and workspace', desc: 'Interactive Directory table/cards switcher and two-zone Project Detail split pairing Threads/Sources/Activity + scoped composer with stacked instructions, immutable sources meter, and memory isolation (ADR-016, ADR-024).' },
-        { file: 'conversation-surface.html', tier: 'workspace', label: 'Conversation surface', desc: 'Empty and active sessions share one solid canvas and floating composer (ADR-016).' },
-        { file: 'chat-dock.html', tier: 'workspace', label: 'Chat dock', desc: 'A compact chat dialog with the shared composer and a five-bar launcher (ADR-013, ADR-016).', frame: true },
-        { file: 'group-conversation.html', tier: 'workspace', label: 'Group conversation surface', desc: 'Multi-agent thread with expandable tool traces, artifact cards and an owner approval gate (ADR-020).' },
-        { file: 'plugin-connector-row.html', tier: 'workspace', label: 'Plugin and connector row', desc: 'Four connector health and provenance examples with tool bindings (ADR-021).' },
-        { file: 'plugins-connectors-surface.html', tier: 'workspace', label: 'Plugins and connectors', desc: 'Search and filter plugins, set policy, and manage synthetic connector bindings (ADR-021).', frame: true },
-        { file: 'custom-connector-drawer.html', tier: 'workspace', label: 'Custom connector drawer', desc: 'Test a sample connector configuration before saving it (ADR-024).' },
-        { file: 'context-attachment-tray.html', tier: 'workspace', label: 'Context attachment tray', desc: 'Composer-adjacent tray listing admitted files, recalled notes, and selections with tabular token budget and 44px Remove/Clear actions (ADR-016, ADR-020).' },
-        { file: 'session-checkpoint-card.html', tier: 'workspace', label: 'Session checkpoint card', desc: 'Resumable thread checkpoint anchoring the last confirmed pause with tabular timestamps, a bounded-reference summary fence, and 44px resume actions (ADR-020).' },
-        { file: 'speaker-marker.html', tier: 'workspace', label: 'Speaker marker', desc: 'Five-segment marker and seat name; heads a reply only when the speaker changes (ADR-016).' },
-        { file: 'starter-chips.html', tier: 'workspace', label: 'Starter chips', desc: 'At most four starter prompts on an empty conversation with 44px touch targets; they leave after the first turn (ADR-016).' },
-        { file: 'question-bar.html', tier: 'workspace', label: 'Question bar', desc: 'The /ask input as one concentric crystal-glass control; focus draws the violet brand outline (ADR-006).', glass: true },
-        { file: 'receipt-ledger-row.html', tier: 'workspace', label: 'Receipt ledger row', desc: 'Hairline-separated receipt rows in a polite live region: mono micro-label paired with a tabular mono value (ADR-017, ADR-020).' },
-        { file: 'turn-state-chip.html', tier: 'workspace', label: 'Turn-state chip', desc: 'Status-token turn states (running, stopping, finished, failed) paired with visible text labels; never colour alone (ADR-020).' },
-        { file: 'owner-approval-gate.html', tier: 'workspace', label: 'Owner approval gate', desc: 'Solid card for pending owner-gated tool requests with scannable Allow once / Always allow / Reject controls and collapsible audit receipt (ADR-020).' },
-        { file: 'voice-capture-bar.html', tier: 'workspace', label: 'Voice capture bar', desc: 'Restrained dictation and transcript confirmation bar with Idle/Listening/Review/Mic blocked presets, 7-bar level meter, and 44px controls (ADR-016).' },
-        { file: 'input-request-card.html', tier: 'workspace', label: 'Input request card', desc: 'Structured agent clarification prompt (waiting_for_input) with neutral specialist monogram, radiogroup choices, optional note, and collapsed answered receipt (ADR-021).' },
-        { file: 'run-plan-checklist.html', tier: 'workspace', label: 'Run plan checklist', desc: 'Compact live agent execution plan with tabular-nums step ratio, All/Open filters, hairline status rows, and expandable blocker receipt (ADR-021).' },
-        { file: 'notification-inbox-panel.html', tier: 'workspace', label: 'Notification inbox panel', desc: 'Workspace triage inbox with All/Unread/Approvals tablist, polite unread counter, 44px Mark all read/Open/Mark read actions, and dashed caught-up empty state (ADR-021).' },
-        { file: 'tool-call-trace-card.html', tier: 'workspace', label: 'Tool call trace card', desc: 'Expandable details/summary trace card for neutral tool invocations showing status dot + label, latency, JSON arguments, output receipt, and Copy action (ADR-017, ADR-021).' },
-        { file: 'shared-desktop-catalog.html', tier: 'workspace', label: 'Shared desktop catalog', desc: 'Folder-grouped shared files with 44px checkbox admission rows, revision badges, and Open controls (ADR-020).' },
-        { file: 'artifact-lineage-reader.html', tier: 'workspace', label: 'Artifact lineage reader', desc: 'Solid dialog for reading produced Markdown revisions with collapsible input-file and prior-revision lineage drawer (ADR-020).' },
-        { file: 'agent-roster-card.html', tier: 'workspace', label: 'Agent roster and persona library', desc: 'Active team roster with head-agent violet ring, specialist graph-line outlines, and reusable saved personas (ADR-020).' },
-        { file: 'team-memory-notes.html', tier: 'workspace', label: 'Team memory notes', desc: 'Confirmed team notes (Always used / Used when relevant), pending agent suggestions requiring Keep/Dismiss confirmation, and recall disclosure (ADR-020).' },
-        { file: 'cross-team-handoff.html', tier: 'workspace', label: 'Cross-team handoff and review gate', desc: 'Outgoing and incoming cross-team handoff blocks paired with Review approved and Changes requested stage gate statuses (ADR-020).' },
-        { file: 'usage-budget-meter.html', tier: 'workspace', label: 'Usage and limits meter', desc: 'Polite live region with tabular mono call/token totals, collapsible per-actor breakdowns, and unreported-tokens fallback receipt (ADR-020).' },
-        { file: 'telemetry-chart-card.html', tier: 'workspace', label: 'Telemetry chart card', desc: 'Inline SVG sparkline and 7-bucket time-series area/bar chart using colorblind-safe OKLCH series tokens, tabular-nums axis ticks, and accessible summary table fallback (ADR-024).' },
-        { file: 'reasoning-trace-block.html', tier: 'workspace', label: 'Reasoning trace block', desc: 'Collapsible streaming deliberation trace with tabular-nums elapsed duration, ordered step bullets, token footprint, and streaming vs settled states (ADR-020).' },
-        { file: 'inline-citation-popover.html', tier: 'workspace', label: 'Inline citation popover', desc: 'Prose block with numbered inline citation chips ([1], [2], [3]) opening an anchored solid source receipt popover with file path, line range, and evidence status (ADR-016).' },
-        { file: 'settings-quick-menu.html', tier: 'workspace', label: 'Quick settings popover', desc: 'Compact crystal-glass sidebar popover grouping token usage, Dark/Light theme switcher, motion and developer receipt switches, workspace shortcuts, and All settings trigger (ADR-006, ADR-024).', glass: true },
-        { file: 'settings-surface.html', tier: 'workspace', label: 'Unified settings dialog', desc: 'Solid two-pane Settings dialog with searchable four-group left rail, General/Export/Danger Zone, neutral model routing and tool connectors, local nodes ledger, and policy/credential/memory panes (ADR-017, ADR-021, ADR-024).' },
-        { file: 'claim-maturity-badge.html', tier: 'workspace', label: 'Claim maturity badge', desc: 'Four canonical claim maturity pills (implemented, observed, specified, planned) pairing status indicators with short receipts (ADR-021).' },
-        { file: 'run-lifecycle-strip.html', tier: 'workspace', label: 'Run lifecycle strip', desc: 'Solid card showing the six objective/attempt stages, owner gate, terminal branches, and hairline-separated run receipt (ADR-021).' },
-        { file: 'tool-registry-row.html', tier: 'workspace', label: 'Neutral tool registry', desc: 'Hairline-separated neutral tool entries showing connector bindings, effect classes, realms, and owner-gate or deterministic-check states (ADR-021).' },
-        { file: 'provider-model-selector.html', tier: 'workspace', label: 'Provider model selector', desc: 'Neutral local and remote routing slots with tabular context and latency readouts, availability pairs, and an ordered fallback chain ending in a typed hold (ADR-021).' },
-        { file: 'credential-activity-ledger.html', tier: 'workspace', label: 'Credential activity ledger', desc: 'Credential-effect binding rows with scope, masked reference, and rotation; state pairs and a destructive 44px Revoke, never the secret value (ADR-017, ADR-021).' },
-        { file: 'policy-rule-matrix.html', tier: 'workspace', label: 'Policy rule matrix', desc: 'Responsive hairline governance table mapping neutral tool patterns and effect classes to Allow, Ask owner, and Deny boundaries (ADR-017, ADR-021).' },
-        { file: 'browser-check-runner.html', tier: 'workspace', label: 'Browser check runner', desc: 'Explorable client-side command/skill checker panel with presets, filter switch, and hairline match results (ADR-017, ADR-023).' },
-        { file: 'instrument.html', tier: 'workspace', label: 'Explorable instrument', desc: 'Interactive panel for articles and proofs: readout diagram, switch rows, range, segmented presets, and a ledger receipt (ADR-017).' },
-        { file: 'statement-proof-row.html', tier: 'workspace', label: 'Statement-to-proof row', desc: 'Numbered statement beside its proof record. Solid, never glass (ADR-016).' },
-        { file: 'locked-panel.html', tier: 'workspace', label: 'Locked panel', desc: 'Fail-closed panel: disabled composer with listed unlock conditions (ADR-016).' },
-        { file: 'context-packet-inspector.html', tier: 'workspace', label: 'Context packet inspector', desc: 'Bounded capillary retrieval packet showing untrusted framing, packet budgets, Mid-read forget refusal guard, and Admitted/Omitted/Unknown tabs with separate relevance and recency (ADR-021).' },
-        { file: 'memory-consent-epoch.html', tier: 'workspace', label: 'Memory consent and forget epoch', desc: 'Myosotis four closed memory classes, sequence-ordered consent ledger, projection stamp readout, and atomic structural forget to digest-only tombstone and rebuild (ADR-021).' },
-        { file: 'assembly-gate-card.html', tier: 'workspace', label: 'Assembly gate evaluation', desc: 'Aestivation plan gate evaluator with five deterministic baseline rules, append-only verdict ledger, and four interactive precedence scenarios (ADR-021).' },
-        { file: 'hook-chain-inspector.html', tier: 'workspace', label: 'Hook chain and skill safety inspector', desc: 'Drosera pack-ordered fail-closed hook evaluations paired with collapsible CAP-19 skill safety scan hazards and workspace-coding cookbook pack bindings (ADR-021).' },
-        { file: 'trellis-probe-matrix.html', tier: 'workspace', label: 'Family probe matrix', desc: 'Trellis four-point family probe matrix across seed, capillary, myosotis, aestivation, drosera, and Cross-family proving fail outranks unknown (ADR-021).' },
-        { file: 'model-profile-card.html', tier: 'workspace', label: 'Model profile card', desc: 'Closed five-slot seed CAP-16 capability profile pairing probed/reported/unknown provenance, separated requestedAlias vs backendModel, and endpoint privacy notice (ADR-021).' },
-        { file: 'trace-replay-panel.html', tier: 'workspace', label: 'Trace replay panel', desc: 'Read-only append-only bloom trace replay with Full state, Deltas, Debug, and Token deltas views, monotonic seq stepper, redacted team.recall digests, and five-field usage (ADR-021).' },
-        { file: 'eval-harness-report.html', tier: 'workspace', label: 'Eval harness report', desc: 'Smoke evaluation harness table pairing six deterministic evaluators with an explicitly subordinate judge outcome, baseline delta, duration, and usage (ADR-021).' },
-        { file: 'schema-validation-repair.html', tier: 'workspace', label: 'Typed tool schema validation and repair', desc: 'Closed schema subset validator with zero-secret JSON pointer diagnostics, bounded 1-turn repair budget, and Inspect/Apply/Reset controls (ADR-021).' },
-        { file: 'sandbox-scope-policy.html', tier: 'workspace', label: 'Sandbox scope and shell command gate', desc: 'Immutable per-attempt workspace roots with allowShell: false default switch, closed node/npm/git allowlist, banned flag checks, and interactive 4-probe evaluator (ADR-021).' },
-        { file: 'owner-decision-editor.html', tier: 'workspace', label: 'Owner gate decision editor', desc: 'Digest-bound owner decision editor (approve, edit, respond, reject) disabling respond on credential and destructive tiers with JSON validation and rejection reason capture (ADR-021).' },
-        { file: 'step-graph-checkpoint.html', tier: 'workspace', label: 'Step graph checkpoint and interrupt', desc: 'Step-graph durability selector (per-step, on-interrupt, none), checkpoint sequence frontier readout, interrupt trigger, and Resume from checkpoint obeying intent-first rule 3 (ADR-021).' },
-        { file: 'session-setup-composer.html', tier: 'workspace', label: 'Coding session setup composer', desc: 'Workspace session composer matching Bloom interface contract with Lead head agent, jurisdiction, Model and limits (Calls 1 to 20, Token limit), sample starters, and live validation (ADR-021).' },
-        { file: 'symbol-outline-token-map.html', tier: 'workspace', label: 'Symbol outline and token map', desc: 'Deterministic codebase context packer with 8k/16k/32k presets, largest-first estimate bars, JS/Markdown/JSON symbol outlines, unknown fallback for binary files, and toggles (ADR-021).' },
-        { file: 'seat-fanout-orchestrator.html', tier: 'workspace', label: 'Seat fanout orchestrator', desc: 'Closed five-role advisory team orchestrator with checkRegistryDocuments badge, max-2 parallel bounds, ordered plan simulation, and per-seat detail ledger (ADR-021).' },
-        { file: 'research-flow-tracker.html', tier: 'workspace', label: 'Research flow tracker', desc: 'Staged research pipeline marking research.source.search thirdPartyEgress and ownerGate boundaries, Cited claims vs Uncited gaps views, and provenance URI inspection (ADR-021).' },
-        { file: 'persona-console.html', tier: 'workspace', label: 'Sovereign persona console', desc: 'Identity header, viewport, evidence trail with unavailable slots, and command bar (ADR-013).' },
+        // Workspace sub-facets: conversation (14), governance-gates (16), memory-context (10), harness-eval (20)
+        // Conversation (14)
+        { file: 'conversation-surface.html', tier: 'conversation', label: 'Conversation surface', desc: 'Empty and active sessions share one solid canvas and floating composer (ADR-016).' },
+        { file: 'chat-dock.html', tier: 'conversation', label: 'Chat dock', desc: 'A compact chat dialog with the shared composer and a five-bar launcher (ADR-013, ADR-016).', frame: true },
+        { file: 'group-conversation.html', tier: 'conversation', label: 'Group conversation surface', desc: 'Multi-agent thread with expandable tool traces, artifact cards and an owner approval gate (ADR-020).' },
+        { file: 'context-attachment-tray.html', tier: 'conversation', label: 'Context attachment tray', desc: 'Composer-adjacent tray listing admitted files, recalled notes, and selections with tabular token budget and 44px Remove/Clear actions (ADR-016, ADR-020).' },
+        { file: 'session-checkpoint-card.html', tier: 'conversation', label: 'Session checkpoint card', desc: 'Resumable thread checkpoint anchoring the last confirmed pause with tabular timestamps, a bounded-reference summary fence, and 44px resume actions (ADR-020).' },
+        { file: 'speaker-marker.html', tier: 'conversation', label: 'Speaker marker', desc: 'Five-segment marker and seat name; heads a reply only when the speaker changes (ADR-016).' },
+        { file: 'starter-chips.html', tier: 'conversation', label: 'Starter chips', desc: 'At most four starter prompts on an empty conversation with 44px touch targets; they leave after the first turn (ADR-016).' },
+        { file: 'question-bar.html', tier: 'conversation', label: 'Question bar', desc: 'The /ask input as one concentric crystal-glass control; focus draws the violet brand outline (ADR-006).', glass: true },
+        { file: 'receipt-ledger-row.html', tier: 'conversation', label: 'Receipt ledger row', desc: 'Hairline-separated receipt rows in a polite live region: mono micro-label paired with a tabular mono value (ADR-017, ADR-020).' },
+        { file: 'turn-state-chip.html', tier: 'conversation', label: 'Turn-state chip', desc: 'Status-token turn states (running, stopping, finished, failed) paired with visible text labels; never colour alone (ADR-020).' },
+        { file: 'voice-capture-bar.html', tier: 'conversation', label: 'Voice capture bar', desc: 'Restrained dictation and transcript confirmation bar with Idle/Listening/Review/Mic blocked presets, 7-bar level meter, and 44px controls (ADR-016).' },
+        { file: 'inline-citation-popover.html', tier: 'conversation', label: 'Inline citation popover', desc: 'Prose block with numbered inline citation chips ([1], [2], [3]) opening an anchored solid source receipt popover with file path, line range, and evidence status (ADR-016).' },
+        { file: 'session-setup-composer.html', tier: 'conversation', label: 'Coding session setup composer', desc: 'Workspace session composer matching Bloom interface contract with Lead head agent, jurisdiction, Model and limits (Calls 1 to 20, Token limit), sample starters, and live validation (ADR-021).' },
+        { file: 'persona-console.html', tier: 'conversation', label: 'Sovereign persona console', desc: 'Identity header, viewport, evidence trail with unavailable slots, and command bar (ADR-013).' },
+
+        // Governance and gates (16)
+        { file: 'owner-approval-gate.html', tier: 'governance-gates', label: 'Owner approval gate', desc: 'Solid card for pending owner-gated tool requests with scannable Allow once / Always allow / Reject controls and collapsible audit receipt (ADR-020).' },
+        { file: 'owner-decision-editor.html', tier: 'governance-gates', label: 'Owner gate decision editor', desc: 'Digest-bound owner decision editor (approve, edit, respond, reject) disabling respond on credential and destructive tiers with JSON validation and rejection reason capture (ADR-021).' },
+        { file: 'input-request-card.html', tier: 'governance-gates', label: 'Input request card', desc: 'Structured agent clarification prompt (waiting_for_input) with neutral specialist monogram, radiogroup choices, optional note, and collapsed answered receipt (ADR-021).' },
+        { file: 'cross-team-handoff.html', tier: 'governance-gates', label: 'Cross-team handoff and review gate', desc: 'Outgoing and incoming cross-team handoff blocks paired with Review approved and Changes requested stage gate statuses (ADR-020).' },
+        { file: 'policy-rule-matrix.html', tier: 'governance-gates', label: 'Policy rule matrix', desc: 'Responsive hairline governance table mapping neutral tool patterns and effect classes to Allow, Ask owner, and Deny boundaries (ADR-017, ADR-021).' },
+        { file: 'credential-activity-ledger.html', tier: 'governance-gates', label: 'Credential activity ledger', desc: 'Credential-effect binding rows with scope, masked reference, and rotation; state pairs and a destructive 44px Revoke, never the secret value (ADR-017, ADR-021).' },
+        { file: 'assembly-gate-card.html', tier: 'governance-gates', label: 'Assembly gate evaluation', desc: 'Aestivation plan gate evaluator with five deterministic baseline rules, append-only verdict ledger, and four interactive precedence scenarios (ADR-021).' },
+        { file: 'hook-chain-inspector.html', tier: 'governance-gates', label: 'Hook chain and skill safety inspector', desc: 'Drosera pack-ordered fail-closed hook evaluations paired with collapsible CAP-19 skill safety scan hazards and workspace-coding cookbook pack bindings (ADR-021).' },
+        { file: 'sandbox-scope-policy.html', tier: 'governance-gates', label: 'Sandbox scope and shell command gate', desc: 'Immutable per-attempt workspace roots with allowShell: false default switch, closed node/npm/git allowlist, banned flag checks, and interactive 4-probe evaluator (ADR-021).' },
+        { file: 'locked-panel.html', tier: 'governance-gates', label: 'Locked panel', desc: 'Fail-closed panel: disabled composer with listed unlock conditions (ADR-016).' },
+        { file: 'plugin-connector-row.html', tier: 'governance-gates', label: 'Plugin and connector row', desc: 'Four connector health and provenance examples with tool bindings (ADR-021).' },
+        { file: 'plugins-connectors-surface.html', tier: 'governance-gates', label: 'Plugins and connectors', desc: 'Search and filter plugins, set policy, and manage synthetic connector bindings (ADR-021).', frame: true },
+        { file: 'custom-connector-drawer.html', tier: 'governance-gates', label: 'Custom connector drawer', desc: 'Test a sample connector configuration before saving it (ADR-024).' },
+        { file: 'settings-quick-menu.html', tier: 'governance-gates', label: 'Quick settings popover', desc: 'Compact crystal-glass sidebar popover grouping token usage, Dark/Light theme switcher, motion and developer receipt switches, workspace shortcuts, and All settings trigger (ADR-006, ADR-024).', glass: true },
+        { file: 'settings-surface.html', tier: 'governance-gates', label: 'Unified settings dialog', desc: 'Solid two-pane Settings dialog with searchable four-group left rail, General/Export/Danger Zone, neutral model routing and tool connectors, local nodes ledger, and policy/credential/memory panes (ADR-017, ADR-021, ADR-024).' },
+        { file: 'notification-inbox-panel.html', tier: 'governance-gates', label: 'Notification inbox panel', desc: 'Workspace triage inbox with All/Unread/Approvals tablist, polite unread counter, 44px Mark all read/Open/Mark read actions, and dashed caught-up empty state (ADR-021).' },
+
+        // Memory and context (10)
+        { file: 'skills-library-surface.html', tier: 'memory-context', label: 'Skills library', desc: 'Canvas-first Skills catalog with JIT token index budget, ownership tabs, category pills, Subgrid cards, Auto-trigger vs Manual only switches, and a solid SKILL.md inspector drawer (ADR-011, ADR-020, ADR-024).' },
+        { file: 'agents-library-surface.html', tier: 'memory-context', label: 'Agents and routines roster', desc: 'Separates the five quarantined sovereign VWXYZ persona seats from on-demand specialist agents and scheduled routines with explicit approval posture and handoff tags (ADR-013, ADR-020, ADR-024).' },
+        { file: 'projects-library-surface.html', tier: 'memory-context', label: 'Projects directory and workspace', desc: 'Interactive Directory table/cards switcher and two-zone Project Detail split pairing Threads/Sources/Activity + scoped composer with stacked instructions, immutable sources meter, and memory isolation (ADR-016, ADR-024).' },
+        { file: 'shared-desktop-catalog.html', tier: 'memory-context', label: 'Shared desktop catalog', desc: 'Folder-grouped shared files with 44px checkbox admission rows, revision badges, and Open controls (ADR-020).' },
+        { file: 'artifact-lineage-reader.html', tier: 'memory-context', label: 'Artifact lineage reader', desc: 'Solid dialog for reading produced Markdown revisions with collapsible input-file and prior-revision lineage drawer (ADR-020).' },
+        { file: 'agent-roster-card.html', tier: 'memory-context', label: 'Agent roster and persona library', desc: 'Active team roster with head-agent violet ring, specialist graph-line outlines, and reusable saved personas (ADR-020).' },
+        { file: 'team-memory-notes.html', tier: 'memory-context', label: 'Team memory notes', desc: 'Confirmed team notes (Always used / Used when relevant), pending agent suggestions requiring Keep/Dismiss confirmation, and recall disclosure (ADR-020).' },
+        { file: 'context-packet-inspector.html', tier: 'memory-context', label: 'Context packet inspector', desc: 'Bounded capillary retrieval packet showing untrusted framing, packet budgets, Mid-read forget refusal guard, and Admitted/Omitted/Unknown tabs with separate relevance and recency (ADR-021).' },
+        { file: 'memory-consent-epoch.html', tier: 'memory-context', label: 'Memory consent and forget epoch', desc: 'Myosotis four closed memory classes, sequence-ordered consent ledger, projection stamp readout, and atomic structural forget to digest-only tombstone and rebuild (ADR-021).' },
+        { file: 'symbol-outline-token-map.html', tier: 'memory-context', label: 'Symbol outline and token map', desc: 'Deterministic codebase context packer with 8k/16k/32k presets, largest-first estimate bars, JS/Markdown/JSON symbol outlines, unknown fallback for binary files, and toggles (ADR-021).' },
+
+        // Harness and eval (20)
+        { file: 'tool-call-trace-card.html', tier: 'harness-eval', label: 'Tool call trace card', desc: 'Expandable details/summary trace card for neutral tool invocations showing status dot + label, latency, JSON arguments, output receipt, and Copy action (ADR-017, ADR-021).' },
+        { file: 'reasoning-trace-block.html', tier: 'harness-eval', label: 'Reasoning trace block', desc: 'Collapsible streaming deliberation trace with tabular-nums elapsed duration, ordered step bullets, token footprint, and streaming vs settled states (ADR-020).' },
+        { file: 'run-plan-checklist.html', tier: 'harness-eval', label: 'Run plan checklist', desc: 'Compact live agent execution plan with tabular-nums step ratio, All/Open filters, hairline status rows, and expandable blocker receipt (ADR-021).' },
+        { file: 'usage-budget-meter.html', tier: 'harness-eval', label: 'Usage and limits meter', desc: 'Polite live region with tabular mono call/token totals, collapsible per-actor breakdowns, and unreported-tokens fallback receipt (ADR-020).' },
+        { file: 'telemetry-chart-card.html', tier: 'harness-eval', label: 'Telemetry chart card', desc: 'Inline SVG sparkline and 7-bucket time-series area/bar chart using colorblind-safe OKLCH series tokens, tabular-nums axis ticks, and accessible summary table fallback (ADR-024).' },
+        { file: 'model-profile-card.html', tier: 'harness-eval', label: 'Model profile card', desc: 'Closed five-slot seed CAP-16 capability profile pairing probed/reported/unknown provenance, separated requestedAlias vs backendModel, and endpoint privacy notice (ADR-021).' },
+        { file: 'trace-replay-panel.html', tier: 'harness-eval', label: 'Trace replay panel', desc: 'Read-only append-only bloom trace replay with Full state, Deltas, Debug, and Token deltas views, monotonic seq stepper, redacted team.recall digests, and five-field usage (ADR-021).' },
+        { file: 'eval-harness-report.html', tier: 'harness-eval', label: 'Eval harness report', desc: 'Smoke evaluation harness table pairing six deterministic evaluators with an explicitly subordinate judge outcome, baseline delta, duration, and usage (ADR-021).' },
+        { file: 'seat-fanout-orchestrator.html', tier: 'harness-eval', label: 'Seat fanout orchestrator', desc: 'Closed five-role advisory team orchestrator with checkRegistryDocuments badge, max-2 parallel bounds, ordered plan simulation, and per-seat detail ledger (ADR-021).' },
+        { file: 'research-flow-tracker.html', tier: 'harness-eval', label: 'Research flow tracker', desc: 'Staged research pipeline marking research.source.search thirdPartyEgress and ownerGate boundaries, Cited claims vs Uncited gaps views, and provenance URI inspection (ADR-021).' },
+        { file: 'claim-maturity-badge.html', tier: 'harness-eval', label: 'Claim maturity badge', desc: 'Four canonical claim maturity pills (implemented, observed, specified, planned) pairing status indicators with short receipts (ADR-021).' },
+        { file: 'run-lifecycle-strip.html', tier: 'harness-eval', label: 'Run lifecycle strip', desc: 'Solid card showing the six objective/attempt stages, owner gate, terminal branches, and hairline-separated run receipt (ADR-021).' },
+        { file: 'tool-registry-row.html', tier: 'harness-eval', label: 'Neutral tool registry', desc: 'Hairline-separated neutral tool entries showing connector bindings, effect classes, realms, and owner-gate or deterministic-check states (ADR-021).' },
+        { file: 'provider-model-selector.html', tier: 'harness-eval', label: 'Provider model selector', desc: 'Neutral local and remote routing slots with tabular context and latency readouts, availability pairs, and an ordered fallback chain ending in a typed hold (ADR-021).' },
+        { file: 'browser-check-runner.html', tier: 'harness-eval', label: 'Browser check runner', desc: 'Explorable client-side command/skill checker panel with presets, filter switch, and hairline match results (ADR-017, ADR-023).' },
+        { file: 'instrument.html', tier: 'harness-eval', label: 'Explorable instrument', desc: 'Interactive panel for articles and proofs: readout diagram, switch rows, range, segmented presets, and a ledger receipt (ADR-017).' },
+        { file: 'statement-proof-row.html', tier: 'harness-eval', label: 'Statement-to-proof row', desc: 'Numbered statement beside its proof record. Solid, never glass (ADR-016).' },
+        { file: 'trellis-probe-matrix.html', tier: 'harness-eval', label: 'Family probe matrix', desc: 'Trellis four-point family probe matrix across seed, capillary, myosotis, aestivation, drosera, and Cross-family proving fail outranks unknown (ADR-021).' },
+        { file: 'schema-validation-repair.html', tier: 'harness-eval', label: 'Typed tool schema validation and repair', desc: 'Closed schema subset validator with zero-secret JSON pointer diagnostics, bounded 1-turn repair budget, and Inspect/Apply/Reset controls (ADR-021).' },
+        { file: 'step-graph-checkpoint.html', tier: 'harness-eval', label: 'Step graph checkpoint and interrupt', desc: 'Step-graph durability selector (per-step, on-interrupt, none), checkpoint sequence frontier readout, interrupt trigger, and Resume from checkpoint obeying intent-first rule 3 (ADR-021).' },
 
         // Public site, maps and studio
         { file: 'site-header-island.html', tier: 'public', label: 'Site header island', desc: 'Crystal-glass island navigation pill with six bounded links, brand accent Chat trigger, and 44px mobile menu button (ADR-023).', glass: true },

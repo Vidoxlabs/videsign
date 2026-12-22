@@ -46,6 +46,14 @@ engine. The pin was carried over verbatim so nothing was lost in the move. It is
 
 Refreshing it is part of the rebuild, not part of this move.
 
+## Integration guides
+
+For pulling ready-to-use components and surface kits (`npx videsign pull` / `npx videsign kit`):
+
+- [Astro guide](astro.md)
+- [React and Next.js guide](react.md)
+- [Plain HTML guide](html.md)
+
 ## Relationship to the canon
 
 `lib/videsign-standard.mjs` also assembles the agent standard that product repositories

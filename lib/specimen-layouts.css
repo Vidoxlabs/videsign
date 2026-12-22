@@ -49,12 +49,12 @@
   padding: 1rem;
   border-radius: var(--vi-radius-inner, 8px);
   border: 1px solid var(--vi-border-subtle, oklch(1 0 0 / 0.08));
-  background-color: var(--vi-surface-card, oklch(0.16 0.016 275));
+  background-color: var(--vi-surface-card, oklch(0.185 0.014 275));
   min-inline-size: 0;
 }
 
 .vi-viewport-card--active {
-  border-color: var(--vi-accent-border, var(--vi-border-interactive, oklch(0.56 0.02 275)));
+  border-color: var(--vi-accent-border, var(--vi-border-interactive, oklch(0.580 0.020 275)));
   box-shadow: inset 0 2px 0 0 var(--vi-accent-focus, oklch(0.66 0.220 292.7));
 }
 
@@ -146,7 +146,7 @@
 .vi-brief-key {
   font-family: var(--vi-typography-typography-family-mono-base, Geist Mono, ui-monospace, monospace);
   font-size: 0.75rem;
-  color: var(--vi-ink-muted, oklch(0.66 0.012 275));
+  color: var(--vi-ink-muted, oklch(0.750 0.012 275));
 }
 
 .vi-brief-val {
@@ -154,7 +154,7 @@
   font-family: var(--vi-typography-typography-family-mono-base, Geist Mono, ui-monospace, monospace);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
-  color: var(--vi-ink-primary, oklch(0.96 0.006 275));
+  color: var(--vi-ink-primary, oklch(0.975 0.005 275));
 }
 
 .vi-brief-contract-key {
@@ -166,9 +166,9 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--vi-ink-primary, oklch(0.96 0.006 275));
+  color: var(--vi-ink-primary, oklch(0.975 0.005 275));
   padding-inline-start: 0.625rem;
-  border-inline-start: 2px solid var(--vi-border-interactive, oklch(0.56 0.02 275));
+  border-inline-start: 2px solid var(--vi-border-interactive, oklch(0.580 0.020 275));
 }
 
 .vi-brief-contract-key--keep {
@@ -187,7 +187,7 @@
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.5;
-  color: var(--vi-ink-secondary, oklch(0.80 0.010 275));
+  color: var(--vi-ink-secondary, oklch(0.860 0.010 275));
   text-wrap: pretty;
 }
 
@@ -215,7 +215,7 @@
   overflow-x: auto;
   border: 1px solid var(--vi-border-subtle, oklch(1 0 0 / 0.08));
   border-radius: var(--vi-radius-inner, 8px);
-  background-color: var(--vi-surface-card, oklch(0.16 0.016 275));
+  background-color: var(--vi-surface-card, oklch(0.185 0.014 275));
 }
 
 .vi-data-table {
@@ -229,9 +229,9 @@
 
 .vi-data-table thead th {
   padding: 0.6875rem 1rem;
-  background-color: var(--vi-surface-elevated, oklch(0.20 0.018 275));
+  background-color: var(--vi-surface-elevated, oklch(0.220 0.016 275));
   border-bottom: 1px solid var(--vi-border-subtle, oklch(1 0 0 / 0.08));
-  color: var(--vi-ink-muted, oklch(0.66 0.012 275));
+  color: var(--vi-ink-muted, oklch(0.750 0.012 275));
   font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -242,7 +242,7 @@
 .vi-data-table tbody td {
   padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--vi-border-subtle, oklch(1 0 0 / 0.08));
-  color: var(--vi-ink-primary, oklch(0.96 0.006 275));
+  color: var(--vi-ink-primary, oklch(0.975 0.005 275));
   vertical-align: middle;
 }
 
@@ -258,7 +258,7 @@
 }
 
 .vi-data-table-target {
-  color: var(--vi-ink-secondary, oklch(0.80 0.010 275));
+  color: var(--vi-ink-secondary, oklch(0.860 0.010 275));
 }
 
 /* ---------- Bento Feature Grid (asymmetric proportions + CSS Subgrid + @container) ---------- */
@@ -271,7 +271,7 @@
 
 .vi-bento-card {
   border-color: var(--vi-border-subtle, oklch(1 0 0 / 0.08));
-  background-color: var(--vi-surface-card, oklch(0.16 0.016 275));
+  background-color: var(--vi-surface-card, oklch(0.185 0.014 275));
 }
 
 @container (max-width: 43.99rem) {
@@ -403,7 +403,7 @@
   font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
   line-height: 1.35;
-  color: var(--vi-ink-primary, oklch(0.96 0.006 275));
+  color: var(--vi-ink-primary, oklch(0.975 0.005 275));
   white-space: nowrap;
 }
 
@@ -432,7 +432,7 @@
 /* ---------- Borderless Tonal Surface & Normalized Button Row Helpers ---------- */
 
 .vi-tonal-surface {
-  background-color: var(--vi-surface-card, oklch(0.16 0.016 275));
+  background-color: var(--vi-surface-card, oklch(0.185 0.014 275));
   border: 0;
   border-radius: var(--vi-radius-outer, 12px);
 }
