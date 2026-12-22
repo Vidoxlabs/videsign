@@ -10,8 +10,10 @@
  * Tools: `resolve_token` (one token value), `style_pack` (the canon style pack),
  * `check_contrast` (WCAG ratio of two colours or tokens), `memory_field` (the ADR-018
  * memory field SVG, text equivalent and contrast report), `stage_backdrop` (the ADR-013
- * stage SVG with its contrast report) and `component_catalog` (discover and fetch
- * modular Nocturne HTML components). All tools compute or read; none writes.
+ * stage SVG with its contrast report), `component_catalog` (discover and fetch
+ * modular Nocturne HTML components), `search_components` (compact filtered discovery
+ * with workspace sub-facets and stability/surface filters), and `pull_component`
+ * (single-step self-contained HTML/Astro/React bundle, ADR-029). All tools compute or read; none writes.
  */
 
 const { Server } = require('@modelcontextprotocol/sdk/server');
@@ -36,10 +38,19 @@ const { COMPONENT_CATALOG } = require('./scripts/generate-standard');
 const {
   CATALOG_CATEGORIES,
   CATALOG_CONSUMERS,
+  PULL_TARGETS,
+  STABILITY_LEVELS,
   STUDIO_ARCHETYPES,
+  SURFACE_KITS,
+  SURFACE_TARGETS,
+  VALID_PALETTES,
+  WORKSPACE_SUB_FACETS,
   DesignStudioError,
   buildDesignBrief,
+  pullComponent,
+  pullKit,
   scaffoldPage,
+  searchComponents,
 } = require('./lib/design-studio');
 const BRAND_TOKENS = JSON.parse(fs.readFileSync(path.join(__dirname, 'brand', 'tokens.json'), 'utf-8'));
 
@@ -151,6 +162,9 @@ const STANDARD_RESOURCES = [
   { file: 'dist/components.manifest.json', name: 'Component Studio Manifest', mimeType: 'application/json', description: 'Deterministic index of modular components, page archetypes, reference contract rules, and token entrypoints (ADR-023).' },
   { file: 'dist/chat.css', name: 'Chat and agent workspace', mimeType: 'text/css', description: 'Container-query chat canvas, shared floating composer and agent workspace (ADR-016, ADR-020, ADR-021).' },
   { file: 'dist/plugins.css', name: 'Plugins and connectors', mimeType: 'text/css', description: 'Shared solid connector rows, management surface and custom connector drawer (ADR-021, ADR-024).' },
+  { file: 'dist/site-blocks.css', name: 'Site canvas blocks (CSS)', mimeType: 'text/css', description: 'Borderless tonal site canvas blocks with VWXYZ palette accents and calibrated horizon/veil washes (ADR-027, ADR-029).' },
+  { file: 'dist/site-blocks.js', name: 'Site canvas blocks (JS)', mimeType: 'text/javascript', description: 'Progressive-enhancement controller for site canvas blocks (ADR-027).' },
+  { file: 'dist/pull-adapter.js', name: 'Deterministic pull adapter (JS)', mimeType: 'text/javascript', description: 'Shared HTML/Astro/React pull transformer, provenance header emitter, and JSX attribute normalizer (ADR-029).' },
   { file: 'dist/memory-graph-explorer.css', name: 'Memory graph explorer styles', mimeType: 'text/css', description: 'Solid graph workspace, category shapes and responsive legend drawer (ADR-018).' },
   { file: 'dist/memory-graph-explorer.js', name: 'Memory graph explorer controller', mimeType: 'text/javascript', description: 'Browser-only catalog interactions for the local graph fixture (ADR-018).' },
   { file: 'dist/memory-graph-explorer.json', name: 'Memory graph explorer fixture', mimeType: 'application/json', description: 'Sample memory entities and relationships with three deterministic layouts (ADR-018).' },
@@ -363,6 +377,50 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         },
       },
       {
+        name: 'search_components',
+        description: `Compact, token-efficient component discovery (ADR-029). Filter by query text, category (${CATALOG_CATEGORIES.join(', ')}), workspace subFacet (${WORKSPACE_SUB_FACETS.join(', ')}), surface (${SURFACE_TARGETS.join(', ')}), or stability (${STABILITY_LEVELS.join(', ')}). Returns bounded candidates without dumping the entire catalog.`,
+        inputSchema: {
+          type: 'object',
+          properties: {
+            query: { type: 'string', description: 'Optional case-insensitive search text matched against id, title, category, subFacet, ADR, and summary.' },
+            category: { type: 'string', enum: CATALOG_CATEGORIES, description: 'Optional top-level category filter.' },
+            subFacet: { type: 'string', description: `Optional sub-facet filter (workspace sub-facets: ${WORKSPACE_SUB_FACETS.join(', ')}).` },
+            surface: { type: 'string', enum: SURFACE_TARGETS, description: 'Optional target surface filter ("universal" entries match any surface).' },
+            stability: { type: 'string', enum: STABILITY_LEVELS, description: 'Optional stability tier filter (defaults to active entries; pass "legacy" to inspect legacy fragments).' },
+            limit: { type: 'integer', minimum: 1, maximum: 50, description: 'Maximum results to return (default 20, max 50).' },
+          },
+        },
+      },
+      {
+        name: 'pull_component',
+        description: 'Single-step deterministic component pull (ADR-029). Returns a self-contained bundle with target-adapted markup (html, astro, or react), required dist/ stylesheet and JS imports, init/destroy teardown hook, exact CSS custom properties used, slots/states, and ADR constraints.',
+        inputSchema: {
+          type: 'object',
+          properties: {
+            id: { type: 'string', description: 'Component id (e.g., "owner-approval-gate" or "file://preview/owner-approval-gate.html").' },
+            target: { type: 'string', enum: PULL_TARGETS, description: 'Output markup target (default "html").' },
+            includeTokens: { type: 'boolean', description: 'Include resolved CSS custom properties for tokens used by the fragment (default true).' },
+            withProvenance: { type: 'boolean', description: 'Include structured @videsign-provenance header comment in emitted markup (default true).' },
+          },
+          required: ['id'],
+        },
+      },
+      {
+        name: 'pull_kit',
+        description: `Pull a cohesive multi-component starter kit for a target surface (${Object.keys(SURFACE_KITS).join(', ')}) with deduplicated CSS/JS imports, combined token subset, provenance headers, and ordered slot layout notes (ADR-029).`,
+        inputSchema: {
+          type: 'object',
+          properties: {
+            surface: { type: 'string', enum: Object.keys(SURFACE_KITS), description: 'Starter kit surface ("website", "docs", or "workspace").' },
+            target: { type: 'string', enum: PULL_TARGETS, description: 'Output component target (default "html").' },
+            palette: { type: 'string', enum: [...VALID_PALETTES], description: 'VWXYZ palette key (default "violet").' },
+            includeTokens: { type: 'boolean', description: 'Include combined resolved token subset (default true).' },
+            withProvenance: { type: 'boolean', description: 'Include @videsign-provenance headers in every component (default true).' },
+          },
+          required: ['surface'],
+        },
+      },
+      {
         name: 'design_brief',
         description: 'Compile a proactive Nocturne design brief with one-line Design Read, inferred variance/motion/density dials, Keep / Change / Do not copy reference contract, visual hierarchy and anti-slop pre-flight checklist, and ordered component slots.',
         inputSchema: {
@@ -516,6 +574,33 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       categories: CATALOG_CATEGORIES,
       components: items,
     }, null, 2));
+  }
+  if (name === 'search_components') {
+    try {
+      const result = searchComponents(args || {}, COMPONENT_CATALOG, __dirname);
+      return textResult(JSON.stringify(result, null, 2));
+    } catch (err) {
+      if (err instanceof DesignStudioError) return textResult(`Error [${err.code}]: ${err.message}`, true);
+      throw err;
+    }
+  }
+  if (name === 'pull_component') {
+    try {
+      const bundle = pullComponent(args || {}, TOKENS, __dirname, COMPONENT_CATALOG);
+      return textResult(JSON.stringify(bundle, null, 2));
+    } catch (err) {
+      if (err instanceof DesignStudioError) return textResult(`Error [${err.code}]: ${err.message}`, true);
+      throw err;
+    }
+  }
+  if (name === 'pull_kit') {
+    try {
+      const kit = pullKit(args || {}, TOKENS, __dirname, COMPONENT_CATALOG);
+      return textResult(JSON.stringify(kit, null, 2));
+    } catch (err) {
+      if (err instanceof DesignStudioError) return textResult(`Error [${err.code}]: ${err.message}`, true);
+      throw err;
+    }
   }
   if (name === 'design_brief') {
     try {

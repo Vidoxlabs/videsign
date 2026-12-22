@@ -80,6 +80,34 @@ colors:
   persona-accent-xylia-base: "#D92B3A"
   persona-accent-yarrow-base: "#F0A020"
   persona-accent-zinnia-base: "#E13D9E"
+# Recalibrated tonal surface elevation, ink, and border ramps (ADR-027 / ADR-029). Opaque sRGB-gamut OKLCH.
+  surface-tonal-recessed-base: "oklch(0.125 0.010 275)"
+  surface-tonal-recessed-light: "oklch(0.950 0.007 275)"
+  surface-tonal-recessed-hc: "oklch(0.060 0.008 275)"
+  surface-tonal-primary-base: "oklch(0.145 0.012 275)"
+  surface-tonal-primary-light: "oklch(0.975 0.005 275)"
+  surface-tonal-primary-hc: "oklch(0.090 0.010 275)"
+  surface-tonal-elevated-base: "oklch(0.185 0.014 275)"
+  surface-tonal-elevated-light: "oklch(1.000 0.000 275)"
+  surface-tonal-elevated-hc: "oklch(0.120 0.012 275)"
+  surface-tonal-floating-base: "oklch(0.220 0.016 275)"
+  surface-tonal-floating-light: "oklch(0.920 0.009 275)"
+  surface-tonal-floating-hc: "oklch(0.160 0.014 275)"
+  ink-text-primary-base: "oklch(0.975 0.005 275)"
+  ink-text-primary-light: "oklch(0.160 0.020 275)"
+  ink-text-primary-hc: "oklch(0.990 0.002 275)"
+  ink-text-secondary-base: "oklch(0.860 0.010 275)"
+  ink-text-secondary-light: "oklch(0.310 0.020 275)"
+  ink-text-secondary-hc: "oklch(0.900 0.008 275)"
+  ink-text-muted-base: "oklch(0.750 0.012 275)"
+  ink-text-muted-light: "oklch(0.410 0.020 275)"
+  ink-text-muted-hc: "oklch(0.810 0.010 275)"
+  border-tonal-interactive-base: "oklch(0.580 0.020 275)"
+  border-tonal-interactive-light: "oklch(0.480 0.025 275)"
+  border-tonal-interactive-hc: "oklch(0.740 0.020 275)"
+  border-tonal-strong-base: "oklch(0.700 0.022 275)"
+  border-tonal-strong-light: "oklch(0.360 0.025 275)"
+  border-tonal-strong-hc: "oklch(0.880 0.018 275)"
 
 typography:
   typography-family-sans-base: "Geist, ui-sans-serif, system-ui, sans-serif"
@@ -132,6 +160,10 @@ effects:
   ambient-glow-violet-base: "rgba(124, 58, 237, 0.30)"
   ambient-glow-teal-base: "rgba(45, 212, 191, 0.16)"
   ambient-dots-base: "rgba(161, 161, 170, 0.14)"
+  ambient-wash-horizon-base: "radial-gradient(ellipse 92% 72% at 50% -12%, color-mix(in oklch, var(--vi-accent-focus, oklch(0.66 0.220 292.7)) 24%, transparent) 0%, color-mix(in oklch, var(--vi-accent-focus, oklch(0.66 0.220 292.7)) 8%, transparent) 44%, transparent 76%)"
+  ambient-wash-horizon-light: "radial-gradient(ellipse 92% 72% at 50% -12%, color-mix(in oklch, var(--vi-accent-focus, oklch(0.46 0.240 292.7)) 14%, transparent) 0%, color-mix(in oklch, var(--vi-accent-focus, oklch(0.46 0.240 292.7)) 5%, transparent) 44%, transparent 76%)"
+  ambient-wash-veil-base: "linear-gradient(155deg, color-mix(in oklch, var(--vi-accent-focus, oklch(0.66 0.220 292.7)) 18%, var(--vi-surface-shell, oklch(0.145 0.012 275))) 0%, color-mix(in oklch, var(--vi-surface-card, oklch(0.185 0.014 275)) 72%, var(--vi-surface-shell, oklch(0.145 0.012 275))) 54%, var(--vi-surface-canvas, oklch(0.125 0.010 275)) 100%)"
+  ambient-wash-veil-light: "linear-gradient(155deg, color-mix(in oklch, var(--vi-accent-focus, oklch(0.46 0.240 292.7)) 11%, var(--vi-surface-shell, oklch(0.975 0.005 275))) 0%, var(--vi-surface-shell, oklch(0.975 0.005 275)) 56%, var(--vi-surface-canvas, oklch(0.950 0.007 275)) 100%)"
   shadow-chat-composer-base: "0 0.75rem 2rem oklch(0.12 0.012 285 / 0.20)"
 
 spacing:
@@ -395,6 +427,18 @@ Agents must utilize the Token Reference Syntax when binding component states (e.
 > - **Site-block CTA exception (pending ratification with ADR-027).** Inside `lib/site-blocks.css` objects, primary action buttons are compact `12px` mono weight-600 labels on the per-seat `--vi-accent-solid` fill (dark Violet `oklch(0.56 0.230 292.7)`, darker than the ratified `#8B5CF6` CTA fill), verified at 4.5:1 per seat and theme by `test/site-blocks.test.js`; this small-label, per-seat-solid convention is an ADR-027 exception to the ADR-011 item 10 large-label rule and stays scoped to site canvas objects.
 > - **Zero-dot calm backgrounds (`lintBackgroundPatterns()`).** Radial and repeating-radial dot matrices (`ambient-dots`, circular dotted `background-image` grids) are strictly banned on preview fragments and page backdrops; replace them with calm gradient washes and surface depth (`horizon`, `veil`, `tonal`, `scrim`).
 > - **Modular site canvas objects (`lib/site-blocks.css`, `lib/site-blocks.js`).** Lifts `COMPONENT_CATALOG` from 129 to 137 components across the existing 9 categories by adding `preview/canvas-atmosphere-backdrop.html`, `preview/vwxyz-palette-switcher.html`, `preview/announcement-ribbon.html`, `preview/split-feature-showcase.html`, `preview/editorial-callout-band.html`, `preview/faq-disclosure-list.html`, `preview/editorial-quote-block.html`, and `preview/resource-link-deck.html`, while tagging every catalog entry with `kind: "object"` (modular blocks) vs optional `kind: "reference-composition"` (`layout-*` multi-slot examples).
+
+> [!IMPORTANT]
+>
+> ### Canonical component contract and agent pulling (ADR-029)
+>
+> Extends ADR-021, ADR-023, ADR-024, ADR-025, and ADR-027 to make `videsign` a production-grade, open-source-ready component library for single-step AI-agent pulling and cross-repository consumption (`vidoxlabs.dev`, `docs`, product workspaces, and standalone HTML).
+>
+> - **Recalibrated dark tonal elevation, ink contrast, and calm washes.** Four stepped OKLCH surface tiers live in YAML front-matter across dark (`-base`), light (`-light`), and high-contrast (`-hc`): `surface-tonal-recessed-base` (`oklch(0.125 0.010 275)`), `surface-tonal-primary-base` (`oklch(0.145 0.012 275)`), `surface-tonal-elevated-base` (`oklch(0.185 0.014 275)`), and `surface-tonal-floating-base` (`oklch(0.220 0.016 275)`). Lifted ink tokens (`ink-text-primary-*`, `ink-text-secondary-*`, `ink-text-muted-*`) clear WCAG AA (`>= 4.5:1`) and OKLCH ΔL floors across all four tiers in Dark, Light, and High-Contrast themes verified via `lib/contrast.js`. Calibrated zero-dot atmospheric washes emit `--vi-wash-horizon` (`ambient-wash-horizon-*`) and `--vi-wash-veil` (`ambient-wash-veil-*`).
+> - **Canonical component contract.** Every active entry in `COMPONENT_CATALOG` and `dist/components.manifest.json` declares `id`, `title`, `category`, `subFacet`, `adr`, `stability` (`stable` | `experimental` | `legacy`), `surfaces` (`website` | `docs` | `workspace` | `universal`), `dependencies` (`css`, `js`, `initHook`, `tokensUsed`), `slots` (`rootTag`, `landmarks`, `dataHooks`), and `states` (`dataAttributes` including `data-palette`, `data-motion`, `data-theme`, `ariaStates`, and `responsiveConstraints`: `320px`, `768px`, `1024px`).
+> - **Workspace sub-facets.** The 60-item catalog workspace group splits cleanly into four sub-facets: `conversation`, `governance-gates`, `memory-context`, and `harness-eval`.
+> - **Catalog hygiene and VWXYZ identity bars.** Preview catalog specimens remove triple-nested outer borders in favor of stepped tonal surfaces and bottom hairlines, demote specimen chrome titles to compact monospace breadcrumbs (`category / specimen-id · ADR-XXX`), render descriptive subtitles and catalog copy in `--vi-font-sans` (reserving `--vi-font-mono` for tokens, filenames, ADRs, breadcrumbs, and pull URIs), and replace circular palette selector dots with `3x12px` vertical canon identity bars so palette controls never collide with status dots (ADR-011).
+> - **Single-step agent pulling and scaffold generator.** `dist/components.manifest.json` ships a `pull` object (`mcpUri`, `fragmentPath`, `cssDeps`, `jsDeps`, `initHook`, `tokensUsed`, `targetHints`) on every specimen. `mcp-server.js` exposes `search_components` (compact filtered discovery) and `pull_component` (self-contained HTML/Astro/React bundle with resolved tokens, imports, JS teardown hooks, and ADR constraints). New components scaffold via `npm run component:new -- --id <slug> --category <cat>`. `scripts/lint-preview.js` enforces ARIA contracts, valid token references, WCAG contrast via `lib/contrast.js`, redundant nested frame detection, and complete catalog metadata.
 
 > [!IMPORTANT]
 >

@@ -18,9 +18,12 @@ const {
   COMPONENT_CATALOG,
   DesignStudioError,
   STUDIO_ARCHETYPES,
+  WORKSPACE_SUB_FACETS,
   buildComponentsManifest,
   buildDesignBrief,
+  pullComponent,
   scaffoldPage,
+  searchComponents,
   stylesheetsForSlots,
 } = require('../lib/design-studio');
 const { parseFrontMatter } = require('../scripts/generate-tokens');
@@ -156,15 +159,80 @@ describe('collaborative design studio & reference contracts', () => {
     const expected = buildComponentsManifest(COMPONENT_CATALOG, tokens);
     const actual = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'components.manifest.json'), 'utf8'));
     assert.deepEqual(actual, expected);
+    assert.equal(actual.schemaVersion, 'videsign.components-manifest/v2');
     assert.equal(actual.componentCount, 141);
     assert.equal(actual.components.filter((c) => c.kind === 'object').length, 135);
     assert.equal(actual.components.filter((c) => c.kind === 'reference-composition').length, 6);
     assert.equal(actual.files.chatCss, 'dist/chat.css');
     assert.equal(actual.files.pluginsCss, 'dist/plugins.css');
+    assert.equal(actual.files.siteBlocksCss, 'dist/site-blocks.css');
+    assert.equal(actual.files.siteBlocksJs, 'dist/site-blocks.js');
     assert.equal(actual.files.memoryGraphCss, 'dist/memory-graph-explorer.css');
     assert.deepEqual(actual.categories, CATALOG_CATEGORIES);
+    assert.deepEqual(actual.workspaceSubFacets, WORKSPACE_SUB_FACETS);
     assert.deepEqual(actual.consumers, CATALOG_CONSUMERS);
     assert.equal(Object.keys(actual.archetypes).length, 12);
+    for (const item of actual.components) {
+      assert.ok(typeof item.title === 'string' && item.title.length > 0, `missing title on ${item.id}`);
+      assert.ok(typeof item.subFacet === 'string' && item.subFacet.length > 0, `missing subFacet on ${item.id}`);
+      assert.ok(['stable', 'experimental', 'legacy'].includes(item.stability), `bad stability on ${item.id}`);
+      assert.ok(Array.isArray(item.surfaces) && item.surfaces.length > 0, `missing surfaces on ${item.id}`);
+      assert.ok(item.dependencies && Array.isArray(item.dependencies.css) && Array.isArray(item.dependencies.js), `missing dependencies on ${item.id}`);
+      assert.ok(item.slots && item.slots.rootTag, `missing slots on ${item.id}`);
+      assert.ok(item.states && Array.isArray(item.states.responsiveConstraints), `missing states on ${item.id}`);
+      assert.ok(item.pull && item.pull.mcpUri === item.uri && item.pull.fragmentPath === item.file, `bad pull uri/path on ${item.id}`);
+      assert.ok(Array.isArray(item.pull.cssDeps) && Array.isArray(item.pull.jsDeps) && Array.isArray(item.pull.tokensUsed), `bad pull deps on ${item.id}`);
+      assert.ok(item.pull.targetHints && item.pull.targetHints.html && item.pull.targetHints.astro && item.pull.targetHints.react, `missing targetHints on ${item.id}`);
+    }
+  });
+
+  test('searchComponents filters compactly and validates arguments (ADR-029)', () => {
+    const gov = searchComponents({ subFacet: 'governance-gates', limit: 5 }, COMPONENT_CATALOG, ROOT);
+    assert.equal(gov.returned, 5);
+    assert.equal(gov.truncated, true);
+    assert.ok(gov.totalMatches >= 10);
+    assert.ok(gov.results.every((r) => r.subFacet === 'governance-gates' && r.html === undefined));
+
+    const queryHit = searchComponents({ query: 'owner-approval', category: 'agent-workspace' }, COMPONENT_CATALOG, ROOT);
+    assert.ok(queryHit.results.some((r) => r.id === 'owner-approval-gate'));
+
+    const docsHit = searchComponents({ surface: 'docs', limit: 10 }, COMPONENT_CATALOG, ROOT);
+    assert.ok(docsHit.returned > 0 && docsHit.returned <= 10);
+
+    const legacy = searchComponents({ stability: 'legacy', limit: 5 }, COMPONENT_CATALOG, ROOT);
+    assert.ok(legacy.returned > 0);
+    assert.ok(legacy.results.every((r) => r.stability === 'legacy'));
+
+    assert.throws(() => searchComponents({ category: 'bogus' }), (e) => e instanceof DesignStudioError && e.code === 'INVALID_CATEGORY');
+    assert.throws(() => searchComponents({ surface: 'vr' }), (e) => e instanceof DesignStudioError && e.code === 'INVALID_SURFACE');
+    assert.throws(() => searchComponents({ stability: 'alpha' }), (e) => e instanceof DesignStudioError && e.code === 'INVALID_STABILITY');
+    assert.throws(() => searchComponents({ limit: 99 }), (e) => e instanceof DesignStudioError && e.code === 'INVALID_LIMIT');
+  });
+
+  test('pullComponent returns self-contained html, astro, and react bundles (ADR-029)', () => {
+    const tokens = parseFrontMatter(fs.readFileSync(path.join(ROOT, 'DESIGN.md'), 'utf8'));
+    const htmlBundle = pullComponent({ id: 'owner-approval-gate', target: 'html', includeTokens: true }, tokens, ROOT, COMPONENT_CATALOG);
+    assert.equal(htmlBundle.schemaVersion, 'videsign.pull-bundle/v1');
+    assert.equal(htmlBundle.id, 'owner-approval-gate');
+    assert.equal(htmlBundle.target, 'html');
+    assert.ok(htmlBundle.cssDeps.includes('dist/tokens.css'));
+    assert.ok(htmlBundle.tokenValues && Object.keys(htmlBundle.tokenValues).length > 0);
+    assert.ok(Array.isArray(htmlBundle.adrConstraints) && htmlBundle.adrConstraints.length > 0);
+
+    const reactBundle = pullComponent({ id: 'owner-approval-gate', target: 'react', includeTokens: false }, tokens, ROOT, COMPONENT_CATALOG);
+    assert.equal(reactBundle.target, 'react');
+    assert.match(reactBundle.markup, /className=/);
+    assert.doesNotMatch(reactBundle.markup, /\sclass="/);
+    assert.equal(reactBundle.tokenValues, undefined);
+
+    const astroBundle = pullComponent({ id: 'canvas-atmosphere-backdrop', target: 'astro', includeTokens: true }, tokens, ROOT, COMPONENT_CATALOG);
+    assert.equal(astroBundle.target, 'astro');
+    assert.match(astroBundle.markup, /^---/);
+    assert.ok(astroBundle.jsDeps.includes('dist/site-blocks.js'));
+    assert.match(astroBundle.initHook, /initSiteBlocks/);
+
+    assert.throws(() => pullComponent({ id: 'missing-component' }, tokens, ROOT), (e) => e instanceof DesignStudioError && e.code === 'UNKNOWN_COMPONENT');
+    assert.throws(() => pullComponent({ id: 'owner-approval-gate', target: 'vue' }, tokens, ROOT), (e) => e instanceof DesignStudioError && e.code === 'INVALID_TARGET');
   });
 
   test('chat scaffolds load the shared canvas and composer stylesheet', () => {

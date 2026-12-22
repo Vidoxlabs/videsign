@@ -956,7 +956,7 @@ test('ADR-025 anti-slop linter rejects em-dashes, AI cliches, h-screen, bare out
       .some((p) => /box-in-box nesting/i.test(p)),
   );
   assert.deepEqual(
-    lintFragment('good-depth.html', '<div class="border rounded-layout-radius-standard-base"><div class="border rounded-layout-radius-standard-base"><div class="border rounded-layout-radius-control-base"><button type="button" class="border rounded-layout-radius-control-base">Action</button></div></div></div>'),
+    lintFragment('good-depth.html', '<div class="border rounded-layout-radius-standard-base"><p>Outer</p><div class="border rounded-layout-radius-standard-base"><p>Inner</p><div class="border rounded-layout-radius-control-base"><button type="button" class="border rounded-layout-radius-control-base">Action</button></div></div></div>'),
     [],
   );
   assert.ok(

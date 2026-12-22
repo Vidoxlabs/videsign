@@ -14,6 +14,7 @@ const { execFileSync } = require('child_process');
 const {
   parseFrontMatter,
   emitCSS,
+  emitThemeCSS,
   emitTailwindConfig,
   emitGlassCSS,
 } = require('../scripts/generate-tokens');
@@ -431,4 +432,35 @@ test('the measured non-text contrast table in DESIGN.md matches the tokens', () 
     const expected = surfaces[key.endsWith('-light') ? 'light' : 'base'].map((s) => contrastRatio(hexValue, TOKENS.colors[s]).toFixed(2));
     assert.deepEqual(measured, expected, key);
   }
+});
+
+test('recalibrated tonal surfaces, inks, borders, and horizon/veil washes pass WCAG AA and emit cleanly (ADR-029)', () => {
+  const tiers = ['recessed', 'primary', 'elevated', 'floating'];
+  for (const suffix of ['base', 'light', 'hc']) {
+    for (const tier of tiers) {
+      const bg = TOKENS.colors[`surface-tonal-${tier}-${suffix}`];
+      assert.match(bg, /^oklch\(/, `missing surface-tonal-${tier}-${suffix}`);
+      for (const ink of ['primary', 'secondary', 'muted']) {
+        const fg = TOKENS.colors[`ink-text-${ink}-${suffix}`];
+        const ratio = contrastRatio(fg, bg);
+        assert.ok(ratio >= 4.5, `ink-text-${ink}-${suffix} on surface-tonal-${tier}-${suffix} ratio=${ratio.toFixed(2)} < 4.5`);
+      }
+      for (const border of ['interactive', 'strong']) {
+        const fg = TOKENS.colors[`border-tonal-${border}-${suffix}`];
+        const ratio = contrastRatio(fg, bg);
+        assert.ok(ratio >= 3.0, `border-tonal-${border}-${suffix} on surface-tonal-${tier}-${suffix} ratio=${ratio.toFixed(2)} < 3.0`);
+      }
+    }
+  }
+  const css = emitCSS(TOKENS);
+  const themesCss = emitThemeCSS(TOKENS);
+  for (const key of ['ambient-wash-horizon-base', 'ambient-wash-horizon-light', 'ambient-wash-veil-base', 'ambient-wash-veil-light']) {
+    const val = TOKENS.effects[key];
+    assert.ok(val, `missing effects.${key}`);
+    assert.doesNotMatch(val, /radial-gradient\([^)]*\d+(?:\.\d+)?px\s*,\s*transparent|\bambient-dots\b/i, `${key} must not contain dot-grid`);
+  }
+  assert.ok(css.includes('--vi-wash-horizon:'), 'dist/tokens.css must emit --vi-wash-horizon');
+  assert.ok(css.includes('--vi-wash-veil:'), 'dist/tokens.css must emit --vi-wash-veil');
+  assert.ok(themesCss.includes('--vi-wash-horizon:'), 'dist/themes.css must emit --vi-wash-horizon');
+  assert.ok(themesCss.includes('--vi-wash-veil:'), 'dist/themes.css must emit --vi-wash-veil');
 });
