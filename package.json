@@ -2,7 +2,7 @@
   "name": "@vidoxlabs/videsign",
   "version": "1.1.0",
   "description": "Canonical Nocturne Museum design system for Vidoxlabs",
-  "license": "SEE LICENSE IN LICENSE",
+  "license": "MIT",
   "main": "mcp-server.js",
   "bin": {
     "videsign": "./scripts/pull-component.js"

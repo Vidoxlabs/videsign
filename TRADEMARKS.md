@@ -1,14 +1,12 @@
-# Trademarks and Character Canon Policy (Draft)
+# Trademarks and Character Canon Policy
 
-> Status: **Draft pending CEO approval.** This policy outlines the planned boundary between
-> future open-source code/tokens and Vidoxlabs brand and character assets. It does not amend
-> the current [LICENSE](LICENSE).
+The Vidoxlabs name and mark are trademarks of Vidoxlabs LLC. They are not covered by this repository's MIT license.
 
 ## 1. Carve-Out from Code License
 
-If and when `@vidoxlabs/videsign` transitions its design system code, tokens, CSS, CLI, and
-HTML/Astro/React component templates to the MIT License, the following directories and
-identities remain **excluded from the MIT grant** and reserved by Vidoxlabs LLC:
+While `@vidoxlabs/videsign` licenses its design system code, tokens, CSS, CLI, and
+HTML/Astro/React component templates under the [MIT License](LICENSE), the following directories
+and identities remain **excluded from the MIT grant** and reserved by Vidoxlabs LLC:
 
 - **`brand/`**: Mark C vector masters, lockups, wordmarks, favicons, and `brand/MANIFEST.json`.
 - **`brand/repo-banners/`**: Repository banner and social card exports (ADR-026).

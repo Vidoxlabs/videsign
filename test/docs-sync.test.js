@@ -59,12 +59,15 @@ test('every explicit subpath target in package.json exports exists on disk', () 
   }
 });
 
-test('LICENSE remains proprietary pending CEO approval and OPEN_SOURCE_CHECKLIST.md passes public-safety scan', () => {
+test('MIT license, TRADEMARKS.md carve-out, package metadata, and OPEN_SOURCE_CHECKLIST.md stay in sync', () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf-8'));
   const license = fs.readFileSync(path.join(ROOT, 'LICENSE'), 'utf-8');
-  assert.equal(pkg.license, 'SEE LICENSE IN LICENSE');
-  assert.match(license, /All rights reserved/i);
-  assert.doesNotMatch(license, /\bMIT License\b/i);
+  const trademarks = fs.readFileSync(path.join(ROOT, 'TRADEMARKS.md'), 'utf-8');
+  assert.equal(pkg.license, 'MIT');
+  assert.match(license, /MIT License/);
+  assert.match(license, /Copyright \(c\) 2026 Vidoxlabs LLC/);
+  assert.match(trademarks, /The Vidoxlabs name and mark are trademarks of Vidoxlabs LLC/);
+  assert.match(trademarks, /not covered by this repository's MIT license/);
 
   const checklistPath = path.join(ROOT, 'OPEN_SOURCE_CHECKLIST.md');
   assert.ok(fs.existsSync(checklistPath), 'OPEN_SOURCE_CHECKLIST.md must exist');

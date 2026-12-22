@@ -5,11 +5,11 @@ Nothing in this document authorizes a license change, registry publish, or branc
 
 ## 1. Licensing and Legal (CEO Approval Required)
 
-- [ ] **Approve MIT license transition:** Replace the proprietary notice in `LICENSE` with the MIT License text only after written CEO approval.
-- [ ] **Update `package.json` license field:** Change `"license": "SEE LICENSE IN LICENSE"` to `"MIT"` in the same PR as the approved `LICENSE` edit.
-- [ ] **Confirm brand and canon carve-out:** Decide whether `brand/` SVG masters, `brand/repo-banners/`, and `canon/vwxyz/` character identity remain under a separate trademark/canon license rather than MIT.
-- [ ] **Update `README.md` License section:** Align the public license summary with the final approved `LICENSE` text.
-- [ ] **Add contributor terms:** Decide whether to include `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, and `SECURITY.md` before accepting external PRs.
+- [x] **Approve MIT license transition:** Replaced `LICENSE` with MIT License text (PR #53).
+- [x] **Update `package.json` license field:** Updated `"license"` to `"MIT"` in `package.json` and `package-lock.json` (PR #53).
+- [x] **Confirm brand and canon carve-out:** `TRADEMARKS.md` excludes the Vidoxlabs name, mark, `brand/`, `brand/repo-banners/`, and `canon/vwxyz/` from the MIT license grant.
+- [x] **Update `README.md` License section:** Aligned the public license summary with the MIT `LICENSE` and `TRADEMARKS.md` (PR #53).
+- [ ] **Add contributor terms:** `CONTRIBUTING.md` is added; decide whether to include `CODE_OF_CONDUCT.md` and `SECURITY.md` before accepting external PRs.
 
 ## 2. ADR Ratification
 
