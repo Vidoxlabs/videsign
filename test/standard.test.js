@@ -48,22 +48,34 @@ test('standard.json carries tokens, rules and ADR index', () => {
 });
 
 test('npm run tokens writes deterministic standard artifacts', () => {
-  const a = {
-    json: fs.readFileSync(path.join(ROOT, 'dist', 'standard.json'), 'utf-8'),
-    md: fs.readFileSync(path.join(ROOT, 'dist', 'standard.md'), 'utf-8'),
-  };
-  execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'generate-tokens.js')], {
-    cwd: ROOT,
-    stdio: 'ignore',
-  });
-  const b = {
-    json: fs.readFileSync(path.join(ROOT, 'dist', 'standard.json'), 'utf-8'),
-    md: fs.readFileSync(path.join(ROOT, 'dist', 'standard.md'), 'utf-8'),
-  };
-  assert.equal(a.json, b.json);
-  assert.equal(a.md, b.md);
-  assert.match(a.md, /Spacing rhythm \(ADR-009\)/);
-  assert.match(a.json, /"banLegacyUtilities"/);
+  const os = require('os');
+  const tmpA = fs.mkdtempSync(path.join(os.tmpdir(), 'videsign-std-a-'));
+  const tmpB = fs.mkdtempSync(path.join(os.tmpdir(), 'videsign-std-b-'));
+  try {
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'generate-tokens.js'), '--out-dir', tmpA], {
+      cwd: ROOT,
+      stdio: 'ignore',
+    });
+    execFileSync(process.execPath, [path.join(ROOT, 'scripts', 'generate-tokens.js'), '--out-dir', tmpB], {
+      cwd: ROOT,
+      stdio: 'ignore',
+    });
+    const a = {
+      json: fs.readFileSync(path.join(tmpA, 'standard.json'), 'utf-8'),
+      md: fs.readFileSync(path.join(tmpA, 'standard.md'), 'utf-8'),
+    };
+    const b = {
+      json: fs.readFileSync(path.join(tmpB, 'standard.json'), 'utf-8'),
+      md: fs.readFileSync(path.join(tmpB, 'standard.md'), 'utf-8'),
+    };
+    assert.equal(a.json, b.json);
+    assert.equal(a.md, b.md);
+    assert.match(a.md, /Spacing rhythm \(ADR-009\)/);
+    assert.match(a.json, /"banLegacyUtilities"/);
+  } finally {
+    fs.rmSync(tmpA, { recursive: true, force: true });
+    fs.rmSync(tmpB, { recursive: true, force: true });
+  }
 });
 
 test('MCP resource list includes the generated standard when present', () => {

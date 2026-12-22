@@ -120,10 +120,13 @@ function buildKnownTokenSet(rootDir = ROOT) {
       known.add(`--vi-${cat}-${key}`);
     }
   }
-  const distTokens = path.join(rootDir, 'dist', 'tokens.css');
-  if (fs.existsSync(distTokens)) {
-    for (const m of fs.readFileSync(distTokens, 'utf-8').matchAll(/(--vi-[a-z0-9-]+)\s*:/gi)) {
-      known.add(m[1]);
+  const distDir = path.join(rootDir, 'dist');
+  if (fs.existsSync(distDir)) {
+    for (const file of fs.readdirSync(distDir).filter((f) => f.endsWith('.css'))) {
+      const css = fs.readFileSync(path.join(distDir, file), 'utf-8');
+      for (const m of css.matchAll(/(--vi-[a-z0-9-]+)\s*:/gi)) {
+        known.add(m[1]);
+      }
     }
   }
   const libDir = path.join(rootDir, 'lib');

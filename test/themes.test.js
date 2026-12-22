@@ -2,6 +2,7 @@ const {test} = require('node:test');
 const assert = require('node:assert/strict');
 const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
 const {parseFrontMatter, emitThemeCSS, emitTailwindConfig} = require('../scripts/generate-tokens');
 const {accentLabelProblems, lintFragment} = require('../scripts/lint-preview');
@@ -289,10 +290,15 @@ test('each light colour maps onto its base variable', () => {
   }
 });
 test('the token build writes dist/themes.css', () => {
-  const out = path.join(root, 'dist', 'themes.css');
-  fs.rmSync(out, {force: true});
-  execFileSync(process.execPath, [path.join(root, 'scripts', 'generate-tokens.js')], {cwd: root, stdio: 'pipe'});
-  assert.equal(fs.readFileSync(out, 'utf8'), emitThemeCSS(tokens));
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'videsign-themes-'));
+  try {
+    const out = path.join(tmpDir, 'themes.css');
+    fs.rmSync(out, {force: true});
+    execFileSync(process.execPath, [path.join(root, 'scripts', 'generate-tokens.js'), '--out-dir', tmpDir], {cwd: root, stdio: 'pipe'});
+    assert.equal(fs.readFileSync(out, 'utf8'), emitThemeCSS(tokens));
+  } finally {
+    fs.rmSync(tmpDir, {recursive: true, force: true});
+  }
 });
 test('themes.css cascade order: dark ramp precedes the light block so light without data-palette wins', () => {
   const css = emitThemeCSS(tokens);
@@ -308,8 +314,14 @@ test('themes.css cascade order: dark ramp precedes the light block so light with
   const lightFocus = css.slice(lightAt, hcAt).match(/--vi-accent-focus: ([^;]+);/)[1];
   assert.notEqual(darkFocus, lightFocus, 'the light and dark violet ramps differ');
   assert.equal(lightFocus, 'oklch(0.46 0.240 292.7)', 'a light page without data-palette resolves the light violet focus accent');
-  const dist = fs.readFileSync(path.join(root, 'dist', 'themes.css'), 'utf8');
-  assert.ok(dist.indexOf(':root,\n[data-theme="dark"] {') < dist.indexOf('[data-theme="light"] {'), 'the built dist/themes.css keeps the same order');
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'videsign-themes-'));
+  try {
+    execFileSync(process.execPath, [path.join(root, 'scripts', 'generate-tokens.js'), '--out-dir', tmpDir], {cwd: root, stdio: 'pipe'});
+    const built = fs.readFileSync(path.join(tmpDir, 'themes.css'), 'utf8');
+    assert.ok(built.indexOf(':root,\n[data-theme="dark"] {') < built.indexOf('[data-theme="light"] {'), 'the built themes.css keeps the same order');
+  } finally {
+    fs.rmSync(tmpDir, {recursive: true, force: true});
+  }
 });
 test('the light glass block pins border, rim, and blur', () => {
   const css = emitThemeCSS(tokens);
