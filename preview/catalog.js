@@ -955,7 +955,7 @@
     }
 
     function framedDocument(html) {
-      var base = rootDoc.baseURI || '';
+      var base = String(rootDoc.baseURI || '').split('#')[0].split('?')[0];
       var links = DIST_SHEETS.map(function (href) {
         return '<link rel="stylesheet" href="' + href + '">';
       }).join('');
@@ -1629,8 +1629,9 @@
       var rec = pullState.record;
       var entry = manifestMap[rec.id] || {
         id: rec.id,
+        adr: rec.adr || 'ADR-029',
         pull: {
-          mcpUri: 'file://' + rec.meta.file,
+          mcpUri: 'file://preview/' + rec.meta.file,
           cssDeps: ['dist/tokens.css', 'dist/themes.css'],
           jsDeps: [],
           initHook: null,

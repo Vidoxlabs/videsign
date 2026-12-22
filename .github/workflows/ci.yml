@@ -41,6 +41,12 @@ jobs:
             README.md \
             AGENTS.md \
             CLAUDE.md \
+            CONTRIBUTING.md \
+            TRADEMARKS.md \
+            OPEN_SOURCE_CHECKLIST.md \
+            consumer/astro.md \
+            consumer/react.md \
+            consumer/html.md \
             assets/README.md \
             mcp-server.js \
             preview \
@@ -63,6 +69,9 @@ jobs:
 
       - name: MCP server smoke test
         run: npm test
+
+      - name: Consumer contract tests
+        run: npm run consumer:test
 
       - name: Verify preview fragments have no shadow-sm
         run: |

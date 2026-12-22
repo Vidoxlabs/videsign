@@ -41,6 +41,15 @@ jobs:
       - name: Run test suite
         run: npm test
 
+      - name: Run consumer contract tests
+        run: npm run consumer:test
+
+      - name: Public safety scan
+        run: node scripts/check-public-safety.js
+
+      - name: Verify Pages subpath bundle
+        run: node scripts/verify-pages-subpath.js
+
       - name: Stage static preview site
         run: |
           rm -rf _site
