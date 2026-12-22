@@ -500,3 +500,30 @@ Light glass uses the canonical solid light surface and rim, with blur disabled. 
 5. Rasters outside `canon/vwxyz/chibi/` and `brand/repo-banners/` stay banned and gitignored. This decision does not license rasters anywhere else, and it does not change the asset service, the canon palette or any published path.
 
 **Consequences**: An agent can read a correct target before drawing, and `node scripts/canon-tool.js check canon/vwxyz/chibi/*.png` gives the same reproducible verdict to anyone. The repository grows by about 35 MB, so a future wave should weigh a downscale or an object store before adding more. `canon/vwxyz/README.md`, `AGENTS.md` and `assets/README.md` are updated so they no longer claim persona images are never committed. Any change of a file's review status still needs ViCanon review and owner approval, and re-running the check on the new files.
+
+## ADR-029: 3D avatar canon and neutral default avatar
+
+**Status**: Proposed (awaiting owner ratification). Applies ADR-002 to 3D files and does not amend it.
+
+**Context**: The desktop companion can show a 3D figure in a small floating window, and users can import their own. It still needs a default for people who have not chosen one. No approved 3D source exists: the persona chibi set is on hold and fails C8 (ADR-028), and it has no rig. The family look is written for flat drawings, so nothing said how one shadow tone and a uniform line carry over to a lit model.
+
+**Decision**:
+
+1. `canon/avatar/` holds the 3D avatar canon as text. `README.md` covers the look, expressions, framing, idle behaviour and accessibility. `reviewer-checklist.md` holds render checks that a person answers yes or no. `avatar-format.json` is the only source for budgets, bones, expression names and file rules.
+2. The default is a neutral avatar that belongs to nobody: an adult of seven heads in a plain grey work jacket, with a close cap of short hair. It uses existing token and canon colours only. It carries no persona trait or accent colour.
+3. The format is VRM 1.0 with MToon materials. One hard shadow tone, one eye highlight, no rim light and a uniform `#1A1A1F` line reproduce the canon look.
+4. No `.vrm`, `.glb`, `.gltf`, `.blend` or render is committed. The repository carries the text contract, the checker and a deterministic build script made of simple shapes. The built file is a local or released artefact with an immutable version number.
+5. No persona model is approved. The canon records how `palette.json` colours could map to material slots, and what must be settled first.
+6. The avatar's usage licence is open. No built file is released until it is chosen.
+
+**Alternatives rejected**:
+
+- **Commit the built file.** One reviewed binary would be convenient, but it repeats the growth that ADR-002 prevents, and a reviewer cannot read a change to it.
+- **Use a persona as the default.** The reference art is on hold, and a default should not speak for a named character.
+- **Ship a third-party sample model.** Its look and terms belong to someone else, and it would not match the family line and shading.
+- **Generate the model from an image.** The result cannot be rebuilt exactly from text, and its origin is hard to prove.
+- **An abstract floating shape.** It is the simplest to build, but it has no human skeleton, so imported avatars and the default would need different motion and framing.
+- **A detailed stylised person.** Styled hair, a skin tone and an outfit each make the figure somebody, and bring it close to the personas.
+- **Realistic shading.** It breaks the flat canon look and is harder to read at 320x420.
+
+**Consequences**: Anyone can build the neutral avatar from text and reject a wrong one from its previews. `.gitignore` blocks the 3D file types, and `test/avatar-canon.test.js` keeps binaries out of `canon/avatar/` and keeps its colours equal to their sources. The checker and build script land in separate changes, and until both exist there is no avatar to review.

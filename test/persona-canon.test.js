@@ -576,7 +576,9 @@ test('every canon id in the palette, schema examples and docs is a vocabulary sl
 });
 
 test('canon files pass the public-safety scan', () => {
-  const files = walk(CANON).map((file) => path.relative(CANON, file)).sort();
+  // canon/avatar/ (ADR-029) has its own file rule in test/avatar-canon.test.js.
+  const files = walk(CANON).map((file) => path.relative(CANON, file))
+    .filter((file) => !file.startsWith('avatar' + path.sep)).sort();
   const chibiDir = path.join('vwxyz', 'chibi');
   const chibi = files.filter((file) => file.startsWith(chibiDir + path.sep));
   assert.deepEqual(files.filter((file) => !chibi.includes(file)), [

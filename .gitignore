@@ -12,6 +12,13 @@
 *.mp4
 *.mov
 *.webp
+# 3D avatars (ADR-029): the text contract, checker and build script are committed,
+# never a built model or a Blender file.
+*.vrm
+*.glb
+*.gltf
+*.blend
+*.blend1
 node_modules/
 # A symlinked node_modules is not a directory to git, so the pattern above
 # misses it. Ignore the bare name too, so a local symlink is never committed.
