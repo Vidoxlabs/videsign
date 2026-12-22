@@ -510,7 +510,7 @@ Light glass uses the canonical solid light surface and rim, with blur disabled. 
 **Decision**:
 
 1. `canon/avatar/` holds the 3D avatar canon as text. `README.md` covers the look, expressions, framing, idle behaviour and accessibility. `reviewer-checklist.md` holds render checks that a person answers yes or no. `avatar-format.json` is the only source for budgets, bones, expression names and file rules.
-2. The default is a neutral avatar that belongs to nobody: an adult of seven heads in a plain grey work jacket, with a close cap of short hair. It uses existing token and canon colours only. It carries no persona trait or accent colour.
+2. The default is a neutral avatar that belongs to nobody: an adult of seven heads in a plain jacket, with a close cap of short hair. The jacket is one quiet deep green, the body is a warm off-white, and the rest is grey or ink. It uses existing token, brand and canon colours only. It carries no persona trait or accent colour, and no status colour.
 3. The format is VRM 1.0 with MToon materials. One hard shadow tone, one eye highlight, no rim light and a uniform `#1A1A1F` line reproduce the canon look.
 4. No `.vrm`, `.glb`, `.gltf`, `.blend` or render is committed. The repository carries the text contract, the checker and a deterministic build script made of simple shapes. The built file is a local or released artefact with an immutable version number.
 5. No persona model is approved. The canon records how `palette.json` colours could map to material slots, and what must be settled first.
@@ -524,6 +524,7 @@ Light glass uses the canonical solid light surface and rim, with blur disabled. 
 - **Generate the model from an image.** The result cannot be rebuilt exactly from text, and its origin is hard to prove.
 - **An abstract floating shape.** It is the simplest to build, but it has no human skeleton, so imported avatars and the default would need different motion and framing.
 - **A detailed stylised person.** Styled hair, a skin tone and an outfit each make the figure somebody, and bring it close to the personas.
+- **An all-grey figure.** The first prototype had a cool grey face, grey clothes and fused fingers. It was safe and legible, but it looked stiff and lifeless.
 - **Realistic shading.** It breaks the flat canon look and is harder to read at 320x420.
 
 **Consequences**: Anyone can build the neutral avatar from text and reject a wrong one from its previews. `.gitignore` blocks the 3D file types, and `test/avatar-canon.test.js` keeps binaries out of `canon/avatar/` and keeps its colours equal to their sources. The checker and build script land in separate changes, and until both exist there is no avatar to review.

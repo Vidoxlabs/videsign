@@ -12,8 +12,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { test } = require('node:test');
 
-const { contrastRatio } = require('../lib/contrast');
+const { contrastRatio, parseOpaqueColour } = require('../lib/contrast');
 const { parseFrontMatter } = require('../scripts/generate-tokens');
+const { deltaE00Hex } = require('../scripts/lib/ciede2000');
 
 const ROOT = path.join(__dirname, '..');
 const AVATAR = path.join(ROOT, 'canon', 'avatar');
@@ -22,7 +23,15 @@ const read = (...parts) => fs.readFileSync(path.join(ROOT, ...parts), 'utf8');
 const README = read('canon', 'avatar', 'README.md');
 const CHECKLIST = read('canon', 'avatar', 'reviewer-checklist.md');
 const COLORS = parseFrontMatter(read('DESIGN.md')).colors;
-const INK = JSON.parse(read('canon', 'vwxyz', 'palette.json')).shared.lineart;
+const PALETTE = JSON.parse(read('canon', 'vwxyz', 'palette.json'));
+const INK = PALETTE.shared.lineart;
+
+/** Token value as an eight-bit sRGB hex. Some tokens are written in OKLCH. */
+const hexOf = (name) => `#${parseOpaqueColour(COLORS[name])
+  .map((channel) => Math.round(channel).toString(16).padStart(2, '0')).join('').toUpperCase()}`;
+
+const BODY = [JSON.parse(read('brand', 'tokens.json'))['brand-field-light'], hexOf('surface-plugin-attention-bg-light')];
+const JACKET = [hexOf('border-graph-cluster-light'), hexOf('border-entity-concept-light')];
 
 test('canon/avatar holds text files only', () => {
   for (const entry of fs.readdirSync(AVATAR, { withFileTypes: true })) {
@@ -41,17 +50,13 @@ test('git ignores built avatars and Blender files', () => {
 test('every token reference in the avatar canon carries its current hex', () => {
   const refs = [...README.matchAll(/`\{colors\.([a-z0-9-]+)\}` `(#[0-9A-F]{6})`/g)];
   assert.ok(refs.length >= 10, `found ${refs.length} references`);
-  for (const [, key, hex] of refs) assert.equal(COLORS[key], hex, key);
+  for (const [, key, hex] of refs) assert.equal(hexOf(key), hex, key);
   assert.equal(README.match(/`shared\.lineart` `(#[0-9A-F]{6})`/)[1], INK);
+  assert.equal(README.match(/`brand-field-light` `(#[0-9A-F]{6})`/)[1], BODY[0]);
 });
 
 test('the legibility table matches the computed contrast', () => {
-  const lit = (name) => COLORS[name];
-  const fills = [
-    lit('surface-background-tertiary-light'), lit('border-separator-primary-light'),
-    lit('text-content-secondary-base'), lit('border-graph-line-base'),
-    lit('border-graph-line-base'), lit('border-graph-line-light'),
-  ];
+  const fills = [...BODY, ...JACKET, hexOf('border-graph-line-base'), hexOf('border-graph-line-light')];
   for (const label of ['Dark', 'Hard']) {
     const row = README.split('\n').find((line) => line.startsWith(`| ${label}, `));
     const cells = row.split('|').slice(1, -1).map((cell) => cell.trim());
@@ -63,15 +68,25 @@ test('the legibility table matches the computed contrast', () => {
 });
 
 test('the outline or the body clears 3:1 on every grey desktop', () => {
-  const body = [COLORS['surface-background-tertiary-light'], COLORS['border-separator-primary-light']];
   let lowest = Infinity;
   for (let level = 0; level <= 255; level += 1) {
     const desktop = [level, level, level];
-    for (const fill of body) {
+    for (const fill of BODY) {
       lowest = Math.min(lowest, Math.max(contrastRatio(INK, desktop), contrastRatio(fill, desktop)));
     }
   }
   assert.ok(lowest >= 3, `lowest ${lowest}`);
+  assert.match(README, new RegExp(`The lowest case is ${lowest.toFixed(2).replace('.', '\\.')}\\.`));
+});
+
+test('the jacket is no persona colour and no status colour', () => {
+  const personas = Object.values(PALETTE.vi).flatMap((vi) => [vi.signature, vi.secondary]);
+  const status = Object.keys(COLORS).filter((key) => key.startsWith('status-indicator-')).map(hexOf);
+  const closest = (hex, others) => Math.min(...others.map((other) => deltaE00Hex(hex, other))).toFixed(1);
+  const stated = README.match(/colour is ΔE00 ([\d.]+) away from the lit green and ([\d.]+) from its shadow.*closest status colour is ([\d.]+) away/);
+  assert.ok(stated, 'README states the distances');
+  assert.deepEqual(stated.slice(1), [closest(JACKET[0], personas), closest(JACKET[1], personas), closest(JACKET[0], status)]);
+  for (const distance of stated.slice(1)) assert.ok(Number(distance) >= 20, distance);
 });
 
 test('checklist ids are unique and run in order', () => {

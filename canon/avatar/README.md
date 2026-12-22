@@ -3,7 +3,7 @@
 - **Status:** Proposed (awaiting owner ratification, ADR-029). Nothing here is released.
 - **Date:** 2026-12-21.
 - **Format source:** `canon/avatar/avatar-format.json`. It alone sets the numeric budgets, the required bones, the expression names and the file checks. This document sets how the avatar looks and behaves. If the two disagree on a format question, the JSON wins.
-- **Colour source:** the `colors` matrix in `DESIGN.md` and `canon/vwxyz/palette.json`. If a hex below disagrees with its source, the source wins.
+- **Colour source:** the `colors` matrix in `DESIGN.md`, `brand/tokens.json` and `canon/vwxyz/palette.json`. If a hex below disagrees with its source, the source wins.
 - **Review:** [`reviewer-checklist.md`](reviewer-checklist.md).
 
 ## 1. Scope
@@ -16,7 +16,7 @@ The avatar is one file in the VRM 1.0 format with MToon materials, built by a sc
 
 ## 2. The neutral avatar
 
-**In one sentence:** a calm adult in a plain grey work jacket, with a close cap of short hair, two dark oval eyes and a small mouth.
+**In one sentence:** a calm adult in a plain deep green jacket, with a close cap of short hair, two dark oval eyes and the start of a smile.
 
 ### Units and axes
 
@@ -48,7 +48,9 @@ The eyes, brows and mouth are flat shapes projected onto the skull and lifted 0.
 | Eye, each | Upright oval, solid ink. No white, iris, lashes or lids | Centre `x` 0.17, `y` 6.50. Half-width 0.055, half-height 0.085 |
 | Eye highlight, each | One disc, on the upper left of both eyes as the viewer sees them | Radius 0.018, offset 0.018 left and 0.038 up |
 | Brow, each | Bar with round ends | Centre `x` 0.17, `y` 6.66. Length 0.15, thickness 0.022. Inner end 5 degrees down, so it reads level from the default camera |
-| Mouth | Bar with round ends | Centre `y` 6.22. Width 0.16, thickness 0.022 |
+| Mouth | Bar with round ends, very slightly curved | Centre `y` 6.22. Width 0.16, thickness 0.022, both corners up 0.012 |
+
+A curved mouth is a parabola. Its middle stays at `y` 6.22 and its corners rise by the stated amount. The neutral curve is about one pixel at 320x420. It is enough to stop the face looking blank, and it is well short of `happy`.
 
 The eyes sit at mid-height on the skull. Lower eyes make the figure look like a child, so do not move them down.
 
@@ -56,17 +58,34 @@ The eyes sit at mid-height on the skull. Lower eyes make the figure look like a 
 
 | Part | Loft or shape, in H |
 | --- | --- |
-| Jacket | Rings as `y`: half-width, half-depth. 5.74: 0.24, 0.22. 5.64: 0.42, 0.27. 5.52: 0.62, 0.30. 5.36: 0.74, 0.33. 5.00: 0.72, 0.37. 4.35: 0.62, 0.34. 3.65: 0.64, 0.36. 3.08: 0.68, 0.38. 3.05: 0.66, 0.36. Use slightly squared rings (superellipse exponent 2.4) |
-| Collar | Stand collar. 5.62: 0.31, 0.30. 5.70: 0.30, 0.29. 5.90: 0.265, 0.27. 5.92: 0.245, 0.25 |
-| Front seam | One ink strip down the centre front, 0.022 wide, from the collar to the hem, lifted 0.008 off the jacket |
-| Sleeve, each | Round tube along the arm. The shoulder is at `x` 0.68, `y` 5.28. The upper arm is 1.20 long and the forearm 1.00. Radius 0.195 near the shoulder, 0.158 at the elbow, 0.135 at the cuff. Round off the shoulder end inside the jacket, 0.17 before the joint |
-| Hand, each | Flat rounded plate starting 0.05 inside the cuff, 0.70 long, 0.34 wide and 0.14 thick at the palm, tapering to a round tip. The four fingers are one shape. The thumb is separate: radius 0.05 to 0.06, length 0.33, starting 0.12 past the wrist on the front edge |
-| Trouser leg, each | `y`: radius. 3.60: 0.30 at `x` 0.34. 1.95: 0.23 at `x` 0.32. 0.24: 0.19 at `x` 0.31. The top is hidden in the jacket |
+| Jacket | Rings as `y`: half-width, half-depth. 5.80: 0.24, 0.22. 5.76: 0.36, 0.255. 5.68: 0.455, 0.28. 5.605: 0.57, 0.295. 5.535: 0.68, 0.31. 5.42: 0.70, 0.325. 5.20: 0.69, 0.345. 5.00: 0.67, 0.36. 4.40: 0.61, 0.355. 3.75: 0.61, 0.365. 3.30: 0.63, 0.375. 3.15: 0.63, 0.375. 3.09: 0.62, 0.365. 3.06: 0.60, 0.345. Use slightly squared rings (superellipse exponent 2.3) |
+| Collar | Soft rolled collar, widest in the middle. 5.64: 0.29, 0.26. 5.68: 0.33, 0.325. 5.75: 0.345, 0.345. 5.83: 0.325, 0.325. 5.89: 0.29, 0.29. 5.915: 0.24, 0.245 |
+| Front seam | One ink strip down the centre front, 0.022 wide, from the top of the collar to the hem. It follows the collar and the jacket, lifted 0.008 off them |
+| Sleeve, each | Round tube along the arm. The shoulder joint is at `x` 0.58, `y` 5.34. The upper arm is 1.14 long and the forearm 0.98. The shoulder end is half a ball of radius 0.225 centred on the joint. Radius 0.215 a quarter of the way down the upper arm, 0.20 at 0.6 of the way, 0.187 through the elbow, 0.172 at mid-forearm and 0.163 near the cuff. The last 0.07 rounds in to 0.125. At the shoulder the tube is 0.02 deeper from front to back, easing to round at the elbow |
+| Trouser leg, each | At `x` 0.31. `y`: radius from side to side, front to back. 3.60 and 3.00: 0.27, 0.29. 1.95: 0.235, 0.245. 1.00: 0.215, 0.225. 0.26: 0.20, 0.21. 0.22: 0.17, 0.18. The top is hidden in the jacket |
 | Shoe, each | Low rounded shoe in the trouser material, sole flat at `y` 0. From `z` -0.27 to 0.71, 0.34 wide, 0.34 high at the heel and about 0.20 at the toe |
 
-The jacket hangs straight. The chest is one flat, even plane, and the waist is only slightly narrower than the hem. There are no pockets, buttons, lapels, tie, shirt, piping, badge or belt. Shoulders are 1.8 H across the sleeves, between typical adult widths. These choices keep the figure free of gender cues, and none should be added.
+The shoulders slope. The jacket line runs down from the collar and meets the ball of the sleeve without a step or a notch, about 1.6 H across. If a dent shows where the two meet, the jacket is too wide or the sleeve sits too high.
 
-A line where the sleeve meets the jacket is correct and reads as a sewn seam. There is no line at the elbow, the knee or anywhere on the hand except around the thumb.
+The jacket hangs straight, with a rounded hem and cuffs. The chest is one flat, even plane, and the waist is only slightly narrower than the hem. There are no pockets, buttons, lapels, tie, shirt, piping, badge or belt. These choices keep the figure free of gender cues, and none should be added.
+
+From the front, no line crosses the shoulder. The line between sleeve and jacket starts below the armpit. There is no line at the elbow or the knee.
+
+### Hands
+
+The hands are simple, but they are hands. Each has a palm, four separate fingers and a thumb, all with a relaxed curl. Sizes are for one hand in the T-pose, palm down. "Out" is the distance past the wrist, and "forward" is towards the thumb side.
+
+| Part | Loft or shape, in H |
+| --- | --- |
+| Palm | Rings as out: half-width, half-thickness. -0.08: 0.085, 0.07. 0.02: 0.10, 0.068. 0.12: 0.135, 0.072. 0.23: 0.156, 0.072. 0.30: 0.155, 0.052. 0.35: 0.148, 0.030. 0.37: 0.138, 0.012. Superellipse exponent 2.5. The first ring is hidden in the cuff |
+| Fingers | Four tubes starting at out 0.27, inside the palm. Their centres are 0.081 apart, at 0.1215 and 0.0405 to each side of the middle. Radius 0.035, tapering to 0.031, with a round tip. Narrow the hidden root to half that, so it does not break through the palm |
+| Finger lengths, before the tip | Index 0.31, middle 0.34, ring 0.32, little 0.26. The index finger is at the front |
+| Finger curl | Every finger leaves the palm 6 degrees down. It then bends evenly towards the palm by a further 24, 30, 38 and 48 degrees, index to little. Neighbours fan apart by 1.5 degrees |
+| Thumb | One tube starting at out 0.09, forward 0.08. Length 0.27 before a round tip. Radius 0.05, tapering to 0.042. It leaves the palm 46 degrees forward, straightens to 12 degrees at the tip, and dips 10 degrees towards the palm |
+
+The curl is part of the mesh. It needs no finger bones, and every part of the hand follows the hand bone. The gap of 0.011 between the fingers is narrower than the outline, so the outline fills it and draws one clean line. Do not close the gap. Without it, the fingers join into one shape again at 320x420.
+
+Do not add nails, knuckles, creases or lines on the palm.
 
 ### Rig
 
@@ -77,7 +96,7 @@ A line where the sleeve meets the jacket is correct and reads as a sewn seam. Th
 | Hips, spine, chest | `y` 3.65, 4.10, 4.75 on the centre line |
 | Neck, head | `y` 5.70, 6.05 on the centre line |
 | Shoulder | `y` 5.40, `x` 0.20 |
-| Upper arm, lower arm, hand | `y` 5.28, at `x` 0.68, 1.88, 2.88 in the T-pose |
+| Upper arm, lower arm, hand | `y` 5.34, at `x` 0.58, 1.72, 2.70 in the T-pose |
 | Upper leg, lower leg, foot | `y` 3.60, 1.95, 0.30, at the leg `x` values above |
 | Eyes | `x` 0.17, `y` 6.50, `z` 0. Gaze uses these bones. Turning one slides the eye across the face |
 
@@ -87,22 +106,29 @@ Join everything that shares a material slot into one mesh, except the eyes, high
 
 ### Colours
 
-Every colour already exists. Do not add one. `body`, `hair`, `jacket` and `trousers` carry the outline. The other slots do not.
+Every colour already exists in this repository. Do not add one. `body`, `hair`, `jacket` and `trousers` carry the outline. The other slots do not.
 
 | Material slot | Lit colour | Shadow colour |
 | --- | --- | --- |
-| `body` (skull, neck, hands) | `{colors.surface-background-tertiary-light}` `#F1F3F5` | `{colors.border-separator-primary-light}` `#CBD5E1` |
+| `body` (skull, neck, hands) | `brand/tokens.json` `brand-field-light` `#F7F7F5` | `{colors.surface-plugin-attention-bg-light}` `#F8F0DB` |
 | `body_plain` (nose) | Same as `body` | Same as `body` |
 | `hair` (cap) | `{colors.border-graph-line-base}` `#80808A` | `{colors.border-graph-line-light}` `#64748B` |
-| `jacket` (jacket, collar, sleeves) | `{colors.text-content-secondary-base}` `#A1A1AA` | `{colors.border-graph-line-base}` `#80808A` |
+| `jacket` (jacket, collar, sleeves) | `{colors.border-graph-cluster-light}` `#0F766E` | `{colors.border-entity-concept-light}` `#22634A` |
 | `trousers` (legs, shoes) | `{colors.border-graph-line-base}` `#80808A` | `{colors.border-graph-line-light}` `#64748B` |
 | `ink` (eyes, brows, mouth, seam, outline) | `palette.json` `shared.lineart` `#1A1A1F` | Same as lit |
 | `highlight` (eye highlight) | `{colors.text-content-primary-base}` `#FFFFFF` | Same as lit |
 
-The body is a pale cool grey, not a skin tone, so the figure does not stand for any group of people. The palette is grey on purpose. A persona accent would make the figure look like that persona, and a status colour would look like a message.
+Two of these tokens are written in OKLCH in `DESIGN.md`. The hex here is that value in sRGB, rounded to eight bits.
+
+**The jacket is the one colour.** It is a quiet deep green, and everything else stays grey, off-white or ink. It belongs to no persona: the closest persona signature or secondary colour is ΔE00 27.8 away from the lit green and 34.0 from its shadow. It is not a status colour either. The closest status colour is 25.1 away.
+
+**The body is paper, not skin.** It is a warm off-white with a cream shadow. Both sit close to paper white rather than to a natural skin tone, so the figure is not meant to stand for any group of people. An earlier version used a cool grey body with a blue-grey shadow, which looked lifeless. Do not go back to grey, and do not move the body towards pink, peach or brown.
+
+Only the hex values are borrowed. On the figure, the green does not mean a graph link, and the cream does not mean that something needs attention.
 
 ### What it must never have
 
+- A second accent colour, a status colour, or a pattern.
 - Cat ears, a tail, a coloured under-light, signature trim, a black blazer, a tie, or any persona accent colour.
 - A likeness to a real person, a commercial character or another companion product.
 - A child's proportions, a large head, round cheeks or low-set eyes.
@@ -110,12 +136,15 @@ The body is a pale cool grey, not a skin tone, so the figure does not stand for 
 - Text, logos, numbers, badges, jewellery, glasses, hats or props.
 - A visor, a screen for a face, glowing eyes, a line joining the eyes, or visible joints. It is a person in a jacket, not a robot.
 - A blank, hairless head. In prototype renders it lost its front and back and looked lifeless.
+- A grey face, or a neutral mouth that is dead straight. Together they look blank.
+- Mitten hands with the fingers joined into one shape, or detailed hands with nails and knuckles.
+- Square shoulders, or a step where the sleeve meets the jacket.
 
 ## 3. Expressions
 
 Each expression changes only the eyes, brows and mouth. The skull never deforms. `avatar-format.json` lists the names a file must carry and says which are VRM presets and which are custom. This section describes each of them for the neutral avatar. A new name is described here before it is built.
 
-"Height" is a fraction of the neutral eye height. Brow tilt is added to the neutral tilt. "Left" and "right" are as the viewer sees them. Values without a side apply to both.
+"Height" is a fraction of the neutral eye height. Brow tilt is added to the neutral tilt. "Left" and "right" are as the viewer sees them. Values without a side apply to both. Mouth values replace the neutral ones, so "straight" means no curve at all.
 
 | Expression | Eyes | Brows | Mouth | Reads as |
 | --- | --- | --- | --- | --- |
@@ -124,12 +153,14 @@ Each expression changes only the eyes, brows and mouth. The skull never deforms.
 | `happy` | Height 0.78, up 0.01 | Up 0.02 | Width 0.20, corners up 0.04 | A closed, friendly smile |
 | `sad` | Height 0.85, down 0.006 | Up 0.01, inner ends up 14 degrees | Width 0.14, corners down 0.03 | Sorry about a result, not in tears |
 | `surprised` | Height 1.15 | Up 0.05 | Open oval, 0.09 wide and 0.10 high | A small, brief surprise |
-| `thinking` | Height 0.88. Both slide 0.025 left and 0.02 up | Right up 0.035. Left inner end down 4 degrees | Width 0.11, moved 0.02 left | Looking away to work something out |
+| `thinking` | Height 0.88. Both slide 0.025 left and 0.02 up | Right up 0.035. Left inner end down 4 degrees | Width 0.11, straight, moved 0.02 left | Looking away to work something out |
 | `alert` | Height 1.15 | Up 0.055 | Width 0.10, straight | Something needs the user. Awake, not alarmed |
-| `smug` | Height 0.62, down 0.015 | Right up 0.025 | Width 0.17, right corner up 0.04 | Quietly pleased. Never mocking the user |
+| `smug` | Height 0.62, down 0.015 | Right up 0.025 | Width 0.17, right corner up 0.04, left half straight | Quietly pleased. Never mocking the user |
 | `wink` | Right eye closed as in `blink`. Left eye unchanged | Right down 0.01, left up 0.01 | Width 0.18, corners up 0.03 | A light, friendly aside |
 
 The neutral avatar has no `angry` and no `relaxed`. The contract does not require them, a default figure has no reason to be angry at the person using it, and the resting face already reads as relaxed.
+
+`neutral`, `happy` and `smug` all curve upwards, so check them side by side at 320x420. The eyes tell them apart as much as the mouth: full height, 0.78 and 0.62.
 
 The visemes change only the mouth. An open mouth is a solid ink oval centred at `y` 6.22, with no teeth or tongue.
 
@@ -143,7 +174,7 @@ The visemes change only the mouth. An open mouth is a solid ink oval centred at 
 
 Build notes:
 
-- Keep the same vertex order in the mouth bar and every mouth oval, so one can morph into another. Do the same for the open and closed eye.
+- Keep the same vertex order in the curved mouth bar and every mouth oval, so one can morph into another. Do the same for the open and closed eye.
 - Set `overrideBlink` to `block` on `wink` and to `blend` on the other six emotions. Without it, a blink on top of a narrowed eye turns the shape inside out.
 - Set `overrideMouth` to `blend` on `surprised` and `none` on the rest.
 - While the figure speaks, the product keeps any emotion at half weight or less.
@@ -188,14 +219,14 @@ The figure must read on any desktop without a card, glow or shadow behind it. Th
 | Desktop | Outline | `body` lit, shadow | `jacket` lit, shadow | `hair` and `trousers` lit, shadow |
 | --- | --- | --- | --- | --- |
 | Light, `{colors.surface-background-primary-light}` `#F8F9FA` | 16.44 | The outline carries it | The outline carries it | The outline carries it |
-| Dark, `{colors.surface-background-primary-base}` `#0A0A0E` | 1.14 | 17.77, 13.31 | 7.71, 5.06 | 5.06, 4.15 |
-| Hard, `{colors.text-content-secondary-light}` `#475569` | 2.29 | 6.81, 5.10 | 2.96, 1.94 | 1.94, 1.59 |
+| Dark, `{colors.surface-background-primary-base}` `#0A0A0E` | 1.14 | 18.42, 17.39 | 3.61, 2.78 | 5.06, 4.15 |
+| Hard, `{colors.text-content-secondary-light}` `#475569` | 2.29 | 7.06, 6.67 | 1.38, 1.07 | 1.94, 1.59 |
 
-The face and hands clear 3:1 on every possible desktop colour. The lowest case is 3.42. The hair and clothes do not on some dark mid-tones, as the last row shows. That is accepted, because the face and hands carry the expression.
+The face and hands clear 3:1 on every possible desktop colour. The lowest case is 3.93. The hair and clothes do not on some dark mid-tones, as the last row shows. On the dark desktop the lit jacket clears 3:1 and its narrow shadow does not. Both are accepted, because the face and hands carry the expression.
 
 ## 6. Pose and idle behaviour
 
-**Resting pose.** Standing, weight even, facing the viewer. From the T-pose, lower the upper arms until they hang 9 degrees out from vertical. Bend the elbows 35 degrees forward, palms facing inwards.
+**Resting pose.** Standing, weight even, facing the viewer. From the T-pose, lower the upper arms until they hang 11 degrees out from vertical. Bend the elbows 24 degrees forward, and let the forearms hang 3 degrees out from vertical as seen from the front. Start with the palms facing inwards, then turn each hand 35 degrees about its own length, so that the back of the hand comes partly to the front. That turn shows the thumb and the fingers to the camera.
 
 **Idle.** The product drives these. The file carries no animation.
 
