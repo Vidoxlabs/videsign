@@ -794,6 +794,12 @@ function lintCatalogContract(catalog = COMPONENT_CATALOG) {
         problems.push(`catalog contract: ${entry.id} missing required field "${key}"`);
       }
     }
+    for (const textKey of ['id', 'title', 'category']) {
+      const val = String(entry[textKey] || '');
+      if (/^\s|\s$/.test(val) || /\s{2,}/.test(val)) {
+        problems.push(`catalog contract: ${entry.id} field "${textKey}" has stray whitespace (${JSON.stringify(val)})`);
+      }
+    }
     if (!STABILITY_LEVELS.includes(entry.stability)) {
       problems.push(`catalog contract: ${entry.id} invalid stability "${entry.stability}"`);
     }
@@ -815,6 +821,18 @@ function lintCatalogContract(catalog = COMPONENT_CATALOG) {
     for (const vp of ['320px', '768px', '1024px']) {
       if (!states.responsiveConstraints.includes(vp)) {
         problems.push(`catalog contract: ${entry.id} missing responsive constraint ${vp}`);
+      }
+    }
+  }
+  if (catalog === COMPONENT_CATALOG) {
+    const indexPath = path.join(PREVIEW_DIR, 'index.html');
+    if (fs.existsSync(indexPath)) {
+      const indexHtml = fs.readFileSync(indexPath, 'utf-8');
+      for (const m of indexHtml.matchAll(/file:\s*'([^']+)'[^\n]*label:\s*'([^']*)'/g)) {
+        const [, fileName, label] = m;
+        if (/^\s|\s$/.test(label) || /\s{2,}/.test(label)) {
+          problems.push(`catalog index: ${fileName} label has stray whitespace (${JSON.stringify(label)})`);
+        }
       }
     }
   }
