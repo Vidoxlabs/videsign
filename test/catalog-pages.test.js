@@ -25,6 +25,8 @@ const fs = require('fs');
 const http = require('http');
 const path = require('path');
 const { execFileSync } = require('child_process');
+const { parseUrlState, serializeHashState, cleanLocationUrl } = require('../preview/catalog');
+const { lintCatalogContract } = require('../scripts/lint-preview');
 
 const ROOT = path.join(__dirname, '..');
 const PREVIEW_DIR = path.join(ROOT, 'preview');
@@ -305,4 +307,118 @@ test('local /videsign/ subpath server serves preview/index.html and all linked a
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
+});
+
+test('anti-slop polish enforces scroll-margin-top, high-opacity glass scrim, segmented viewport controls, sans CTAs, 44px FAQ indicators, and clean URLs/manifest', () => {
+  const catalogCss = fs.readFileSync(path.join(PREVIEW_DIR, 'catalog.css'), 'utf-8');
+  const siteBlocksCss = fs.readFileSync(path.join(ROOT, 'dist', 'site-blocks.css'), 'utf-8');
+  const indexHtml = fs.readFileSync(INDEX_HTML_PATH, 'utf-8');
+  const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist', 'components.manifest.json'), 'utf-8'));
+
+  // 1. scroll-margin-top on specimen and tier containers
+  assert.match(extractCssBlock(catalogCss, '.fragment-section'), /scroll-margin-top:/, '.fragment-section must declare scroll-margin-top');
+  assert.match(extractCssBlock(catalogCss, '.tier-section'), /scroll-margin-top:/, '.tier-section must declare scroll-margin-top');
+
+  // 2. Calibrated tactile-blur scrim (>= 82% backing + bottom hairline)
+  const glassToolbar = extractCssBlock(catalogCss, ':root[data-glass="tactile-blur"] .catalog-toolbar');
+  assert.ok(glassToolbar, 'missing :root[data-glass="tactile-blur"] .catalog-toolbar rule');
+  const mixMatch = glassToolbar.match(/color-mix\(in oklch,\s*var\(--vi-surface-shell\)\s*(\d+)%,\s*transparent\)/);
+  assert.ok(mixMatch && Number(mixMatch[1]) >= 82, 'tactile-blur toolbar backing must be >= 82% opacity');
+  assert.match(glassToolbar, /border-bottom:\s*1px solid var\(--vi-border-subtle\);/, 'tactile-blur toolbar must render 1px bottom hairline');
+  assert.match(glassToolbar, /backdrop-filter:\s*blur\(14px\)\s*saturate\(120%\);/, 'tactile-blur toolbar must declare blur(14px) saturate(120%)');
+
+  // 3. Cohesive segmented viewport controls with WCAG AA inactive contrast & tabular-nums
+  const vpGroup = extractCssBlock(catalogCss, '.vp-group');
+  const vpBtn = extractCssBlock(catalogCss, '.vp-btn');
+  assert.match(vpGroup, /border:\s*1px solid var\(--vi-border-subtle\);/, '.vp-group must render segmented track border');
+  assert.match(vpGroup, /background-color:\s*var\(--vi-surface-shell\);/, '.vp-group must render recessed tonal track');
+  assert.match(vpBtn, /color:\s*var\(--vi-ink-secondary\);/, 'inactive .vp-btn must use --vi-ink-secondary (ΔL >= 0.45)');
+  assert.match(vpBtn, /font-variant-numeric:\s*tabular-nums;/, '.vp-btn must use tabular-nums');
+
+  // 4. Typography discipline: sans CTAs, tabular-nums, text-wrap: pretty
+  assert.ok(catalogCss.includes('font-variant-numeric: tabular-nums'), 'catalog.css must apply tabular-nums');
+  assert.ok(catalogCss.includes('text-wrap: pretty'), 'catalog.css must apply text-wrap: pretty');
+  assert.ok(siteBlocksCss.includes('font-variant-numeric: tabular-nums'), 'dist/site-blocks.css must apply tabular-nums');
+  assert.ok(siteBlocksCss.includes('text-wrap: pretty'), 'dist/site-blocks.css must apply text-wrap: pretty');
+  assert.match(
+    siteBlocksCss,
+    /\.vi-sb-btn,\s*\.vi-sb-tab,\s*\.vi-sb-action\s*\{[^}]*font-family:\s*var\(--vi-font-sans/,
+    'public site-block CTA buttons must use var(--vi-font-sans)',
+  );
+
+  // 5. FAQ 44px minimum touch targets & exponential deceleration GPU motion
+  assert.match(extractCssBlock(siteBlocksCss, '.vi-sb-faq-summary'), /min-block-size:\s*var\(--vi-sb-touch\);/, 'FAQ summary must enforce 44px minimum height');
+  const faqInd = extractCssBlock(siteBlocksCss, '.vi-sb-faq-indicator');
+  assert.match(faqInd, /min-block-size:\s*var\(--vi-sb-touch\);/, 'FAQ indicator must enforce 44px minimum height');
+  assert.match(faqInd, /min-inline-size:\s*var\(--vi-sb-touch\);/, 'FAQ indicator must enforce 44px minimum width');
+  assert.match(siteBlocksCss, /--vi-sb-ease:\s*cubic-bezier\(0\.16,\s*1,\s*0\.3,\s*1\);/, 'site-blocks must use exponential deceleration easing');
+  assert.match(siteBlocksCss, /--vi-sb-dur:\s*180ms;/, 'site-blocks transition duration must be 180ms');
+
+  // 6. Manifest & sidebar label whitespace hygiene + fail-closed lint guard
+  for (const entry of manifest.components) {
+    for (const key of ['id', 'title', 'category']) {
+      const val = String(entry[key] || '');
+      assert.equal(val, val.trim(), `manifest ${entry.id}.${key} has leading/trailing whitespace: ${JSON.stringify(val)}`);
+      assert.doesNotMatch(val, /\s{2,}/, `manifest ${entry.id}.${key} has double spaces: ${JSON.stringify(val)}`);
+    }
+  }
+  for (const m of indexHtml.matchAll(/file:\s*'([^']+)'[^\n]*label:\s*'([^']*)'/g)) {
+    assert.equal(m[2], m[2].trim(), `preview/index.html label for ${m[1]} has leading/trailing whitespace`);
+    assert.doesNotMatch(m[2], /\s{2,}/, `preview/index.html label for ${m[1]} has double spaces`);
+  }
+  const badLint = lintCatalogContract([{
+    id: 'editorial-callout-band',
+    file: 'preview/editorial-callout-band.html',
+    title: ' Leading space title',
+    category: 'public-continuity',
+    subFacet: 'site-blocks',
+    adr: 'ADR-027',
+    stability: 'stable',
+    surfaces: ['website'],
+  }]);
+  assert.ok(badLint.some((p) => p.includes('stray whitespace')), 'lintCatalogContract must fail closed on leading-space titles');
+
+  // 7. Clean URL state normalization & round-tripping
+  const legacyParsed = parseUrlState('?q=&sort=newest&surface=website&facet=governance-gates', '#catalog?specimen=editorial-callout-band');
+  assert.equal(legacyParsed.specimen, 'editorial-callout-band');
+  assert.equal(legacyParsed.surface, 'website');
+  assert.equal(legacyParsed.category, 'governance-gates');
+  assert.equal(legacyParsed.q, '');
+
+  const cleaned = cleanLocationUrl(
+    { pathname: '/videsign/preview/', search: '?q=&sort=newest', hash: '#catalog?specimen=editorial-callout-band' },
+    serializeHashState({
+      category: 'all',
+      surface: 'all',
+      q: '',
+      legacy: false,
+      specimen: 'editorial-callout-band',
+      theme: 'dark',
+      palette: 'violet',
+      motion: 'full',
+      glass: 'opaque',
+    }),
+  );
+  assert.equal(cleaned, '/videsign/preview/#catalog?specimen=editorial-callout-band');
+
+  const fullHash = serializeHashState({
+    category: 'harness-eval',
+    surface: 'workspace',
+    q: 'trace',
+    legacy: false,
+    specimen: '',
+    theme: 'light',
+    palette: 'yarrow',
+    motion: 'reduced',
+    glass: 'tactile-blur',
+  });
+  assert.equal(fullHash, '#catalog?facet=harness-eval&surface=workspace&q=trace&theme=light&palette=yarrow&motion=reduced&glass=tactile-blur');
+  const roundTripped = parseUrlState('', fullHash);
+  assert.equal(roundTripped.category, 'harness-eval');
+  assert.equal(roundTripped.surface, 'workspace');
+  assert.equal(roundTripped.q, 'trace');
+  assert.equal(roundTripped.theme, 'light');
+  assert.equal(roundTripped.palette, 'yarrow');
+  assert.equal(roundTripped.motion, 'reduced');
+  assert.equal(roundTripped.glass, 'tactile-blur');
 });
