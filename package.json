@@ -3,6 +3,17 @@
   "version": "1.1.0",
   "description": "Canonical Nocturne Museum design system for Vidoxlabs",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Vidoxlabs/videsign.git"
+  },
+  "homepage": "https://github.com/Vidoxlabs/videsign#readme",
+  "bugs": {
+    "url": "https://github.com/Vidoxlabs/videsign/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "main": "mcp-server.js",
   "bin": {
     "videsign": "./scripts/pull-component.js"

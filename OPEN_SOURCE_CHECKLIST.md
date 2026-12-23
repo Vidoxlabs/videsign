@@ -23,7 +23,9 @@ Nothing in this document authorizes a license change, registry publish, or branc
 - [x] **Add `prepack` script:** `"prepack": "npm run tokens"` ensures `dist/` is built before packing even though `dist/` is gitignored.
 - [x] **Dry-run tarball inspection & size/boundary gates:** Verified via `test/pack.test.js` (`250` files, `3,862,697` bytes unpacked / `630,289` bytes `.tgz`, budgets `5 MiB` unpacked / `1.5 MiB` `.tgz`; excludes `brand/`, `canon/`, `assets/`, `test/`, `consumer/test/`, `.github/`, and binary/raster media; runs standalone `videsign` CLI smoke checks inside an extracted temp tarball).
 - [x] **Draft contributor and trademark docs:** Added `CONTRIBUTING.md`, draft `TRADEMARKS.md`, and `consumer/{astro,react,html}.md` integration guides.
-- [ ] **Configure npm trusted publishing / provenance:** Set up a tag-gated GitHub Actions release workflow with `--provenance` and scoped `@vidoxlabs` publish permissions (pending CEO approval).
+- [x] **Add OIDC release workflow & runbook:** Added `.github/workflows/release.yml` (least-privilege `verify` / `publish` / `github-release` jobs gated by `environment: npm-publish`, zero static tokens, Node 24, `package-manager-cache: false`), `package.json` provenance metadata (`repository`, `homepage`, `bugs`, `publishConfig.access: "public"`), `RELEASING.md`, and `test/release-workflow.test.js`.
+- [ ] **Configure npm trusted publishing & `npm-publish` environment (CEO action):** Create the protected `npm-publish` GitHub Environment (required reviewer + `v*` tag rule), complete the one-time initial 2FA bootstrap publish of `@vidoxlabs/videsign`, bind `release.yml` on npmjs.com Trusted Publisher settings, and lock publishing access to "Require two-factor authentication and disallow tokens".
+- [ ] **Cut initial public release tag:** Push the first approved semver tag (`v0.1.0` or target launch version) and approve `npm-publish` deployment.
 
 ## 4. Hosted Artifacts (CDN / GitHub Pages)
 
