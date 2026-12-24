@@ -12,7 +12,7 @@
 *.mp4
 *.mov
 *.webp
-# 3D avatars (ADR-029): the text contract, checker and build script are committed,
+# 3D avatars (ADR-030): the text contract and checker are committed,
 # never a built model or a Blender file.
 *.vrm
 *.glb

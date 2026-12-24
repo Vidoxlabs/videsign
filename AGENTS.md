@@ -30,9 +30,11 @@ design system — the shared visual language for all Vidoxlabs products and appl
   `shadow-sm`, inline style or script, emoji, overclaiming text, glass scope, nesting and
   layer limit, signature-colour rules, ADR-025 anti-slop rules (em/en-dash ban,
   expanded AI copywriting cliches, `<td>` pill-soup ban, box-in-box border depth >= 4,
-  middle-dot chains >= 3, bare `outline-none`, raw `h-screen`/`min-h-screen`, external
-  placeholder image URLs, and OKLCH ΔL contrast floors), plus ADR-027 `lintBackgroundPatterns()`
-  zero-dot background checks. `npm run lint` runs ESLint and then this script.
+  `middle-dot chains >= 3`, bare `outline-none`, raw `h-screen`/`min-h-screen`, external
+  placeholder image URLs, and OKLCH ΔL contrast floors), ADR-027 `lintBackgroundPatterns()`
+  zero-dot background checks, plus ADR-029 contract checks (required ARIA roles, valid
+  `--vi-*` token references, WCAG contrast via `lib/contrast.js`, redundant nested frame
+  checks, and catalog contract). `npm run lint` runs ESLint and then this script.
 - **scripts/generate-standard.js**: Emits `dist/standard.json` and `dist/standard.md`, the
   machine-readable rule set (glass, typography, geometry, motion and ambient loops, stage
   backdrop, five-bar rule, graph line, chat dock, conversation surface, explorable instrument, memory field, accessibility) plus the ADR index and the
@@ -53,7 +55,8 @@ design system — the shared visual language for all Vidoxlabs products and appl
   pipeline figure. After changing `lib/memory-field.js`, run `npm run memory-field:fragment`.
   `lib/asset-service.js` implements the consolidated Phase 0 read-only persona asset Worker logic (ADR-022).
   `lib/specimen-layouts.css`, `lib/core-components.css|js`, `lib/extended-primitives.css|js`, `lib/workspace-components.css|js`, `lib/family-contracts.css|js`, `lib/family-surfaces.css|js`, `lib/harness-runtime.css|js`, `lib/bloom-workflows.css|js`, and `lib/site-blocks.css|js` provide zero-hex `oklch()` container-query layouts, core UI controls, extended UI primitives, workspace/conversation controllers, family contract/workbench surfaces, runtime/workflow controllers, and borderless tonal site canvas blocks with VWXYZ `data-palette` accents and unified 14px/10px canonical radii.
-  `lib/design-studio.js` owns the 137-component catalog (131 modular `object` blocks + 6 optional `reference-composition` layouts), 12 archetypes, `palette` (`violet|wisteria|xylia|yarrow|zinnia`) and `high-contrast` support, proactive Design Read + 3-dial (`variance`, `motion`, `visualDensity`) brief compiler, anti-slop pre-flight checklist, reference contract, `dist/components.manifest.json` generator, and multi-slot page scaffolder (ADR-023, ADR-024, ADR-025, ADR-027).
+  `lib/design-studio.js` owns the 141-component catalog (135 modular `object` blocks + 6 optional `reference-composition` layouts), 4 workspace sub-facets (`conversation`, `governance-gates`, `memory-context`, `harness-eval`), 12 archetypes, `palette` (`violet|wisteria|xylia|yarrow|zinnia`) and `high-contrast` support, proactive Design Read + 3-dial (`variance`, `motion`, `visualDensity`) brief compiler, anti-slop pre-flight checklist, reference contract, `dist/components.manifest.json` (`videsign.components-manifest/v2` with per-item `pull` descriptors), `searchComponents`, `pullComponent`, `pullKit` (`SURFACE_KITS`), and multi-slot page scaffolder (ADR-023, ADR-024, ADR-025, ADR-027, ADR-029).
+  `lib/pull-adapter.js` is the shared HTML/Astro/React deterministic pull transformer, provenance header emitter, text-brace escaper, and JSX attribute normalizer used by MCP, CLI (`scripts/pull-component.js`, bin `videsign`), and the Catalog Pull Drawer.
 - **pipeline/**: Persona asset pipeline (`animation/`, `audit/`, `templates/`) and `pipeline/service/` (`worker.js`, `wrangler.toml`, `migrations/` D1 SQL schema + SHA-256 `manifest.json`, `README.md`) consolidated from `vi-assets` under ADR-022.
 - **mcp-server.js**: The MCP server that exposes this design system to product
   repositories for cross-repo token and fragment fetching. Tools: `resolve_token` (one token
@@ -61,6 +64,9 @@ design system — the shared visual language for all Vidoxlabs products and appl
   `memory_field` (memory field SVG, text equivalent and contrast report),
   `stage_backdrop` (stage SVG plus its contrast report),
   `component_catalog` (discover and retrieve modular `preview/` components by ID, category, consumer, or `kind`),
+  `search_components` (compact filtered discovery with `subFacet`, `surface`, `stability`, and bounded `limit`, ADR-029),
+  `pull_component` (single-step self-contained `html`/`astro`/`react` bundle with provenance headers, CSS/JS deps, idempotent `mount(root) => () => void` hooks, tokens used, and ADR constraints, ADR-029),
+  `pull_kit` (cohesive `website`/`docs`/`workspace` starter bundles with deduplicated imports and ordered slot layout notes, ADR-029),
   `design_brief` (compile structured design briefs + Keep/Change/Do not copy reference contracts with theme and `palette`), and
   `scaffold_page` (assemble multi-slot Nocturne page scaffolds with required stylesheets, `data-palette`, and framework notes).
 - **assets/**: Local-only design images (gitignored). See `assets/README.md` for the
@@ -69,11 +75,10 @@ design system — the shared visual language for all Vidoxlabs products and appl
   rasters, each by its own decision: `brand/repo-banners/` (ADR-026) and
   `canon/vwxyz/chibi/` (ADR-028, reference candidates only).
 - **canon/vwxyz/**: Persona character canon. Never invent character colors. Published images will be served from the asset service (planned, ADR-010); `canon/vwxyz/chibi/` holds committed chibi reference candidates (ADR-028).
-- **canon/avatar/**: 3D avatar canon (ADR-029, Proposed). `README.md` sets the look and behaviour of the
-  neutral default avatar, `reviewer-checklist.md` holds the yes or no render checks, and
-  `avatar-format.json` is the single source for budgets, bones and expression names. The neutral
-  avatar is not a persona and takes nothing from `canon/vwxyz/` except the ink colour. Never commit a
-  `.vrm`, `.glb`, `.gltf` or `.blend` file, or a render of one.
+- **canon/avatar/**: 3D avatar canon for the five personas (ADR-030, Proposed). `README.md` sets how the
+  figures look and behave, `reviewer-checklist.md` holds the yes or no render checks, and
+  `avatar-format.json` is the single source for budgets, bones and expression names. Colours come from
+  `canon/vwxyz/palette.json`. Never commit a `.vrm`, `.glb`, `.gltf` or `.blend` file, or a render of one.
 - **dist/**: Generated artifacts (gitignored). Produced by `npm run tokens`. Consuming
   repos import `dist/tailwind.config.js` together with `dist/tokens.css`. Colour
   utilities are `color-mix()` of `var(--vi-colors-<key>, <hex>)`: `tokens.css`
@@ -127,9 +132,12 @@ Within the `videsign` repository, agents are restricted to the following command
   the persona dialect contract (`test/dialects.test.js`), the avatar canon contract
   (`test/avatar-canon.test.js`), the avatar format contract (`test/avatar-format.test.js`).
   Run this after changing `mcp-server.js`, `DESIGN.md` tokens, `canon/vwxyz/`, `canon/avatar/`, `brand/`, or any fragment.
+- `npm run component:new -- --id <slug> --category <cat>`: Scaffolds an ADR-029 compliant
+  fragment in `preview/`, registers it in `lib/design-studio.js` and `preview/index.html`, and
+  creates a contract test stub under `test/`.
 - `npm run canon:check`: Runs the persona canon contract on its own.
 - `node scripts/avatar-tool.js`: Checks a built avatar file against `canon/avatar/avatar-format.json`.
-  Usage is in the file header. Run it on every local avatar build before review (ADR-029).
+  Usage is in the file header. Run it on every local avatar build before review (ADR-030).
 - `npm run stage:fragment`: Regenerates `preview/stage-backdrop.html` from `lib/stage.js`.
 - `npm run memory-field:fragment`: Regenerates `preview/memory-field.html` and
   `preview/memory-pipeline.html` from `lib/memory-field.js`.

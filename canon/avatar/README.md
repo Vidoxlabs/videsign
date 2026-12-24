@@ -1,311 +1,206 @@
 # 3D avatar canon v1
 
-- **Status:** Proposed (awaiting owner ratification, ADR-029). Nothing here is released.
-- **Date:** 2026-12-21.
-- **Format source:** `canon/avatar/avatar-format.json`. It alone sets the numeric budgets, the required bones, the expression names and the file checks. This document sets how the avatar looks and behaves. If the two disagree on a format question, the JSON wins.
-- **Colour source:** the `colors` matrix in `DESIGN.md`, `brand/tokens.json` and `canon/vwxyz/palette.json`. If a hex below disagrees with its source, the source wins.
+- **Status:** Proposed (awaiting owner ratification, ADR-030). Nothing here is released.
+- **Date:** 2026-12-23.
+- **Format source:** `canon/avatar/avatar-format.json`. It alone sets the numeric budgets, the required bones, the expression names and the file checks. This document sets how the avatars look and behave. If the two disagree on a format question, the JSON wins.
+- **Character source:** `canon/vwxyz/`. `palette.json` sets the colours, `vocabulary.json` the expression names and notes, and its README the outfits.
 - **Review:** [`reviewer-checklist.md`](reviewer-checklist.md).
 
 ## 1. Scope
 
-The desktop companion shows a figure in a small floating window. This canon defines the figure that appears when a user has not chosen one: the **neutral avatar**. A user can import their own avatar instead. An imported avatar has to load safely. It does not have to follow sections 2 to 4.
+The desktop companion shows a figure in a small floating window. This canon covers the five personas as 3D figures: Violet, Wisteria, Xylia, Yarrow and Zinnia.
 
-The neutral avatar belongs to nobody. It has no name, no backstory and no link to the five personas in `canon/vwxyz/`. Section 10 says how a persona could be mapped to 3D later. No persona model is approved or built here.
+- **Chibi set: built, not released.** All five exist as local files. This document describes them.
+- **Adult set: later.** It is paused and nothing here describes it.
+- **A user's own avatar.** It has to load safely, which is the `import` profile of the format contract. It does not have to follow sections 2 to 4.
 
-The avatar is one file in the VRM 1.0 format with MToon materials, built by a script from simple shapes. No sculpting, no painted textures and no image files are needed.
+Which figure a product shows first is a product decision and is not set here.
 
-## 2. The neutral avatar
+Each avatar is one VRM 1.0 file with MToon materials. No 3D file and no render of one is committed (ADR-002, ADR-030).
 
-**In one sentence:** a calm adult in a plain deep green jacket, with a close cap of short hair, two dark oval eyes and the start of a smile.
+## 2. The five figures
 
-### Units and axes
+### Where the shape comes from
 
-All sizes are in head heights. **1 H = 0.24 m**, so the figure is 7 H, or 1.68 m, tall. Seven heads is the adult proportion used by the full figures in `canon/vwxyz/`.
+The front view follows that persona's `neutral` drawing in `canon/vwxyz/chibi/`. The sides and back follow the family rules, because the drawings show only the front. Colours never come from the drawings. They come from `palette.json`.
 
-Axes follow VRM: `y` is up with the soles at 0, `z` is forward, `x` is sideways, and the figure is symmetrical about `x = 0`. The file is saved in the VRM T-pose. Section 6 gives the resting pose.
+Those drawings are reference candidates on hold, and all of them fail colour check C8 (ADR-028). That is why only their shape is used.
 
-"Ring" means an ellipse in the `x`/`z` plane. "Loft" means a smooth skin joining the listed rings in order, closed at both ends. Choose segment counts that look round at 640x840 and stay inside the budget in `avatar-format.json`.
+| Figure | Lower body | What sets her apart | Heads tall |
+| --- | --- | --- | --- |
+| Violet | Straight trousers, loafers | Side-swept fringe over near-black hair, head slightly tilted | 2.9 |
+| Wisteria | Straight trousers, low pumps | Soft pale bob, small smile, the quietest contrast of the five | 3.2 |
+| Xylia | Pleated skirt, opaque tights, loafers | Crimson streaks through silver hair, level stare, full tail | 2.8 |
+| Yarrow | Pinstriped pencil skirt, sheer tights, pumps | Feathered hair with one loose curl on top | 2.7 |
+| Zinnia | Plain pencil skirt, sheer tights, pumps | Longest bob, magenta streaks, weight on one leg | 2.6 |
 
-### Head
-
-| Part | Shape | Size and place, in H |
-| --- | --- | --- |
-| Skull | Rounded egg, centre `y` 6.50, chin 6.00, crown 7.00 | Half-width 0.38, half-depth 0.42 at the centre |
-| Skull profile | At distance `d` from the centre, multiply half-width and half-depth by `(1 - (d / 0.5)^2.3)^(1 / 2.3)`. Below the centre, also multiply by `1 - 0.10 * (d / 0.5)^2` | A fuller jaw than a plain egg |
-| Hair cap | A shell 0.035 outside the skull, from the hairline to the crown, with its lower edge folded in to the skull | One smooth mass. No strands, parting, fringe or curl |
-| Hairline | `y` 6.82 across the front 40 degrees each side, easing to 6.42 at 90 degrees and 6.16 from 160 degrees to the nape | Ease with a half cosine |
-| Nose | Small egg centred on the face surface at `y` 6.36 | Half-width 0.03, half-height 0.06, half-depth 0.045. No outline |
-| Neck | Tube from `y` 5.60 to 6.20 | Radius 0.21 to 0.20 |
-
-There are no ears of any kind. The hair cap covers the place where they would be. It may read as cropped hair or as a plain cap, and it must not be detailed towards either.
-
-### Face
-
-The eyes, brows and mouth are flat shapes projected onto the skull and lifted 0.008 H off it. The eye highlight is lifted 0.012 H. All positions are for the neutral expression.
-
-| Part | Shape | Size and place, in H |
-| --- | --- | --- |
-| Eye, each | Upright oval, solid ink. No white, iris, lashes or lids | Centre `x` 0.17, `y` 6.50. Half-width 0.055, half-height 0.085 |
-| Eye highlight, each | One disc, on the upper left of both eyes as the viewer sees them | Radius 0.018, offset 0.018 left and 0.038 up |
-| Brow, each | Bar with round ends | Centre `x` 0.17, `y` 6.66. Length 0.15, thickness 0.022. Inner end 5 degrees down, so it reads level from the default camera |
-| Mouth | Bar with round ends, very slightly curved | Centre `y` 6.22. Width 0.16, thickness 0.022, both corners up 0.012 |
-
-A curved mouth is a parabola. Its middle stays at `y` 6.22 and its corners rise by the stated amount. The neutral curve is about one pixel at 320x420. It is enough to stop the face looking blank, and it is well short of `happy`.
-
-The eyes sit at mid-height on the skull. Lower eyes make the figure look like a child, so do not move them down.
-
-### Body and clothing
-
-| Part | Loft or shape, in H |
-| --- | --- |
-| Jacket | Rings as `y`: half-width, half-depth. 5.80: 0.24, 0.22. 5.76: 0.36, 0.255. 5.68: 0.455, 0.28. 5.605: 0.57, 0.295. 5.535: 0.68, 0.31. 5.42: 0.70, 0.325. 5.20: 0.69, 0.345. 5.00: 0.67, 0.36. 4.40: 0.61, 0.355. 3.75: 0.61, 0.365. 3.30: 0.63, 0.375. 3.15: 0.63, 0.375. 3.09: 0.62, 0.365. 3.06: 0.60, 0.345. Use slightly squared rings (superellipse exponent 2.3) |
-| Collar | Soft rolled collar, widest in the middle. 5.64: 0.29, 0.26. 5.68: 0.33, 0.325. 5.75: 0.345, 0.345. 5.83: 0.325, 0.325. 5.89: 0.29, 0.29. 5.915: 0.24, 0.245 |
-| Front seam | One ink strip down the centre front, 0.022 wide, from the top of the collar to the hem. It follows the collar and the jacket, lifted 0.008 off them |
-| Sleeve, each | Round tube along the arm. The shoulder joint is at `x` 0.58, `y` 5.34. The upper arm is 1.14 long and the forearm 0.98. The shoulder end is half a ball of radius 0.225 centred on the joint. Radius 0.215 a quarter of the way down the upper arm, 0.20 at 0.6 of the way, 0.187 through the elbow, 0.172 at mid-forearm and 0.163 near the cuff. The last 0.07 rounds in to 0.125. At the shoulder the tube is 0.02 deeper from front to back, easing to round at the elbow |
-| Trouser leg, each | At `x` 0.31. `y`: radius from side to side, front to back. 3.60 and 3.00: 0.27, 0.29. 1.95: 0.235, 0.245. 1.00: 0.215, 0.225. 0.26: 0.20, 0.21. 0.22: 0.17, 0.18. The top is hidden in the jacket |
-| Shoe, each | Low rounded shoe in the trouser material, sole flat at `y` 0. From `z` -0.27 to 0.71, 0.34 wide, 0.34 high at the heel and about 0.20 at the toe |
-
-The shoulders slope. The jacket line runs down from the collar and meets the ball of the sleeve without a step or a notch, about 1.6 H across. If a dent shows where the two meet, the jacket is too wide or the sleeve sits too high.
-
-The jacket hangs straight, with a rounded hem and cuffs. The chest is one flat, even plane, and the waist is only slightly narrower than the hem. There are no pockets, buttons, lapels, tie, shirt, piping, badge or belt. These choices keep the figure free of gender cues, and none should be added.
-
-From the front, no line crosses the shoulder. The line between sleeve and jacket starts below the armpit. There is no line at the elbow or the knee.
-
-### Hands
-
-The hands are simple, but they are hands. Each has a palm, four separate fingers and a thumb, all with a relaxed curl. Sizes are for one hand in the T-pose, palm down. "Out" is the distance past the wrist, and "forward" is towards the thumb side.
-
-| Part | Loft or shape, in H |
-| --- | --- |
-| Palm | Rings as out: half-width, half-thickness. -0.08: 0.085, 0.07. 0.02: 0.10, 0.068. 0.12: 0.135, 0.072. 0.23: 0.156, 0.072. 0.30: 0.155, 0.052. 0.35: 0.148, 0.030. 0.37: 0.138, 0.012. Superellipse exponent 2.5. The first ring is hidden in the cuff |
-| Fingers | Four tubes starting at out 0.27, inside the palm. Their centres are 0.081 apart, at 0.1215 and 0.0405 to each side of the middle. Radius 0.035, tapering to 0.031, with a round tip. Narrow the hidden root to half that, so it does not break through the palm |
-| Finger lengths, before the tip | Index 0.31, middle 0.34, ring 0.32, little 0.26. The index finger is at the front |
-| Finger curl | Every finger leaves the palm 6 degrees down. It then bends evenly towards the palm by a further 24, 30, 38 and 48 degrees, index to little. Neighbours fan apart by 1.5 degrees |
-| Thumb | One tube starting at out 0.09, forward 0.08. Length 0.27 before a round tip. Radius 0.05, tapering to 0.042. It leaves the palm 46 degrees forward, straightens to 12 degrees at the tip, and dips 10 degrees towards the palm |
-
-The curl is part of the mesh. It needs no finger bones, and every part of the hand follows the hand bone. The gap of 0.011 between the fingers is narrower than the outline, so the outline fills it and draws one clean line. Do not close the gap. Without it, the fingers join into one shape again at 320x420.
-
-Do not add nails, knuckles, creases or lines on the palm.
-
-### Rig
-
-`avatar-format.json` lists which bones exist. This table says where they sit, in H.
-
-| Bone | Position |
-| --- | --- |
-| Hips, spine, chest | `y` 3.65, 4.10, 4.75 on the centre line |
-| Neck, head | `y` 5.70, 6.05 on the centre line |
-| Shoulder | `y` 5.40, `x` 0.20 |
-| Upper arm, lower arm, hand | `y` 5.34, at `x` 0.58, 1.72, 2.70 in the T-pose |
-| Upper leg, lower leg, foot | `y` 3.60, 1.95, 0.30, at the leg `x` values above |
-| Eyes | `x` 0.17, `y` 6.50, `z` 0. Gaze uses these bones. Turning one slides the eye across the face |
-
-The skull, hair cap, nose and face shapes follow the head bone fully. Blend sleeve and leg weights only within 0.15 H of an elbow or knee. There are no finger bones, spring bones or constraints.
-
-Join everything that shares a material slot into one mesh, except the eyes, highlights, brows and mouth, which form one separate face mesh. This keeps the number of draw calls low and keeps the morph targets off the body.
+"Heads tall" is measured from the sole to the top of the hair, without the ears, and divided by the height from chin to the top of the hair. Every file is about 1 m tall, ears included.
 
 ### Colours
 
-Every colour already exists in this repository. Do not add one. `body`, `hair`, `jacket` and `trousers` carry the outline. The other slots do not.
+Every lit colour of the hair, under-light, eyes, trim, tie, tail tip, skin, blazer, shirt and line is the exact `palette.json` value. The palette has no shadow colours, and a lit figure needs them. They are derived by rule, so that nobody picks one by eye:
 
-| Material slot | Lit colour | Shadow colour |
+- **Shadow:** in OKLCH, lightness times 0.84. Chroma and hue stay the same.
+- **Skin shadow:** lightness times 0.86, chroma times 1.8, hue turned 14 degrees towards red. The plain rule makes skin look grey.
+
+| Part | Lit | Shadow |
 | --- | --- | --- |
-| `body` (skull, neck, hands) | `brand/tokens.json` `brand-field-light` `#F7F7F5` | `{colors.surface-plugin-attention-bg-light}` `#F8F0DB` |
-| `body_plain` (nose) | Same as `body` | Same as `body` |
-| `hair` (cap) | `{colors.border-graph-line-base}` `#80808A` | `{colors.border-graph-line-light}` `#64748B` |
-| `jacket` (jacket, collar, sleeves) | `{colors.border-graph-cluster-light}` `#0F766E` | `{colors.border-entity-concept-light}` `#22634A` |
-| `trousers` (legs, shoes) | `{colors.border-graph-line-base}` `#80808A` | `{colors.border-graph-line-light}` `#64748B` |
-| `ink` (eyes, brows, mouth, seam, outline) | `palette.json` `shared.lineart` `#1A1A1F` | Same as lit |
-| `highlight` (eye highlight) | `{colors.text-content-primary-base}` `#FFFFFF` | Same as lit |
+| Skin | `#F6D5C3` | `#E2A391` |
+| Shirt | `#F7F7F5` | `#C4C4C2` |
+| Hair, Violet | `#1F1D26` | `#16141D` |
+| Hair, Wisteria | `#CDC3EE` | `#A399C2` |
+| Hair, Xylia | `#E4E6EA` | `#B4B6BA` |
+| Hair, Yarrow | `#D6BE8C` | `#AD9565` |
+| Hair, Zinnia | `#5A3A30` | `#492A21` |
 
-Two of these tokens are written in OKLCH in `DESIGN.md`. The hex here is that value in sRGB, rounded to eight bits.
+The blazer has one tone. Its folds and seams are drawn lines. Highlights, the darker and lighter parts of the iris, lips, tights and the inside of the ears and mouth are further steps of these colours. **All derived colours are proposals.** They do not extend `palette.json`, and image work must not copy them from here.
 
-**The jacket is the one colour.** It is a quiet deep green, and everything else stays grey, off-white or ink. It belongs to no persona: the closest persona signature or secondary colour is ΔE00 27.8 away from the lit green and 34.0 from its shadow. It is not a status colour either. The closest status colour is 25.1 away.
+### Where the figures and the written canon differ
 
-**The body is paper, not skin.** It is a warm off-white with a cream shadow. Both sit close to paper white rather than to a natural skin tone, so the figure is not meant to stand for any group of people. An earlier version used a cool grey body with a blue-grey shadow, which looked lifeless. Do not go back to grey, and do not move the body towards pink, peach or brown.
+The figures follow the drawings here. The owner has not chosen between the two, so neither side has been changed.
 
-Only the hex values are borrowed. On the figure, the green does not mean a graph link, and the cream does not mean that something needs attention.
-
-### What it must never have
-
-- A second accent colour, a status colour, or a pattern.
-- Cat ears, a tail, a coloured under-light, signature trim, a black blazer, a tie, or any persona accent colour.
-- A likeness to a real person, a commercial character or another companion product.
-- A child's proportions, a large head, round cheeks or low-set eyes.
-- Sexualised shape, pose, clothing or camera angle.
-- Text, logos, numbers, badges, jewellery, glasses, hats or props.
-- A visor, a screen for a face, glowing eyes, a line joining the eyes, or visible joints. It is a person in a jacket, not a robot.
-- A blank, hairless head. In prototype renders it lost its front and back and looked lifeless.
-- A grey face, or a neutral mouth that is dead straight. Together they look blank.
-- Mitten hands with the fingers joined into one shape, or detailed hands with nails and knuckles.
-- Square shoulders, or a step where the sleeve meets the jacket.
+| Point | `canon/vwxyz/README.md` | Drawings and figures |
+| --- | --- | --- |
+| Chibi proportions | 1.8 to 2 heads tall, head about 55% of the height | 2.6 to 3.2 heads tall, head 31 to 39% |
+| Piping | Lapel, outer collar, pocket flaps and cuff edge | Also along the front edge and the hem |
+| Xylia's skirt | Knee length | Above the knee |
+| Under-light | Under the fringe and the inner trim | Also streaks through the hair on Xylia, Yarrow and Zinnia |
+| Highlights | At most one | One in each eye, and a row of small ones on the hair |
 
 ## 3. Expressions
 
-Each expression changes only the eyes, brows and mouth. The skull never deforms. `avatar-format.json` lists the names a file must carry and says which are VRM presets and which are custom. This section describes each of them for the neutral avatar. A new name is described here before it is built.
+Every figure carries the same 22 expressions. `avatar-format.json` lists the names a file must carry and says which are VRM presets.
 
-"Height" is a fraction of the neutral eye height. Brow tilt is added to the neutral tilt. "Left" and "right" are as the viewer sees them. Values without a side apply to both. Mouth values replace the neutral ones, so "straight" means no curve at all.
+| Group | Names |
+| --- | --- |
+| Emotions | `happy`, `smile`, `laugh`, `sad`, `worried`, `angry`, `surprised`, `thinking`, `curious`, `focused`, `sleepy`, `smug`, `wink`, `alert` |
+| Eyes | `blink`, `blinkLeft`, `blinkRight` |
+| Speech | `aa`, `ih`, `ou`, `ee`, `oh` |
 
-| Expression | Eyes | Brows | Mouth | Reads as |
-| --- | --- | --- | --- | --- |
-| `neutral` | As section 2 | As section 2 | As section 2 | Attentive and at rest. This is the rest face, with every weight at zero |
-| `blink` | Close to a bar 0.12 wide and 0.022 thick at `y` 6.47. Highlight hidden | Down 0.01 | No change | Eyes shut |
-| `happy` | Height 0.78, up 0.01 | Up 0.02 | Width 0.20, corners up 0.04 | A closed, friendly smile |
-| `sad` | Height 0.85, down 0.006 | Up 0.01, inner ends up 14 degrees | Width 0.14, corners down 0.03 | Sorry about a result, not in tears |
-| `surprised` | Height 1.15 | Up 0.05 | Open oval, 0.09 wide and 0.10 high | A small, brief surprise |
-| `thinking` | Height 0.88. Both slide 0.025 left and 0.02 up | Right up 0.035. Left inner end down 4 degrees | Width 0.11, straight, moved 0.02 left | Looking away to work something out |
-| `alert` | Height 1.15 | Up 0.055 | Width 0.10, straight | Something needs the user. Awake, not alarmed |
-| `smug` | Height 0.62, down 0.015 | Right up 0.025 | Width 0.17, right corner up 0.04, left half straight | Quietly pleased. Never mocking the user |
-| `wink` | Right eye closed as in `blink`. Left eye unchanged | Right down 0.01, left up 0.01 | Width 0.18, corners up 0.03 | A light, friendly aside |
+- Neutral is the rest face, with every weight at zero. `success` in the vocabulary uses `happy`.
+- "Left" and "right" are the figure's own.
+- The notes per persona in `vocabulary.json` are binding. For example, Xylia's `laugh` is a restrained smirk, and Wisteria's `angry` is quiet disappointment.
+- `excited`, `proud`, `confused`, `determined`, `shocked`, `embarrassed`, `annoyed` and `disgusted` are not built.
+- The skull never deforms. Lids, mouth, brows and Wisteria's tear are flat shapes that move over the face.
 
-The neutral avatar has no `angry` and no `relaxed`. The contract does not require them, a default figure has no reason to be angry at the person using it, and the resting face already reads as relaxed.
+Xylia and Yarrow carry one more, `seated`. It is not a face. It lays the skirt over the lap.
 
-`neutral`, `happy` and `smug` all curve upwards, so check them side by side at 320x420. The eyes tell them apart as much as the mouth: full height, 0.78 and 0.62.
+What the product must do:
 
-The visemes change only the mouth. An open mouth is a solid ink oval centred at `y` 6.22, with no teeth or tongue.
-
-| Viseme | Width | Height | Sound |
-| --- | --- | --- | --- |
-| `aa` | 0.16 | 0.13 | Open, as in "spa" |
-| `ih` | 0.16 | 0.045 | Narrow, as in "sit" |
-| `ou` | 0.08 | 0.07 | Small and round, as in "blue" |
-| `ee` | 0.21 | 0.075 | Wide, as in "bed" |
-| `oh` | 0.11 | 0.13 | Tall and round, as in "go" |
-
-Build notes:
-
-- Keep the same vertex order in the curved mouth bar and every mouth oval, so one can morph into another. Do the same for the open and closed eye.
-- Set `overrideBlink` to `block` on `wink` and to `blend` on the other six emotions. Without it, a blink on top of a narrowed eye turns the shape inside out.
-- Set `overrideMouth` to `blend` on `surprised` and `none` on the rest.
-- While the figure speaks, the product keeps any emotion at half weight or less.
+1. Apply `overrideBlink` and `overrideMouth` from the file, as VRM 1.0 says. Adding the weights without them turns the lashes inside out.
+2. Set `seated` to 1 together with the sitting pose, and fade it with the pose.
+3. Hold `ou` at about 0.55 or less while `sad` or `angry` is on. At full weight the small mouth bends into a V.
+4. Hold an emotion near half weight during speech where the file blends the mouth away, or use `smile`.
 
 ## 4. The flat look in 3D
 
-`canon/vwxyz/README.md` section 2 fixes the family look for drawings: a uniform line, one shadow tone, at most one highlight and no gradients. This table turns each rule into an MToon setting. Hex values are sRGB. MToon colour factors are linear, so convert them.
+`canon/vwxyz/README.md` section 2 fixes the family look: a uniform line, one shadow tone and no gradients. This is how the files carry it.
 
-| Canon rule | MToon setting |
+| Rule | In the file |
 | --- | --- |
-| One shadow tone | `shadeColorFactor` is the slot's shadow colour. `shadingShiftFactor` 0. No shade or shift texture |
-| No gradient | `shadingToonyFactor` 0.95. This gives a hard edge without dividing by zero at 1.0 |
-| At most one highlight | The eye highlight is the only one. `parametricRimColorFactor` is black, there is no matcap texture, and nothing is emissive |
-| Uniform line `#1A1A1F` | `outlineWidthMode` `screenCoordinates`, `outlineWidthFactor` 0.004, `outlineLightingMixFactor` 0 |
-| Flat face features | `ink` and `highlight` use the same lit and shadow colour, and set the outline mode to `none` |
-| Opaque | All materials are opaque and single-sided. No transparency |
+| One shadow tone | Each surface has one lit and one shadow colour. `shadingToonyFactor` 0.99 gives a hard edge without dividing by zero at 1.0 |
+| Exact colours | One small palette texture, and a second for the shadows. An edge between two colours is geometry, so it stays sharp at any size |
+| Uniform line `#1A1A1F` | Most lines are modelled: a shell turned inside out, 2.7 mm outside the surface. The head, neck and hands use the MToon outline instead, set to look the same |
+| No glow | The rim colour is black. There is no matcap, normal map or emission |
+| Opaque | No transparency, and every surface is single-sided |
 
-A line of 0.004 of the frame height is about 1.7 px in a 420 px window. It is close to the proportion of the chibi outline, 6 px on a 1596 px canvas. Brows, mouth and seam are 0.022 H thick, which matches the outline in the default framing.
+Between two near-black areas the canon line cannot be seen. There the line is `#08080B`, which is also a proposal.
 
-Outlined meshes need smooth, shared normals. A split normal breaks the line open at that edge.
+The eyes stand slightly in front of the face, so from the side a far eye would cover the line at the edge of the face. A separate line part sits beside the far eye and moves with the same expressions. On Wisteria it spans the whole face, with a skin-coloured sheet beneath it.
 
-Lighting for the previews and the product:
-
-- One white directional light, 35 degrees to the viewer's left and 35 degrees up, moving with the camera. Set it so that a lit surface shows its exact lit hex.
-- No ambient light, no environment map, no cast shadows, no bloom and no tone mapping. In Blender, use the Standard view transform.
+Light it with **one white directional light that moves with the camera**, from the viewer's upper left, set so that a lit surface shows its exact lit colour. In three.js that is an intensity of pi. Use no ambient light, environment map, cast shadow, bloom or tone mapping. A light fixed in the scene leaves a dark zone on the back of the hair.
 
 ## 5. Framing and legibility
 
-The reference window is 320x420, with a transparent background. The camera is level, in front of the figure, with a vertical field of view of 20 degrees.
+The reference window is 320x420 with a transparent background. The camera is level and in front, with a vertical field of view of 16 degrees. The whole figure is in view, from the ears to the shoes, with about 5% of space around it. Never show a cut edge.
 
-| Framing | Frame height | Centred on `y` | Head height at 420 px | Use |
-| --- | --- | --- | --- | --- |
-| `half` (default) | 5.2 H | 4.75 H | About 80 px | Conversation. Shows the head to the upper legs, with both hands in view |
-| `full` | 7.5 H | 3.55 H | About 56 px | When the window has no control bar, or the user asks for the whole figure |
+A figure must read on any desktop without a card, glow or shadow behind it. The table gives the contrast ratio of each colour against three desktops. Hair and trim are listed as Violet, Wisteria, Xylia, Yarrow, Zinnia.
 
-In `half`, the legs run off the bottom of the frame. The window's control bar covers that edge, so the figure appears to stand behind it. If the bar is hidden, use `full`. Never show a cut edge.
+| Desktop | Line | Skin lit, shadow | Shirt | Blazer | Hair | Trim |
+| --- | --- | --- | --- | --- | --- | --- |
+| Light, `{colors.surface-background-primary-light}` `#F8F9FA` | 16.44 | 1.31, 2.02 | 1.02 | 17.75 | 15.79, 1.58, 1.19, 1.72, 9.57 | 4.02, 2.04, 4.57, 2.04, 3.71 |
+| Dark, `{colors.surface-background-primary-base}` `#0A0A0E` | 1.14 | 14.33, 9.30 | 18.42 | 1.06 | 1.19, 11.89, 15.81, 10.92, 1.96 | 4.67, 9.18, 4.10, 9.18, 5.05 |
+| Hard, `{colors.text-content-secondary-light}` `#475569` | 2.29 | 5.49, 3.57 | 7.06 | 2.47 | 2.20, 4.56, 6.06, 4.19, 1.33 | 1.79, 3.52, 1.57, 3.52, 1.94 |
 
-For an imported avatar, use its standing height divided by 7 as H and apply the same table.
-
-The figure must read on any desktop without a card, glow or shadow behind it. The rule is that the outline or the fill next to it reaches 3:1 against the desktop.
-
-| Desktop | Outline | `body` lit, shadow | `jacket` lit, shadow | `hair` and `trousers` lit, shadow |
-| --- | --- | --- | --- | --- |
-| Light, `{colors.surface-background-primary-light}` `#F8F9FA` | 16.44 | The outline carries it | The outline carries it | The outline carries it |
-| Dark, `{colors.surface-background-primary-base}` `#0A0A0E` | 1.14 | 18.42, 17.39 | 3.61, 2.78 | 5.06, 4.15 |
-| Hard, `{colors.text-content-secondary-light}` `#475569` | 2.29 | 7.06, 6.67 | 1.38, 1.07 | 1.94, 1.59 |
-
-The face and hands clear 3:1 on every possible desktop colour. The lowest case is 3.93. The hair and clothes do not on some dark mid-tones, as the last row shows. On the dark desktop the lit jacket clears 3:1 and its narrow shadow does not. Both are accepted, because the face and hands carry the expression.
+- **The face always reads.** The line or the lit skin reaches 3:1 on every grey. The lowest case is 3.55.
+- **The blazer does not read on a dark desktop**, and neither does the hair of Violet and Zinnia. The face, shirt, hands and trim carry the figure there. A light edge for dark desktops is possible and is not built.
 
 ## 6. Pose and idle behaviour
 
-**Resting pose.** Standing, weight even, facing the viewer. From the T-pose, lower the upper arms until they hang 11 degrees out from vertical. Bend the elbows 24 degrees forward, and let the forearms hang 3 degrees out from vertical as seen from the front. Start with the palms facing inwards, then turn each hand 35 degrees about its own length, so that the back of the hand comes partly to the front. That turn shows the thumb and the fingers to the camera.
+**Resting pose.** Standing with the arms down and slightly out, facing the viewer. The file itself rests in the VRM T-pose, so the product applies the resting pose. Each figure has its own. They are kept with the local build and not in the VRM file.
 
 **Idle.** The product drives these. The file carries no animation.
 
 | Motion | Limit |
 | --- | --- |
-| Breathing | The chest turns up to 1 degree, one breath about every 4 seconds |
-| Sway | The hips turn up to 1 degree, over 8 to 10 seconds |
-| Blink | About 150 ms, at uneven gaps of 3 to 6 seconds |
-| Gaze | Towards the viewer. An occasional glance, turning the eye bones up to 5 degrees |
-| Expression change | Ease over 200 to 300 ms, hold for up to 4 seconds, then return to neutral |
+| Breathing and sway | Spine up to about 1 degree, head and neck together up to about 8 degrees, over several seconds and out of step with each other |
+| Blink | About 160 ms, every 3 to 6 seconds |
+| Gaze | Slow glances up to 14 degrees |
+| Expression change | Ease over about a third of a second |
+| Tail, ears, hair, skirt | Spring bones from the file. The figure must also look right with them off |
 
-The idle avatar does not wave, walk, bounce, dance, fidget or react to being ignored. It does not follow the pointer, because that can feel like being watched. It never moves to win attention.
+The idle avatar does not wave, walk, dance or react to being ignored. It does not follow the pointer, because that can feel like being watched. It never moves to win attention.
 
 ## 7. Accessibility
 
-- **Reduced motion.** With `prefers-reduced-motion: reduce`, the figure holds the resting pose. Breathing, sway, blinking and gaze stop. Expressions switch without easing. While speaking, the mouth holds `aa` at half weight instead of moving. The render loop can stop between changes.
+- **Reduced motion.** With `prefers-reduced-motion: reduce`, the figure holds the resting pose. Sway, blinking, gaze and springs stop, and expressions switch without easing. While speaking, the mouth holds `aa` at about half weight. The render loop can stop between changes.
 - **Pause and hide.** The product offers a visible way to hide the avatar, reachable by keyboard.
-- **Text alternative.** The canvas has `role="img"` and a label naming the avatar and its state, for example "Default avatar, speaking" or "Default avatar, happy". Do not announce blinks, visemes or idle motion.
+- **Text alternative.** The canvas has `role="img"` and a label with the persona and the state, for example "Violet, speaking". Do not announce blinks, visemes or idle motion.
 - **Never the only signal.** Anything the avatar expresses, including speaking, listening and errors, also appears as text in the product.
 - **No flashing.** Nothing flashes more than three times in one second.
 
-## 8. Build and check
+## 8. What was measured
 
-The build script and the built file do not exist yet. The planned path for the script is `scripts/avatar/build-neutral.py`.
+The five local files, checked on 2026-12-23. "Counted" is what the format limit applies to. "Drawn" adds the MToon outline.
 
-1. Read `avatar-format.json` for the budgets, bones and expression names.
-2. Build with headless Blender and its VRM add-on, starting from an empty scene. Use only the shapes in section 2. No random values, downloads or outside files. Record the Blender and add-on versions.
-3. Write the output to `assets/avatar/neutral/v{NNN}/`, which git ignores.
-4. Run the format checker, `scripts/avatar-tool.js`. It arrives with the format contract, and its usage is in its file header.
-5. Render the previews below, open every one, and complete [`reviewer-checklist.md`](reviewer-checklist.md).
-6. Build a second time from a clean start. The shapes, materials and expressions must be identical. Record the SHA-256 of the file that was reviewed.
+| Figure | File | Triangles counted | Triangles drawn | Draw calls | Spring joints |
+| --- | --- | --- | --- | --- | --- |
+| Violet | 4.0 MB | 50,746 | 52,832 | 6 | 32 |
+| Wisteria | 4.3 MB | 52,990 | 54,941 | 6 | 32 |
+| Xylia | 5.0 MB | 50,934 | 52,502 | 6 | 44 |
+| Yarrow | 5.1 MB | 51,474 | 53,219 | 6 | 43 |
+| Zinnia | 5.1 MB | 51,850 | 53,468 | 6 | 40 |
+
+- **Speed.** Each figure ran at 62 frames a second in the companion window, on one desktop computer with a graphics card. Processor load, graphics load, long runs and other computers were not measured.
+- **Format.** All five files pass the 43 rules of the canon profile. The glTF validator reports no errors and no warnings.
+- **Viewers.** Only three.js with `@pixiv/three-vrm` was tried.
+
+### Known flaws
+
+These are visible close up. They are recorded so that nobody has to find them again.
+
+- The line beside the far eye breaks on Violet, Xylia and Yarrow when the head is well turned and the lids are closed or smiling.
+- Wisteria's face line has small breaks partway through a blink, and her nose dot shows in the line in full side view. Her cheek stands up to 7 mm further out than the skull needs, to make room for half-closed lids.
+- Yarrow has broken line tips and faint lines on the hair from the side.
+- Violet has a ragged hair highlight and a small dark mark at one hair tip.
+- All five have a few thin slits between locks of hair.
+- In a fast head turn, Yarrow's hair can pass into the head for a moment.
+
+## 9. Build and check
+
+The figures were built by local scripts with headless Blender. **Those scripts are not in this repository, so nobody can rebuild the figures from it yet.** Committing cleaned-up scripts is separate work and has to happen before a release.
+
+1. Run the format checker on the file: `node scripts/avatar-tool.js check <file.vrm>`.
+2. Render the previews below, open every one, and complete [`reviewer-checklist.md`](reviewer-checklist.md).
+3. Record the SHA-256 of the file that was reviewed.
 
 | Preview set | Views |
 | --- | --- |
-| `turn` | `half` framing, neutral: front, three-quarter (35 degrees), side, back |
-| `full` | `full` framing, neutral: front, three-quarter |
-| `face` | `half` framing, front: every expression and viseme in section 3, at full weight |
-| `tpose` | `full` framing, front, T-pose, camera pulled back until both hands are in view |
+| `turn` | Whole figure, neutral, every 45 degrees |
+| `head` | Head only, neutral, every 45 degrees |
+| `face` | Head from the front, every expression at full weight |
+| `side` | Head at 45, 90, 270 and 315 degrees with `happy`, `sad`, `surprised` and `blink` |
+| `sit` | Whole figure seated, front and back, with `seated` at 1 where the file has it |
+| `tpose` | Whole figure in the T-pose, front |
 
-Render each at 640x840 with a transparent background. Then place `turn` and `full` on the light, dark and hard desktops from section 5, and scale one copy of each preview to 320x420. If Blender cannot preview a screen-space outline, use a preview-only width of 0.021 H for `half` and 0.030 H for `full`. The exported setting stays as section 4 says.
+Render with a transparent background at 640x840 or larger. Then place `turn` on the light, dark and hard desktops from section 5, and scale one copy of each preview to 320x420.
 
-Git ignores `.vrm`, `.glb`, `.gltf`, `.blend` and `.blend1` files, and previews are not committed either (ADR-002, ADR-029).
+## 10. Naming, versions and licence
 
-## 9. Naming, versions and licence
+- File name: `avatar_{vi}-chibi_v{NNN}.vrm`, for example `avatar_violet-chibi_v001.vrm`. The asset id is `avatar/violet-chibi/v001`. A number is never reused, including after a rejection.
+- The local files are pilots. They have no version number yet.
+- A released file will be served from `{ASSET_BASE}/avatar/{vi}-chibi/` (planned). Keys are immutable.
 
-- File name: `avatar_neutral_v{NNN}.vrm`, starting at `v001`. A number is never reused, including after a rejection.
-- Previews: `{set}-{view}.png` in the same version folder, for example `turn-back.png` or `face-happy.png`.
-- Any change to the built file is a new version. A change to this look is also a change to this document.
-- A released file will be served from `{ASSET_BASE}/avatar/neutral/` (planned). Keys are immutable.
+**The figures are not covered by the MIT licence.** They depict the character canon, which `TRADEMARKS.md` reserves. The checker and the format contract are ordinary code and data under the MIT licence.
 
-**Usage licence: open.** The licence for people who use the avatar has not been chosen. The repository `LICENSE` is proprietary and does not grant that use. A VRM 1.0 file must name authors and point to the VRM licence document, and it carries permission settings. The VRM defaults for those settings mean that only the author may use the avatar, and that commercial use, redistribution and modification are not allowed. A default avatar for other people cannot ship that way. Until the choice is made, write every setting out at its VRM default, as `avatar-format.json` requires, and do not release the file.
-
-## 10. Mapping a persona to 3D later
-
-No persona model is approved, planned or built by this document. All 65 chibi reference files are on hold and fail check C8 (`canon/vwxyz/chibi/README.md`), so they are not a source to model from.
-
-A later decision could map each `palette.json` colour to a material slot like this:
-
-| `palette.json` | Material slot |
-| --- | --- |
-| `shared.skin` | `body` |
-| `vi.{name}.hair` | `hair`, used for the hair, outer ears and tail |
-| `vi.{name}.underlight` | `hair_underlight`, a separate strip of geometry |
-| `vi.{name}.inner_ear` | `inner_ear` |
-| `vi.{name}.eyes` | `iris` |
-| `vi.{name}.trim` | `trim`, a separate strip of geometry on the blazer |
-| `vi.{name}.tail_tip` | `tail_tip` |
-| `vi.{name}.tie` | `tie` |
-| `shared.blazer`, `shared.shirt` | `blazer`, `shirt` |
-| `shared.lineart` | `ink` and the outline colour |
-| `vi.{name}.secondary`, `vi.{name}.background` | None. These are not figure colours |
-
-Persona expression names would map through `expressions.vocabulary` in `avatar-format.json`, with the per-persona notes in `canon/vwxyz/vocabulary.json` still binding.
-
-Before any persona model starts:
-
-1. The owner approves a separate decision for persona models.
-2. That persona has approved reference art, with C8 passing on it.
-3. `palette.json` gains approved shadow colours. It has none today, and the 3D look needs one per slot. Do not derive or guess them.
-4. A 3D persona checklist exists. C1 to C13 in `canon/vwxyz/` are written for images.
-
-A persona would share the look in section 4 and the behaviour in sections 5 to 7. It would not reuse the neutral avatar's head, hair, jacket or colours. The neutral avatar is not a base mesh for personas.
+**Usage licence: open.** A VRM file states who may use the avatar and how. Those terms are the owner's decision and have not been chosen. Until then every file carries the strictest VRM settings and is not released.

@@ -46,7 +46,7 @@
     "avatar_id": {
       "type": "string",
       "pattern": "^avatar/[a-z0-9]+(-[a-z0-9]+)*/v[0-9]{3}$",
-      "description": "The word avatar, the avatar name and the version. Example: avatar/neutral/v001."
+      "description": "The word avatar, the avatar name and the version. Example: avatar/violet-chibi/v001."
     },
     "version": {
       "type": "integer",

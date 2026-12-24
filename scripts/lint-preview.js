@@ -38,6 +38,15 @@
 const fs = require('fs');
 const path = require('path');
 const { parseFrontMatter } = require('./generate-tokens');
+const { contrastRatio, parseOpaqueColour } = require('../lib/contrast');
+const {
+  COMPONENT_CATALOG,
+  STABILITY_LEVELS,
+  SURFACE_TARGETS,
+  WORKSPACE_SUB_FACETS,
+  analyzeComponentDependencies,
+  analyzeComponentSlotsAndStates,
+} = require('../lib/design-studio');
 
 const PREVIEW_DIR = path.join(__dirname, '..', 'preview');
 const TOKENS = parseFrontMatter(fs.readFileSync(path.join(__dirname, '..', 'DESIGN.md'), 'utf-8'));
@@ -257,7 +266,149 @@ function lintFragment(name, html) {
 
   problems.push(...accentLabelProblems(html));
   problems.push(...signatureColourProblems(bare));
+  if (!isChrome) {
+    problems.push(...contractCommentProblems(html));
+    problems.push(...tokenReferenceProblems(bare));
+    problems.push(...ariaContractProblems(bare));
+    problems.push(...redundantNestedFrameProblems(bare));
+  }
 
+  return problems;
+}
+
+/** Validate optional `<!-- @videsign-contract { ... } -->` header metadata (ADR-029). */
+function contractCommentProblems(html) {
+  const problems = [];
+  const match = String(html || '').match(/<!--\s*@videsign-contract\s+([\s\S]*?)-->/);
+  if (!match) return problems;
+  let parsed;
+  try {
+    parsed = JSON.parse(match[1].trim());
+  } catch (err) {
+    problems.push(`invalid @videsign-contract JSON header: ${err.message}`);
+    return problems;
+  }
+  for (const key of ['id', 'category', 'adr', 'stability', 'surfaces']) {
+    if (!parsed || parsed[key] === undefined || parsed[key] === null || parsed[key] === '') {
+      problems.push(`@videsign-contract missing required field "${key}"`);
+    }
+  }
+  if (parsed && parsed.stability && !STABILITY_LEVELS.includes(parsed.stability)) {
+    problems.push(`@videsign-contract invalid stability "${parsed.stability}"`);
+  }
+  if (parsed && Array.isArray(parsed.surfaces)) {
+    for (const s of parsed.surfaces) {
+      if (!SURFACE_TARGETS.includes(s)) {
+        problems.push(`@videsign-contract invalid surface "${s}"`);
+      }
+    }
+  }
+  return problems;
+}
+
+/** Verify every direct `--vi-<category>-<key>` reference exists in DESIGN.md (ADR-029). */
+function tokenReferenceProblems(bare) {
+  const problems = [];
+  const re = /--vi-(colors|typography|effects|spacing|size|space|transition)-([a-z0-9-]+)/gi;
+  let m;
+  while ((m = re.exec(bare)) !== null) {
+    const [, category, key] = m;
+    if (!TOKENS[category] || !Object.prototype.hasOwnProperty.call(TOKENS[category], key)) {
+      problems.push(`unknown token reference "${m[0]}" (not defined in DESIGN.md ${category})`);
+    }
+  }
+  return problems;
+}
+
+/** Enforce baseline ARIA roles and accessible names on active component markup (ADR-029). */
+function ariaContractProblems(bare) {
+  const problems = [];
+  const live = bare.replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, '');
+
+  for (const m of live.matchAll(/<img\b([^>]*)>/gi)) {
+    if (!/\balt\s*=/i.test(m[1])) {
+      problems.push('<img> missing required alt attribute (WCAG 1.1.1, ADR-029)');
+    }
+  }
+  if (/\brole\s*=\s*"tablist"/i.test(live)) {
+    if (!/\brole\s*=\s*"tab"/i.test(live)) {
+      problems.push('role="tablist" missing role="tab" child (WAI-ARIA, ADR-029)');
+    } else if (!/\baria-selected\s*=/i.test(live)) {
+      problems.push('role="tab" missing aria-selected state (WAI-ARIA, ADR-029)');
+    }
+  }
+  for (const m of live.matchAll(/<[a-z0-9-]+\b[^>]*\brole\s*=\s*"switch"[^>]*>/gi)) {
+    if (!/\baria-checked\s*=/i.test(m[0])) {
+      problems.push('role="switch" missing aria-checked state (WAI-ARIA, ADR-029)');
+    }
+  }
+  for (const m of live.matchAll(/<[a-z0-9-]+\b[^>]*\brole\s*=\s*"dialog"[^>]*>/gi)) {
+    if (!/\baria-label(?:ledby)?\s*=/i.test(m[0])) {
+      problems.push('role="dialog" missing aria-label or aria-labelledby (WAI-ARIA, ADR-029)');
+    }
+  }
+  for (const m of live.matchAll(/<[a-z0-9-]+\b[^>]*\brole\s*=\s*"log"[^>]*>/gi)) {
+    if (!/\baria-label(?:ledby)?\s*=/i.test(m[0])) {
+      problems.push('role="log" missing aria-label or aria-labelledby (WAI-ARIA, ADR-029)');
+    }
+  }
+  for (const m of live.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/gi)) {
+    const attrs = m[1];
+    const inner = m[2];
+    if (/\bhidden\b/i.test(attrs) || /\baria-hidden\s*=\s*"true"/i.test(attrs)) continue;
+    const text = elementText(inner);
+    if (!text && !/\b(?:aria-label|aria-labelledby|title)\s*=/i.test(attrs)) {
+      problems.push('unlabeled <button> (provide visible text or aria-label, ADR-029)');
+    }
+  }
+  return problems;
+}
+
+/** Detect redundant single-child rounded bordered wrapper inside another rounded bordered wrapper (ADR-029). */
+function redundantNestedFrameProblems(bare) {
+  const problems = [];
+  const tags = [...bare.matchAll(/<(\/?)([a-zA-Z][a-zA-Z0-9-]*)([^>]*)>/g)];
+  const stack = [];
+  let lastIndex = 0;
+  for (const open of tags) {
+    const gap = bare.slice(lastIndex, open.index);
+    if (stack.length > 0 && gap.replace(/&[a-z0-9#]+;/gi, ' ').trim().length > 0) {
+      stack[stack.length - 1].hasDirectText = true;
+    }
+    lastIndex = open.index + open[0].length;
+    const [, closing, rawTag, attrs] = open;
+    const tag = rawTag.toLowerCase();
+    if (closing) {
+      for (let i = stack.length - 1; i >= 0; i -= 1) {
+        if (stack[i].tag === tag) {
+          const popped = stack[i];
+          stack.length = i;
+          if (popped.isFrame && !popped.hasDirectText && popped.directChildCount === 1 && popped.soleChildIsFrame) {
+            problems.push(`redundant nested bordered frame (<${popped.tag}> wraps only another rounded bordered <${popped.soleChildTag}>; flatten outer wrapper, ADR-029)`);
+          }
+          break;
+        }
+      }
+      continue;
+    }
+    const classes = classesOf(attrs);
+    const isFrame = !INTERACTIVE_TAGS.has(tag)
+      && tag !== 'form'
+      && tag !== 'fieldset'
+      && !classes.includes('vi-glass')
+      && !classes.includes('vi-glass-shell')
+      && hasBorderUtility(classes)
+      && classes.some((cls) => utilityOf(cls).startsWith('rounded-'));
+    const parent = stack[stack.length - 1];
+    if (parent && parent.isFrame) {
+      parent.directChildCount += 1;
+      parent.soleChildIsFrame = parent.directChildCount === 1 && isFrame;
+      parent.soleChildTag = tag;
+    }
+    if (!VOID.has(tag) && !/\/\s*$/.test(attrs)) {
+      stack.push({ tag, isFrame, hasDirectText: false, directChildCount: 0, soleChildIsFrame: false, soleChildTag: '' });
+    }
+  }
   return problems;
 }
 
@@ -518,6 +669,14 @@ function parseOklchLMap(block) {
   return map;
 }
 
+function parseOklchRawMap(block) {
+  const map = {};
+  for (const m of block.matchAll(/(--vi-[a-z0-9-]+):\s*(oklch\(\s*[\d.]+\s+[\d.]+\s+[\d.]+(?:\s*\/\s*[\d.]+)?\s*\))/g)) {
+    map[m[1]] = m[2];
+  }
+  return map;
+}
+
 function lintOklchContrastFloors(catalogCssPath = path.join(PREVIEW_DIR, 'catalog.css')) {
   const problems = [];
   if (!fs.existsSync(catalogCssPath)) return problems;
@@ -529,9 +688,9 @@ function lintOklchContrastFloors(catalogCssPath = path.join(PREVIEW_DIR, 'catalo
   ];
   const tiers = ['--vi-surface-canvas', '--vi-surface-shell', '--vi-surface-card', '--vi-surface-elevated'];
   const checks = [
-    { vars: ['--vi-ink-primary'], floor: 0.75, label: 'primary text' },
-    { vars: ['--vi-ink-secondary', '--vi-ink-muted'], floor: 0.45, label: 'secondary/muted text' },
-    { vars: ['--vi-border-interactive', '--vi-border-strong', '--vi-accent-focus'], floor: 0.35, label: 'interactive border/focus' },
+    { vars: ['--vi-ink-primary'], floor: 0.75, wcag: 4.5, label: 'primary text' },
+    { vars: ['--vi-ink-secondary', '--vi-ink-muted'], floor: 0.45, wcag: 4.5, label: 'secondary/muted text' },
+    { vars: ['--vi-border-interactive', '--vi-border-strong', '--vi-accent-focus'], floor: 0.35, wcag: 3.0, label: 'interactive border/focus' },
   ];
   for (const suite of suites) {
     const match = css.match(suite.re);
@@ -540,6 +699,7 @@ function lintOklchContrastFloors(catalogCssPath = path.join(PREVIEW_DIR, 'catalo
       continue;
     }
     const vars = parseOklchLMap(match[1]);
+    const rawVars = parseOklchRawMap(match[1]);
     for (const tier of tiers) {
       if (vars[tier] === undefined) {
         problems.push(`preview/catalog.css (${suite.name}): missing elevation tier ${tier}`);
@@ -555,6 +715,123 @@ function lintOklchContrastFloors(catalogCssPath = path.join(PREVIEW_DIR, 'catalo
           if (dl + 1e-9 < check.floor) {
             problems.push(`preview/catalog.css (${suite.name}): ${fg} on ${tier} has ΔL=${dl.toFixed(3)} < ${check.floor} (${check.label})`);
           }
+          const fgVal = rawVars[fg];
+          const bgVal = rawVars[tier];
+          if (fgVal && bgVal && parseOpaqueColour(fgVal) && parseOpaqueColour(bgVal)) {
+            const ratio = contrastRatio(fgVal, bgVal);
+            if (ratio + 1e-9 < check.wcag) {
+              problems.push(`preview/catalog.css (${suite.name}): ${fg} on ${tier} WCAG ratio ${ratio.toFixed(2)}:1 < ${check.wcag}:1 (${check.label})`);
+            }
+          }
+        }
+      }
+    }
+  }
+  return problems;
+}
+
+/** Verify DESIGN.md tonal elevation & ink tokens pass WCAG AA via lib/contrast.js across Dark, Light, and High-Contrast (ADR-029). */
+function lintDesignTokenContrast(tokens = TOKENS) {
+  const problems = [];
+  const c = tokens.colors || {};
+  const surfaces = ['recessed', 'primary', 'elevated', 'floating'];
+  const inks = ['primary', 'secondary', 'muted'];
+  const borders = ['interactive', 'strong'];
+  for (const suffix of ['base', 'light', 'hc']) {
+    for (const surf of surfaces) {
+      const bgKey = `surface-tonal-${surf}-${suffix}`;
+      const bg = c[bgKey];
+      if (!bg) {
+        problems.push(`DESIGN.md missing tonal surface token ${bgKey}`);
+        continue;
+      }
+      if (!parseOpaqueColour(bg)) {
+        problems.push(`DESIGN.md tonal surface token ${bgKey} is out of sRGB gamut: ${bg}`);
+        continue;
+      }
+      for (const ink of inks) {
+        const fgKey = `ink-text-${ink}-${suffix}`;
+        const fg = c[fgKey];
+        if (!fg) {
+          problems.push(`DESIGN.md missing tonal ink token ${fgKey}`);
+          continue;
+        }
+        if (!parseOpaqueColour(fg)) {
+          problems.push(`DESIGN.md tonal ink token ${fgKey} is out of sRGB gamut: ${fg}`);
+          continue;
+        }
+        const ratio = contrastRatio(fg, bg);
+        if (ratio < 4.5) {
+          problems.push(`DESIGN.md ${fgKey} on ${bgKey} contrast ${ratio.toFixed(2)}:1 < 4.5:1 (WCAG AA)`);
+        }
+      }
+      for (const border of borders) {
+        const bKey = `border-tonal-${border}-${suffix}`;
+        const bVal = c[bKey];
+        if (!bVal || !parseOpaqueColour(bVal)) continue;
+        const ratio = contrastRatio(bVal, bg);
+        if (ratio < 3.0) {
+          problems.push(`DESIGN.md ${bKey} on ${bgKey} contrast ${ratio.toFixed(2)}:1 < 3.0:1 (WCAG 1.4.11)`);
+        }
+      }
+    }
+  }
+  return problems;
+}
+
+/** Validate every active catalog entry obeys the ADR-029 Canonical Component Contract. */
+function lintCatalogContract(catalog = COMPONENT_CATALOG) {
+  const problems = [];
+  const wsCats = new Set(['conversation', 'agent-workspace', 'harness-contracts']);
+  for (const entry of catalog) {
+    const abs = path.join(__dirname, '..', entry.file);
+    if (!fs.existsSync(abs)) {
+      problems.push(`catalog contract: missing file ${entry.file} for ${entry.id}`);
+      continue;
+    }
+    for (const key of ['id', 'title', 'category', 'subFacet', 'adr', 'stability', 'surfaces']) {
+      if (!entry[key] || (Array.isArray(entry[key]) && entry[key].length === 0)) {
+        problems.push(`catalog contract: ${entry.id} missing required field "${key}"`);
+      }
+    }
+    for (const textKey of ['id', 'title', 'category']) {
+      const val = String(entry[textKey] || '');
+      if (/^\s|\s$/.test(val) || /\s{2,}/.test(val)) {
+        problems.push(`catalog contract: ${entry.id} field "${textKey}" has stray whitespace (${JSON.stringify(val)})`);
+      }
+    }
+    if (!STABILITY_LEVELS.includes(entry.stability)) {
+      problems.push(`catalog contract: ${entry.id} invalid stability "${entry.stability}"`);
+    }
+    if (wsCats.has(entry.category) && !WORKSPACE_SUB_FACETS.includes(entry.subFacet)) {
+      problems.push(`catalog contract: ${entry.id} workspace subFacet "${entry.subFacet}" must be one of ${WORKSPACE_SUB_FACETS.join(', ')}`);
+    }
+    const html = fs.readFileSync(abs, 'utf-8');
+    const deps = analyzeComponentDependencies(html);
+    const { slots, states } = analyzeComponentSlotsAndStates(html);
+    if (!deps.css.includes('dist/tokens.css')) {
+      problems.push(`catalog contract: ${entry.id} missing dist/tokens.css dependency`);
+    }
+    if (!slots.rootTag) {
+      problems.push(`catalog contract: ${entry.id} missing root element slot`);
+    }
+    if (!states.dataAttributes.includes('data-palette') || !states.dataAttributes.includes('data-motion') || !states.dataAttributes.includes('data-theme')) {
+      problems.push(`catalog contract: ${entry.id} missing required data attributes`);
+    }
+    for (const vp of ['320px', '768px', '1024px']) {
+      if (!states.responsiveConstraints.includes(vp)) {
+        problems.push(`catalog contract: ${entry.id} missing responsive constraint ${vp}`);
+      }
+    }
+  }
+  if (catalog === COMPONENT_CATALOG) {
+    const indexPath = path.join(PREVIEW_DIR, 'index.html');
+    if (fs.existsSync(indexPath)) {
+      const indexHtml = fs.readFileSync(indexPath, 'utf-8');
+      for (const m of indexHtml.matchAll(/file:\s*'([^']+)'[^\n]*label:\s*'([^']*)'/g)) {
+        const [, fileName, label] = m;
+        if (/^\s|\s$/.test(label) || /\s{2,}/.test(label)) {
+          problems.push(`catalog index: ${fileName} label has stray whitespace (${JSON.stringify(label)})`);
         }
       }
     }
@@ -599,7 +876,9 @@ function lintAll() {
     for (const p of problems) failures.push(`preview/${file}: ${p}`);
   }
   failures.push(...lintOklchContrastFloors());
+  failures.push(...lintDesignTokenContrast());
   failures.push(...lintBackgroundPatterns());
+  failures.push(...lintCatalogContract());
   return failures;
 }
 
@@ -610,7 +889,19 @@ if (require.main === module) {
     process.stderr.write(`\n${failures.length} fragment/contrast problem(s).\n`);
     process.exit(1);
   }
-  process.stdout.write('preview fragments and OKLCH ΔL contrast floors clean\n');
+  process.stdout.write('preview fragments, ADR-029 contracts, and WCAG/OKLCH contrast floors clean\n');
 }
 
-module.exports = { lintFragment, lintAll, accentLabelProblems, lintOklchContrastFloors, lintBackgroundPatterns };
+module.exports = {
+  lintFragment,
+  lintAll,
+  accentLabelProblems,
+  lintOklchContrastFloors,
+  lintDesignTokenContrast,
+  lintCatalogContract,
+  lintBackgroundPatterns,
+  contractCommentProblems,
+  tokenReferenceProblems,
+  ariaContractProblems,
+  redundantNestedFrameProblems,
+};

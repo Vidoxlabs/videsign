@@ -180,23 +180,32 @@ function emitCSS(tokens) {
     }
   }
 
+  const c = tokens.colors || {};
+  const fx = tokens.effects || {};
   lines.push(
-    '  --vi-surface-canvas: oklch(0.10 0.012 275);',
-    '  --vi-surface-shell: oklch(0.13 0.014 275);',
-    '  --vi-surface-card: oklch(0.16 0.016 275);',
-    '  --vi-surface-elevated: oklch(0.20 0.018 275);',
-    '  --vi-ink-primary: oklch(0.96 0.006 275);',
-    '  --vi-ink-secondary: oklch(0.82 0.010 275);',
-    '  --vi-ink-muted: oklch(0.70 0.012 275);',
+    `  --vi-surface-canvas: ${c['surface-tonal-recessed-base'] || 'oklch(0.125 0.010 275)'};`,
+    `  --vi-surface-shell: ${c['surface-tonal-primary-base'] || 'oklch(0.145 0.012 275)'};`,
+    `  --vi-surface-card: ${c['surface-tonal-elevated-base'] || 'oklch(0.185 0.014 275)'};`,
+    `  --vi-surface-elevated: ${c['surface-tonal-floating-base'] || 'oklch(0.220 0.016 275)'};`,
+    '  --vi-surface-recessed: var(--vi-surface-canvas);',
+    '  --vi-surface-primary: var(--vi-surface-shell);',
+    '  --vi-surface-floating: var(--vi-surface-elevated);',
+    `  --vi-ink-primary: ${c['ink-text-primary-base'] || 'oklch(0.975 0.005 275)'};`,
+    `  --vi-ink-secondary: ${c['ink-text-secondary-base'] || 'oklch(0.860 0.010 275)'};`,
+    `  --vi-ink-muted: ${c['ink-text-muted-base'] || 'oklch(0.750 0.012 275)'};`,
     '  --vi-border-subtle: oklch(1 0 0 / 0.08);',
-    '  --vi-border-interactive: oklch(0.56 0.020 275);',
-    '  --vi-border-strong: oklch(0.68 0.022 275);',
+    `  --vi-border-interactive: ${c['border-tonal-interactive-base'] || 'oklch(0.580 0.020 275)'};`,
+    `  --vi-border-strong: ${c['border-tonal-strong-base'] || 'oklch(0.700 0.022 275)'};`,
     '  --vi-accent-focus: oklch(0.66 0.220 292.7);',
     '  --vi-accent-ink: oklch(0.78 0.160 292.7);',
     '  --vi-accent-solid: oklch(0.56 0.230 292.7);',
     '  --vi-accent-on-solid: oklch(0.99 0.002 275);',
     '  --vi-accent-soft: color-mix(in oklch, var(--vi-accent-focus) 14%, transparent);',
     '  --vi-accent-border: color-mix(in oklab, var(--vi-accent-focus) 58%, var(--vi-border-interactive));',
+    '  --vi-font-sans: var(--vi-typography-typography-family-sans-base);',
+    '  --vi-font-mono: var(--vi-typography-typography-family-mono-base);',
+    `  --vi-wash-horizon: ${fx['ambient-wash-horizon-base'] ? 'var(--vi-effects-ambient-wash-horizon-base)' : 'none'};`,
+    `  --vi-wash-veil: ${fx['ambient-wash-veil-base'] ? 'var(--vi-effects-ambient-wash-veil-base)' : 'none'};`,
     '  --vi-radius-outer: 12px;',
     '  --vi-radius-inner: 8px;',
   );
@@ -373,19 +382,22 @@ function emitGlassCSS(tokens) {
  * dist/catalog.css — Tailwind utilities for preview/ fragments only.
  * Not shipped to consumers; the catalog needs it so fragments render styled.
  */
-function emitCatalogCSS() {
+function emitCatalogCSS(outDir = DIST_DIR) {
   const cli = require.resolve('tailwindcss/lib/cli.js');
   const input = path.join(os.tmpdir(), `videsign-catalog-${process.pid}.css`);
-  const output = path.join(DIST_DIR, 'catalog.css');
+  const output = path.join(outDir, 'catalog.css');
+  const tmpOutput = path.join(outDir, `.catalog.css.${process.pid}.${Date.now()}.tmp`);
   fs.writeFileSync(input, '@tailwind base;\n@tailwind components;\n@tailwind utilities;\n', 'utf-8');
   try {
     execFileSync(
       process.execPath,
-      [cli, '-c', path.join(DIST_DIR, 'tailwind.config.js'), '-i', input, '-o', output],
+      [cli, '-c', path.join(outDir, 'tailwind.config.js'), '-i', input, '-o', tmpOutput],
       { cwd: ROOT, stdio: ['ignore', 'ignore', 'pipe'] },
     );
+    fs.renameSync(tmpOutput, output);
   } finally {
     fs.rmSync(input, { force: true });
+    fs.rmSync(tmpOutput, { force: true });
   }
   return output;
 }
@@ -463,30 +475,34 @@ function emitThemeCSS(tokens) {
   lines.push(
     `  --vi-effects-glass-crystal-solid-base: ${tokens.effects['glass-crystal-solid-light']};`,
     `  --vi-effects-glass-crystal-core-base: ${tokens.effects['glass-crystal-solid-light']};`,
-    '  --vi-surface-canvas: oklch(0.95 0.007 275);',
-    '  --vi-surface-shell: oklch(0.975 0.005 275);',
-    '  --vi-surface-card: oklch(1 0 275);',
-    '  --vi-surface-elevated: oklch(0.92 0.009 275);',
-    '  --vi-ink-primary: oklch(0.16 0.020 275);',
-    '  --vi-ink-secondary: oklch(0.32 0.020 275);',
-    '  --vi-ink-muted: oklch(0.42 0.020 275);',
+    `  --vi-surface-canvas: ${tokens.colors['surface-tonal-recessed-light'] || 'oklch(0.950 0.007 275)'};`,
+    `  --vi-surface-shell: ${tokens.colors['surface-tonal-primary-light'] || 'oklch(0.975 0.005 275)'};`,
+    `  --vi-surface-card: ${tokens.colors['surface-tonal-elevated-light'] || 'oklch(1.000 0.000 275)'};`,
+    `  --vi-surface-elevated: ${tokens.colors['surface-tonal-floating-light'] || 'oklch(0.920 0.009 275)'};`,
+    `  --vi-ink-primary: ${tokens.colors['ink-text-primary-light'] || 'oklch(0.160 0.020 275)'};`,
+    `  --vi-ink-secondary: ${tokens.colors['ink-text-secondary-light'] || 'oklch(0.310 0.020 275)'};`,
+    `  --vi-ink-muted: ${tokens.colors['ink-text-muted-light'] || 'oklch(0.410 0.020 275)'};`,
     '  --vi-border-subtle: oklch(0.16 0.02 275 / 0.14);',
-    '  --vi-border-interactive: oklch(0.48 0.025 275);',
-    '  --vi-border-strong: oklch(0.36 0.025 275);',
+    `  --vi-border-interactive: ${tokens.colors['border-tonal-interactive-light'] || 'oklch(0.480 0.025 275)'};`,
+    `  --vi-border-strong: ${tokens.colors['border-tonal-strong-light'] || 'oklch(0.360 0.025 275)'};`,
+    `  --vi-wash-horizon: ${tokens.effects['ambient-wash-horizon-light'] ? 'var(--vi-effects-ambient-wash-horizon-light)' : 'none'};`,
+    `  --vi-wash-veil: ${tokens.effects['ambient-wash-veil-light'] ? 'var(--vi-effects-ambient-wash-veil-light)' : 'none'};`,
     ...emitAccentVars(VWXYZ_PALETTES.violet.light, '10%', false),
     '}',
     '[data-theme="high-contrast"] {',
     '  color-scheme: dark;',
-    '  --vi-surface-canvas: oklch(0.06 0.008 275);',
-    '  --vi-surface-shell: oklch(0.09 0.010 275);',
-    '  --vi-surface-card: oklch(0.12 0.012 275);',
-    '  --vi-surface-elevated: oklch(0.16 0.014 275);',
-    '  --vi-ink-primary: oklch(0.99 0.002 275);',
-    '  --vi-ink-secondary: oklch(0.88 0.008 275);',
-    '  --vi-ink-muted: oklch(0.78 0.010 275);',
+    `  --vi-surface-canvas: ${tokens.colors['surface-tonal-recessed-hc'] || 'oklch(0.060 0.008 275)'};`,
+    `  --vi-surface-shell: ${tokens.colors['surface-tonal-primary-hc'] || 'oklch(0.090 0.010 275)'};`,
+    `  --vi-surface-card: ${tokens.colors['surface-tonal-elevated-hc'] || 'oklch(0.120 0.012 275)'};`,
+    `  --vi-surface-elevated: ${tokens.colors['surface-tonal-floating-hc'] || 'oklch(0.160 0.014 275)'};`,
+    `  --vi-ink-primary: ${tokens.colors['ink-text-primary-hc'] || 'oklch(0.990 0.002 275)'};`,
+    `  --vi-ink-secondary: ${tokens.colors['ink-text-secondary-hc'] || 'oklch(0.900 0.008 275)'};`,
+    `  --vi-ink-muted: ${tokens.colors['ink-text-muted-hc'] || 'oklch(0.810 0.010 275)'};`,
     '  --vi-border-subtle: oklch(1 0 0 / 0.28);',
-    '  --vi-border-interactive: oklch(0.74 0.020 275);',
-    '  --vi-border-strong: oklch(0.88 0.018 275);',
+    `  --vi-border-interactive: ${tokens.colors['border-tonal-interactive-hc'] || 'oklch(0.740 0.020 275)'};`,
+    `  --vi-border-strong: ${tokens.colors['border-tonal-strong-hc'] || 'oklch(0.880 0.018 275)'};`,
+    `  --vi-wash-horizon: ${tokens.effects['ambient-wash-horizon-base'] ? 'var(--vi-effects-ambient-wash-horizon-base)' : 'none'};`,
+    `  --vi-wash-veil: ${tokens.effects['ambient-wash-veil-base'] ? 'var(--vi-effects-ambient-wash-veil-base)' : 'none'};`,
     '  --vi-accent-focus: oklch(0.80 0.200 292);',
     '  --vi-accent-ink: oklch(0.86 0.150 292.7);',
     '  --vi-accent-solid: oklch(0.42 0.240 292.7);',
@@ -739,15 +755,43 @@ function emitSiteBlocksArtifacts() {
   return artifacts;
 }
 
+function emitPullAdapterArtifact() {
+  const adapterPath = path.join(__dirname, '..', 'lib', 'pull-adapter.js');
+  return fs.existsSync(adapterPath)
+    ? { 'pull-adapter.js': fs.readFileSync(adapterPath, 'utf-8') }
+    : {};
+}
+
 function emitJSON(tokens) {
   return JSON.stringify(tokens, null, 2) + '\n';
 }
 
 // --- Main ---
 
+function resolveOutDir(args) {
+  for (let i = 0; i < args.length; i += 1) {
+    if (args[i] === '--out-dir' && args[i + 1]) return path.resolve(args[i + 1]);
+    if (args[i].startsWith('--out-dir=')) return path.resolve(args[i].slice('--out-dir='.length));
+  }
+  if (process.env.VIDESIGN_OUT_DIR) return path.resolve(process.env.VIDESIGN_OUT_DIR);
+  return DIST_DIR;
+}
+
+function writeAtomic(filePath, content) {
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
+  try {
+    fs.writeFileSync(tmpPath, content, 'utf-8');
+    fs.renameSync(tmpPath, filePath);
+  } finally {
+    if (fs.existsSync(tmpPath)) fs.rmSync(tmpPath, { force: true });
+  }
+}
+
 function main() {
   const args = process.argv.slice(2);
   const dryRun = args.includes('--dry-run');
+  const outDir = resolveOutDir(args);
+  const isDefaultDist = path.resolve(outDir) === path.resolve(DIST_DIR);
 
   const content = fs.readFileSync(DESIGN_FILE, 'utf-8');
   const tokens = parseFrontMatter(content);
@@ -784,6 +828,7 @@ function main() {
     ...emitHarnessRuntimeArtifacts(),
     ...emitBloomWorkflowsArtifacts(),
     ...emitSiteBlocksArtifacts(),
+    ...emitPullAdapterArtifact(),
   };
 
   if (dryRun) {
@@ -794,23 +839,25 @@ function main() {
     return;
   }
 
-  if (!fs.existsSync(DIST_DIR)) {
-    fs.mkdirSync(DIST_DIR, { recursive: true });
+  if (!fs.existsSync(outDir)) {
+    fs.mkdirSync(outDir, { recursive: true });
   }
 
   for (const [file, content] of Object.entries(outputs)) {
-    const filePath = path.join(DIST_DIR, file);
-    fs.writeFileSync(filePath, content, 'utf-8');
+    const filePath = path.join(outDir, file);
+    writeAtomic(filePath, content);
     process.stdout.write(`wrote dist/${file}\n`);
   }
 
-  emitCatalogCSS();
+  emitCatalogCSS(outDir);
   process.stdout.write('wrote dist/catalog.css\n');
 
-  const { syncFixtureMetrics } = require('./sync-fixture-metrics');
-  const syncedFixtures = syncFixtureMetrics(ROOT, COMPONENT_CATALOG.length);
-  if (syncedFixtures.length) {
-    process.stdout.write(`synced manifest metrics in ${syncedFixtures.length} preview fragment(s)\n`);
+  if (isDefaultDist) {
+    const { syncFixtureMetrics } = require('./sync-fixture-metrics');
+    const syncedFixtures = syncFixtureMetrics(ROOT, COMPONENT_CATALOG.length);
+    if (syncedFixtures.length) {
+      process.stdout.write(`synced manifest metrics in ${syncedFixtures.length} preview fragment(s)\n`);
+    }
   }
 }
 

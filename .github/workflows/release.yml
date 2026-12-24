@@ -1,0 +1,218 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-*'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Run verification and npm publish --dry-run without publishing'
+        required: false
+        type: boolean
+        default: true
+
+permissions: {}
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+      dist_tag: ${{ steps.meta.outputs.dist_tag }}
+      is_prerelease: ${{ steps.meta.outputs.is_prerelease }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Assert OIDC runtime floor (Node >= 22.14.0, npm >= 11.5.1)
+        run: |
+          NPM_VERSION="$(npm --version)"
+          node -e '
+            const parse = (v) => v.replace(/^v/, "").split("-")[0].split(".").map(Number);
+            const gte = (a, b) => {
+              for (let i = 0; i < 3; i += 1) {
+                if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+              }
+              return true;
+            };
+            const nodeVer = parse(process.version);
+            const npmVer = parse(process.argv[1]);
+            if (!gte(nodeVer, [22, 14, 0])) {
+              throw new Error(`Node ${process.version} is below OIDC floor 22.14.0`);
+            }
+            if (!gte(npmVer, [11, 5, 1])) {
+              throw new Error(`npm ${process.argv[1]} is below OIDC floor 11.5.1`);
+            }
+            console.log(`Runtime floor OK: node=${process.version} npm=${process.argv[1]}`);
+          ' "$NPM_VERSION"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate release tag, version, and main reachability
+        id: meta
+        env:
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          VERSION="$(node -p "require('./package.json').version")"
+          if [ "$REF_TYPE" = "tag" ]; then
+            EXPECTED="v${VERSION}"
+            if [ "$REF_NAME" != "$EXPECTED" ]; then
+              echo "ERROR: tag '${REF_NAME}' does not match package.json version '${EXPECTED}'"
+              exit 1
+            fi
+            if ! git merge-base --is-ancestor HEAD origin/main; then
+              echo "ERROR: tagged commit is not reachable from origin/main"
+              exit 1
+            fi
+          fi
+          case "$VERSION" in
+            *-*)
+              IS_PRERELEASE="true"
+              DIST_TAG="next"
+              ;;
+            *)
+              IS_PRERELEASE="false"
+              DIST_TAG="latest"
+              ;;
+          esac
+          {
+            echo "version=${VERSION}"
+            echo "dist_tag=${DIST_TAG}"
+            echo "is_prerelease=${IS_PRERELEASE}"
+          } >> "$GITHUB_OUTPUT"
+          echo "Release metadata: version=${VERSION} dist_tag=${DIST_TAG} is_prerelease=${IS_PRERELEASE}"
+
+      - name: Generate tokens
+        run: npm run tokens
+
+      - name: Lint code and preview fragments
+        run: npm run lint
+
+      - name: Verify persona canon
+        run: npm run canon:check
+
+      - name: Run test suite
+        run: npm test
+
+      - name: Run consumer contract tests
+        run: npm run consumer:test
+
+      - name: Public safety scan
+        run: node scripts/check-public-safety.js
+
+      - name: Pack release tarball and verify dry-run publish
+        run: |
+          set -euo pipefail
+          rm -rf release-artifacts
+          mkdir -p release-artifacts
+          npm pack --pack-destination ./release-artifacts
+          npm publish --dry-run --access public --tag "${{ steps.meta.outputs.dist_tag }}"
+          (cd release-artifacts && sha256sum *.tgz > SHA256SUMS.txt)
+          cat release-artifacts/SHA256SUMS.txt
+
+      - name: Upload release artifacts
+        uses: actions/upload-artifact@v7
+        with:
+          name: release-artifacts
+          path: release-artifacts
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    needs: verify
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js for OIDC trusted publishing
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+          package-manager-cache: false
+
+      - name: Assert npm OIDC floor (>= 11.5.1)
+        run: |
+          NPM_VERSION="$(npm --version)"
+          node -e '
+            const parse = (v) => v.replace(/^v/, "").split("-")[0].split(".").map(Number);
+            const gte = (a, b) => {
+              for (let i = 0; i < 3; i += 1) {
+                if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0);
+              }
+              return true;
+            };
+            const npmVer = parse(process.argv[1]);
+            if (!gte(npmVer, [11, 5, 1])) {
+              throw new Error(`npm ${process.argv[1]} is below OIDC floor 11.5.1`);
+            }
+            console.log(`npm OIDC floor OK: ${process.argv[1]}`);
+          ' "$NPM_VERSION"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate tokens
+        run: npm run tokens
+
+      - name: Publish to npm via OIDC trusted publishing
+        run: npm publish --access public --tag "${{ needs.verify.outputs.dist_tag }}"
+
+  github-release:
+    needs: [verify, publish]
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download release artifacts
+        uses: actions/download-artifact@v8
+        with:
+          name: release-artifacts
+          path: release-artifacts
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          IS_PRERELEASE: ${{ needs.verify.outputs.is_prerelease }}
+        run: |
+          set -euo pipefail
+          ARGS=(
+            "$GITHUB_REF_NAME"
+            --repo "$GITHUB_REPOSITORY"
+            --title "$GITHUB_REF_NAME"
+            --generate-notes
+            --verify-tag
+          )
+          if [ "$IS_PRERELEASE" = "true" ]; then
+            ARGS+=(--prerelease)
+          fi
+          gh release create "${ARGS[@]}" release-artifacts/*.tgz release-artifacts/SHA256SUMS.txt

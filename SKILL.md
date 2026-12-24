@@ -501,30 +501,49 @@ Light glass uses the canonical solid light surface and rim, with blur disabled. 
 
 **Consequences**: An agent can read a correct target before drawing, and `node scripts/canon-tool.js check canon/vwxyz/chibi/*.png` gives the same reproducible verdict to anyone. The repository grows by about 35 MB, so a future wave should weigh a downscale or an object store before adding more. `canon/vwxyz/README.md`, `AGENTS.md` and `assets/README.md` are updated so they no longer claim persona images are never committed. Any change of a file's review status still needs ViCanon review and owner approval, and re-running the check on the new files.
 
-## ADR-029: 3D avatar canon and neutral default avatar
+## ADR-029: Canonical component contract, workspace sub-facets, and single-step agent pulling
 
-**Status**: Proposed (awaiting owner ratification). Applies ADR-002 to 3D files and does not amend it.
+**Status**: Proposed (awaiting owner ratification). Extends ADR-021, ADR-023, ADR-024, ADR-025, and ADR-027.
 
-**Context**: The desktop companion can show a 3D figure in a small floating window, and users can import their own. It still needs a default for people who have not chosen one. No approved 3D source exists: the persona chibi set is on hold and fails C8 (ADR-028), and it has no rig. The family look is written for flat drawings, so nothing said how one shadow tone and a uniform line carry over to a lit model.
+**Context**: As `videsign` grew to 141 active components across 9 categories, AI agents pulling specimens into downstream repositories (`vidoxlabs.dev`, `docs`, product workspaces, and plain HTML) still had to infer CSS/JS dependencies, controller teardown hooks, JSX attribute deltas, and token values by inspecting multiple files. The catalog also grouped 60 heterogeneous workspace items into one flat section, used circular palette dots that risked colliding with status dots (ADR-011), stacked redundant enclosure borders on specimen wrappers, and left README counts out of sync with `dist/components.manifest.json`.
 
 **Decision**:
 
-1. `canon/avatar/` holds the 3D avatar canon as text. `README.md` covers the look, expressions, framing, idle behaviour and accessibility. `reviewer-checklist.md` holds render checks that a person answers yes or no. `avatar-format.json` is the only source for budgets, bones, expression names and file rules.
-2. The default is a neutral avatar that belongs to nobody: an adult of seven heads in a plain jacket, with a close cap of short hair. The jacket is one quiet deep green, the body is a warm off-white, and the rest is grey or ink. It uses existing token, brand and canon colours only. It carries no persona trait or accent colour, and no status colour.
-3. The format is VRM 1.0 with MToon materials. One hard shadow tone, one eye highlight, no rim light and a uniform `#1A1A1F` line reproduce the canon look.
-4. No `.vrm`, `.glb`, `.gltf`, `.blend` or render is committed. The repository carries the text contract, the checker and a deterministic build script made of simple shapes. The built file is a local or released artefact with an immutable version number.
-5. No persona model is approved. The canon records how `palette.json` colours could map to material slots, and what must be settled first.
-6. The avatar's usage licence is open. No built file is released until it is chosen.
+1. **Canonical component contract (`lib/design-studio.js`, `dist/components.manifest.json`).** Every active component declares deterministic metadata covering:
+   - Identity & taxonomy: `id`, `title`, `category`, `subFacet`, `adr`, `stability` (`stable` | `experimental` | `legacy`), and `surfaces` (`website` | `docs` | `workspace` | `universal`).
+   - Dependencies: exact CSS stylesheets (starting with `dist/tokens.css` and `dist/themes.css`), optional JS runtime controller modules with exact `init`/`destroy` hook names, and `tokensUsed`.
+   - Structure & runtime states: `slots` (`rootTag`, `landmarks`, `dataHooks`) and `states` (`dataAttributes` including `data-palette`, `data-motion`, `data-theme`, `ariaStates`, and `responsiveConstraints`: `320px`, `768px`, `1024px`).
+2. **Workspace sub-facets.** Split the 60-item catalog workspace section into four explicit sub-facets (`conversation`, `governance-gates`, `memory-context`, `harness-eval`) in both `COMPONENT_CATALOG` and `preview/index.html`, while retaining `category=workspace` as a backwards-compatible hash filter alias.
+3. **Recalibrated dark tonal elevation, ink contrast, and zero-dot washes (`DESIGN.md`).** Lock canonical OKLCH elevation tiers in `DESIGN.md` YAML front-matter across dark (`-base`), light (`-light`), and high-contrast (`-hc`): `surface-tonal-recessed-base` (`oklch(0.125 0.010 275)`), `surface-tonal-primary-base` (`oklch(0.145 0.012 275)`), `surface-tonal-elevated-base` (`oklch(0.185 0.014 275)`), and `surface-tonal-floating-base` (`oklch(0.220 0.016 275)`). Lift `ink-text-secondary-*` and `ink-text-muted-*` so every ink clears WCAG AA (`>= 4.5:1`) via `lib/contrast.js` across all four tiers in Dark, Light, and High-Contrast themes. Emit calibrated zero-dot wash tokens `--vi-wash-horizon` and `--vi-wash-veil` from `ambient-wash-horizon-*` and `ambient-wash-veil-*`.
+4. **Catalog visual hygiene (`preview/index.html`, `preview/catalog.css`, `lib/site-blocks.css`).** Eliminate triple-nested outer/inner borders on specimen wrappers using stepped tonal surfaces and bottom hairlines. Demote specimen chrome titles to compact monospace breadcrumbs (`category / specimen-id · ADR-XXX`). Switch descriptive subtitles and catalog copy to `--vi-font-sans`, reserving `--vi-font-mono` strictly for tokens, filenames, ADRs, breadcrumbs, code, and pull URIs. Replace circular VWXYZ palette dots with `3x12px` vertical canon identity bars so palette selectors never collide with status dots (ADR-011).
+5. **Single-step agent pulling (`dist/components.manifest.json`, `mcp-server.js`, Catalog Pull Drawer).** Attach a `pull` descriptor (`mcpUri`, `fragmentPath`, `cssDeps`, `jsDeps`, `initHook`, `tokensUsed`, `targetHints`) to every manifest entry. Add `search_components({ query, category, subFacet, surface, stability, limit })` for compact filtered discovery and `pull_component({ id, target, includeTokens })` for self-contained `html` / `astro` / `react` pull bundles containing markup, resolved CSS custom properties, package imports, JS teardown hooks, and ADR constraints. Surface a compact `Pull` action next to `Inspect` in the visual catalog.
+6. **Scaffold CLI and contract linting (`scripts/new-component.js`, `scripts/lint-preview.js`).** Provide `npm run component:new -- --id <slug> --category <cat>` to scaffold a compliant fragment (with optional `<!-- @videsign-contract ... -->` header), register it in `lib/design-studio.js` and `preview/index.html`, and generate a contract test stub. Extend `scripts/lint-preview.js` to validate ARIA roles/names, valid `DESIGN.md` token references, WCAG contrast via `lib/contrast.js`, redundant nested bordered frames, and complete catalog metadata.
+7. **Consumer packaging and zero-drift docs (`package.json`, `test/docs-sync.test.js`).** Define explicit `package.json` `exports` for `dist/` stylesheets, manifests, platform token outputs, `consumer/` helpers, and `lib/` primitives while keeping the Tailwind 3 pin and existing `LICENSE` untouched until owner approval. Enforce README count/category parity via `test/docs-sync.test.js`.
+
+**Consequences**: Downstream agents discover components with `search_components` and pull self-contained bundles in one `pull_component` call without guessing dependencies, JSX transforms, or teardown hooks. New components start compliant via `npm run component:new`, and CI rejects contract drift, low contrast, redundant nested frames, invalid token references, and stale documentation counts.
+
+## ADR-030: 3D avatar canon for the five personas
+
+**Status**: Proposed (awaiting owner ratification). Applies ADR-002 to 3D files and does not amend it.
+
+**Context**: The desktop companion can show a 3D figure in a small floating window, and users can import their own. The character canon in `canon/vwxyz/` is written for drawings. It does not say how one shadow tone and a uniform line carry over to a lit model, what such a file may cost to draw, or how to review one. An earlier draft of this decision proposed a neutral stand-in figure. The owner turned it down on 2026-12-21, because the figures have to be the five personas, and asked for the chibi set first.
+
+**Decision**:
+
+1. `canon/avatar/` holds the 3D avatar canon as text. `README.md` covers the look, expressions, framing, idle behaviour and accessibility. `reviewer-checklist.md` holds render checks that a person answers yes or no. `avatar-format.json` is the only source for budgets, bones, expression names and file rules, and `scripts/avatar-tool.js` checks a file against it.
+2. The figures are Violet, Wisteria, Xylia, Yarrow and Zinnia. The chibi set comes first. The adult set waits.
+3. Shape follows the chibi drawings and colour follows `palette.json`. Shadow colours, which the palette lacks, are derived by one written rule and stay proposals. Where the drawings and the written canon differ, the README lists the point and neither side is changed.
+4. The format is VRM 1.0 with MToon materials: one hard shadow tone, no rim light and a uniform `#1A1A1F` line. The canon limit is 55,000 triangles, replacing an earlier proposal of 30,000 that was made before any figure existed.
+5. No `.vrm`, `.glb`, `.gltf`, `.blend` or render is committed. The five built figures are local pilots and are not released.
+6. The figures are part of the reserved character canon and are outside the MIT licence. Their usage licence is open, and no file is released until it is chosen.
 
 **Alternatives rejected**:
 
-- **Commit the built file.** One reviewed binary would be convenient, but it repeats the growth that ADR-002 prevents, and a reviewer cannot read a change to it.
-- **Use a persona as the default.** The reference art is on hold, and a default should not speak for a named character.
-- **Ship a third-party sample model.** Its look and terms belong to someone else, and it would not match the family line and shading.
-- **Generate the model from an image.** The result cannot be rebuilt exactly from text, and its origin is hard to prove.
-- **An abstract floating shape.** It is the simplest to build, but it has no human skeleton, so imported avatars and the default would need different motion and framing.
-- **A detailed stylised person.** Styled hair, a skin tone and an outfit each make the figure somebody, and bring it close to the personas.
-- **An all-grey figure.** The first prototype had a cool grey face, grey clothes and fused fingers. It was safe and legible, but it looked stiff and lifeless.
-- **Realistic shading.** It breaks the flat canon look and is harder to read at 320x420.
+- **A neutral default figure.** It was designed and built once. It stood for nobody, which is why the owner turned it down.
+- **Commit the built files.** They are convenient, but they repeat the growth that ADR-002 prevents, and a reviewer cannot read a change to one.
+- **Take the colours from the drawings.** All of them fail check C8, so they would carry wrong hexes into 3D.
+- **Keep the limit at 30,000 triangles.** One figure was built that small as a trial. The outline and hair edges need more to stay smooth close up.
+- **Use only the MToon outline.** It breaks up on layered cloth such as the collar and tie.
+- **Ship a third-party sample model.** Its look and terms belong to someone else.
 
-**Consequences**: Anyone can build the neutral avatar from text and reject a wrong one from its previews. `.gitignore` blocks the 3D file types, and `test/avatar-canon.test.js` keeps binaries out of `canon/avatar/` and keeps its colours equal to their sources. The checker and build script land in separate changes, and until both exist there is no avatar to review.
+**Consequences**: Anyone can check a figure against a written look and a format contract. `.gitignore` blocks the 3D file types, and `test/avatar-canon.test.js` keeps binaries out of `canon/avatar/` and keeps its colours and contrast figures equal to their sources. The build scripts are not committed yet, so the figures cannot be rebuilt from this repository. No figure has been through the reviewer checklist, and the README lists flaws that would fail it. Both have to be settled before a release.

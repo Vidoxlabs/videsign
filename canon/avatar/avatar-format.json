@@ -2,7 +2,7 @@
   "schema": "vidoxlabs.avatar-format/1",
   "format_version": "1.0.0",
   "status": "Proposed (pending owner confirmation)",
-  "date": "2026-12-21",
+  "date": "2026-12-23",
   "summary": "The 3D avatar file format: what a built avatar must contain, what it may cost to draw, and what a consumer must refuse before loading a file it did not build. This file is the single source for every number and name. The checker (scripts/avatar-tool.js) reads it and repeats none of them.",
   "basis_key": {
     "specification": "Stated by the VRM 1.0 or glTF 2.0 specification.",
@@ -233,7 +233,14 @@
         "success": { "kind": "preset", "name": "happy", "required": true }
       }
     },
-    "empty_note": "The Blender exporter writes every preset even when nothing is bound to it. A required expression therefore needs at least one bind that changes something, not just a key."
+    "empty_note": "The Blender exporter writes every preset even when nothing is bound to it. A required expression therefore needs at least one bind that changes something, not just a key.",
+    "controls": {
+      "basis": "proposal",
+      "note": "Custom expressions that are not faces. The product sets them together with a pose. Never required.",
+      "map": {
+        "seated": "Lays a skirt over the lap. Set to 1 with a sitting pose and fade it with the pose."
+      }
+    }
   },
   "materials": {
     "basis": "canon",
@@ -282,7 +289,7 @@
       "color_path": ["shared", "lineart"],
       "color_tolerance_8bit": 2,
       "lighting_mix": 0,
-      "why": "Uniform line: every outlined material shares one mode, one width and the canon line colour. The lighting mix must be 0, because the default of 1 lets the light tint the line. Parts that need no line set the mode to none. An outline draws its mesh a second time."
+      "why": "Uniform line: every outlined material shares one mode, one width and the canon line colour. The lighting mix must be 0, because the default of 1 lets the light tint the line. Parts that need no line set the mode to none. An outline draws its mesh a second time. Lines may also be modelled into the mesh, as a shell turned inside out. The checker cannot tell such a shell from other geometry, so its colour and width are checked by eye."
     }
   },
   "textures": {
@@ -296,14 +303,14 @@
   },
   "limits": {
     "basis": "proposal",
-    "why": "Sized for a small always-visible window of about 320 by 420 logical pixels at 60 frames per second and about 10 percent of one processor core. A trial in a webview drew an unskinned placeholder at 60 frames per second for about 9 to 11 percent of one core, so the shell and the frame loop already spend that budget before any skinning. Measure again with the first skinned and textured avatar. The import column is a ceiling against hostile or runaway files, not a quality target.",
+    "why": "Sized for a small always-visible window of about 320 by 420 logical pixels at 60 frames per second and about 10 percent of one processor core. The five chibi figures ran at 62 frames per second in the companion window on one desktop computer with a graphics card. Their processor and graphics load was not measured, and neither was any other computer. The import column is a ceiling against hostile or runaway files, not a quality target.",
     "values": {
       "file_bytes": { "canon": 10485760, "import": 67108864, "why": "Load time and memory. Dense morph targets are the usual cause of a large file, so keep them on a separate head mesh." },
       "json_bytes": { "canon": 2097152, "import": 16777216, "why": "Bounds the JSON parse." },
       "json_depth": { "canon": 32, "import": 64, "why": "Bounds recursion in any reader." },
       "nodes": { "canon": 256, "import": 4096, "why": "Each node costs a matrix update every frame." },
       "accessor_bytes": { "canon": 33554432, "import": 268435456, "why": "Total decoded geometry. A tiny file can declare a huge empty accessor, and the loader allocates it." },
-      "triangles": { "canon": 30000, "import": 200000, "why": "Before outlines, which can double the number drawn. More detail is not visible at the target size." },
+      "triangles": { "canon": 55000, "import": 200000, "why": "Before MToon outlines, which draw a mesh a second time. Lines modelled into a mesh do count. The first proposal of 30,000 was a guess made before any figure existed. The five chibi figures need 50,746 to 52,990, because their lines are modelled and their curves must look smooth close up." },
       "draw_calls": { "canon": 16, "import": 256, "why": "Primitives plus one more for each outlined primitive. Draw calls are the main processor cost." },
       "materials": { "canon": 8, "import": 128, "why": "Flat colour regions share an atlas." },
       "textures": { "canon": 4, "import": 128, "why": "Images used by materials. The thumbnail is not counted." },
