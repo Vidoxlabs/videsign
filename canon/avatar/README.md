@@ -55,17 +55,9 @@ Every lit colour of the hair, under-light, eyes, trim, tie, tail tip, skin, blaz
 
 The blazer has one tone. Its folds and seams are drawn lines. Highlights, the darker and lighter parts of the iris, lips, tights and the inside of the ears and mouth are further steps of these colours. **All derived colours are proposals.** They do not extend `palette.json`, and image work must not copy them from here.
 
-### Where the figures and the written canon differ
+### Drawings and written canon
 
-The figures follow the drawings here. The owner has not chosen between the two, so neither side has been changed.
-
-| Point | `canon/vwxyz/README.md` | Drawings and figures |
-| --- | --- | --- |
-| Chibi proportions | 1.8 to 2 heads tall, head about 55% of the height | 2.6 to 3.2 heads tall, head 31 to 39% |
-| Piping | Lapel, outer collar, pocket flaps and cuff edge | Also along the front edge and the hem |
-| Xylia's skirt | Knee length | Above the knee |
-| Under-light | Under the fringe and the inner trim | Also streaks through the hair on Xylia, Yarrow and Zinnia |
-| Highlights | At most one | One in each eye, and a row of small ones on the hair |
+The two used to differ on five points: chibi proportions, piping, the length of Xylia's skirt, hair streaks and highlights. On 2026-12-24 the owner chose the drawings, and `canon/vwxyz/README.md` now says the same as the drawings and the figures.
 
 ## 3. Expressions
 

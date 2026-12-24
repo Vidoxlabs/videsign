@@ -161,3 +161,25 @@ test('ADR-030 is recorded as proposed', () => {
   assert.match(adr, /^## ADR-030: 3D avatar canon for the five personas\n\n\*\*Status\*\*: Proposed \(awaiting owner ratification\)/);
   assert.match(README, /Proposed \(awaiting owner ratification, ADR-030\)/);
 });
+
+test('the character canon, the generation pack and the figures agree on proportions and dress', () => {
+  const canon = read('canon', 'vwxyz', 'README.md');
+  const pack = JSON.parse(read('pipeline', 'templates', 'generation-pack.json'));
+  const range = /(\d\.\d) to (\d\.\d) heads tall/;
+  const [, low, high] = canon.match(new RegExp(`Chibi proportions \\| About ${range.source}`));
+  const heads = NAMES.map((name) => {
+    const row = README.match(new RegExp(`^\\| ${name} \\|.*\\| (\\d\\.\\d) \\|$`, 'im'));
+    assert.ok(row, name);
+    return Number(row[1]);
+  });
+  assert.equal(Math.min(...heads), Number(low));
+  assert.equal(Math.max(...heads), Number(high));
+  assert.deepEqual(pack.family_constants.proportions_chibi.match(range).slice(1), [low, high]);
+
+  for (const place of ['front edge', 'hem']) {
+    assert.match(canon, new RegExp(`signature piping on [^.]*\\b${place}\\b`), place);
+    assert.match(pack.family_constants.blazer, new RegExp(`piping on [^;]*\\b${place}\\b`), place);
+  }
+  assert.match(canon, /\| Xylia \| Black pleated skirt, above the knee \|/);
+  assert.equal(pack.vis.xylia.lower_body.lower_body, 'Black pleated skirt, above the knee');
+});
