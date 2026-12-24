@@ -98,7 +98,7 @@ What the product must do:
 
 Between two near-black areas the canon line cannot be seen. There the line is `#08080B`, which is also a proposal.
 
-The eyes stand slightly in front of the face, so from the side a far eye would cover the line at the edge of the face. A separate line part sits beside the far eye and moves with the same expressions. On Wisteria it spans the whole face, with a skin-coloured sheet beneath it.
+The eyes stand slightly in front of the face, so from the side a far eye would cover the line at the edge of the face. A separate line part sits beside the far eye and moves with the same expressions. It spans the whole face, with a skin-coloured sheet beneath it.
 
 Light it with **one white directional light that moves with the camera**, from the viewer's upper left, set so that a lit surface shows its exact lit colour. In three.js that is an intensity of pi. Use no ambient light, environment map, cast shadow, bloom or tone mapping. A light fixed in the scene leaves a dark zone on the back of the hair.
 
@@ -143,17 +143,17 @@ The idle avatar does not wave, walk, dance or react to being ignored. It does no
 
 ## 8. What was measured
 
-The five local files, checked on 2026-12-23. "Counted" is what the format limit applies to. "Drawn" adds the MToon outline.
+The five local files, checked on 2026-12-24. "Counted" is what the format limit applies to. "Drawn" adds the MToon outline.
 
 | Figure | File | Triangles counted | Triangles drawn | Draw calls | Spring joints |
 | --- | --- | --- | --- | --- | --- |
-| Violet | 4.0 MB | 50,746 | 52,832 | 6 | 32 |
-| Wisteria | 4.3 MB | 52,990 | 54,941 | 6 | 32 |
-| Xylia | 5.0 MB | 50,934 | 52,502 | 6 | 44 |
-| Yarrow | 5.1 MB | 51,474 | 53,219 | 6 | 43 |
-| Zinnia | 5.1 MB | 51,850 | 53,468 | 6 | 40 |
+| Violet | 4.3 MB | 53,137 | 55,223 | 6 | 32 |
+| Wisteria | 4.3 MB | 52,994 | 54,945 | 6 | 32 |
+| Xylia | 5.3 MB | 52,499 | 54,067 | 6 | 44 |
+| Yarrow | 5.4 MB | 53,950 | 55,695 | 6 | 43 |
+| Zinnia | 5.4 MB | 53,860 | 55,478 | 6 | 40 |
 
-- **Speed.** Each figure ran at 62 frames a second in the companion window, on one desktop computer with a graphics card. Processor load, graphics load, long runs and other computers were not measured.
+- **Speed.** Each figure ran at 62 frames a second in the companion window, on one desktop computer with a graphics card. That was measured on 2026-12-23, before the last changes, which added up to 2,500 triangles to a figure. Processor load, graphics load, long runs and other computers were not measured.
 - **Format.** All five files pass the 43 rules of the canon profile. The glTF validator reports no errors and no warnings.
 - **Viewers.** Only three.js with `@pixiv/three-vrm` was tried.
 
@@ -161,12 +161,9 @@ The five local files, checked on 2026-12-23. "Counted" is what the format limit 
 
 These are visible close up. They are recorded so that nobody has to find them again.
 
-- The line beside the far eye breaks on Violet, Xylia and Yarrow when the head is well turned and the lids are closed or smiling.
-- Wisteria's face line has small breaks partway through a blink, and her nose dot shows in the line in full side view. Her cheek stands up to 7 mm further out than the skull needs, to make room for half-closed lids.
-- Yarrow has broken line tips and faint lines on the hair from the side.
-- Violet has a ragged hair highlight and a small dark mark at one hair tip.
-- All five have a few thin slits between locks of hair.
-- In a fast head turn, Yarrow's hair can pass into the head for a moment.
+- All five have a few thin slits between locks of hair where the background shows through. Closing the rest would put ink on the hair as seen from another side.
+- Wisteria's face line has a small notch partway through a blink, and her nose dot shows in the line in full side view. Her cheek stands up to 7 mm further out than the skull needs, to make room for half-closed lids.
+- Yarrow still has a few hairline-thin marks on the hair from the side.
 
 ## 9. Build and check
 
