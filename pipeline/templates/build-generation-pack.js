@@ -29,14 +29,14 @@ const VISEMES = ['viseme-a', 'viseme-e', 'viseme-i', 'viseme-o', 'viseme-u'];
 /** Family constants from canon/vwxyz/README.md section 2, structured. */
 const FAMILY = {
   read: 'Kemonomimi woman, two biological cat ears in the hair, no human ears, one tail on all five',
-  hair: 'Short bob, jaw to chin, straight or lightly feathered bangs, signature under-light on the bangs underside and inner trim',
-  blazer: 'Black single-breasted blazer, two buttons, notch lapel, flap pockets, hip length, thin signature piping on lapel, collar, pocket flaps and cuff edge; same cut on all five',
+  hair: 'Short bob, jaw to chin, straight or lightly feathered bangs, signature under-light on the bangs underside and inner trim, also as streaks through the bangs and lengths on Xylia, Yarrow and Zinnia',
+  blazer: 'Black single-breasted blazer, two buttons, notch lapel, flap pockets, hip length, thin signature piping on lapel, collar, front edge, hem, pocket flaps and cuff edge; same cut on all five',
   shirt: 'White point-collar shirt',
   shoes: 'Black only, no colored soles',
   skin: '#F6D5C3 flat, one shadow tone',
-  render: 'Flat cel shading, one shadow tone and at most one highlight, uniform line #1A1A1F, large flat eyes with simple white highlights; no photoreal skin, 3D gradients, complex strands or detailed shadow',
+  render: 'Flat cel shading, one shadow tone and at most one highlight tone, uniform line #1A1A1F, small hard-edged highlights in a short row on the hair, large flat eyes with simple white highlights; no photoreal skin, 3D gradients, complex strands or detailed shadow',
   proportions_full: 'Adult, about 7 to 7.5 heads tall, mature face',
-  proportions_chibi: 'About 1.8 to 2 heads tall, head about 55% of figure height',
+  proportions_chibi: 'About 2.6 to 3.2 heads tall from sole to top of hair without the ears, head about 31 to 39% of that height',
   banned_on_all: [
     'baked-in text', 'watermark', 'logo', 'extra limbs or fingers',
     'human ears', 'headband ears', 'colored blazers', 'missing tie',
@@ -59,7 +59,7 @@ const LOWER_BODY = {
     silhouette: 'Softer lines',
   },
   xylia: {
-    lower_body: 'Black pleated knee-length skirt',
+    lower_body: 'Black pleated skirt, above the knee',
     hosiery_shoes: 'Opaque black tights, black loafers',
     allowed_props: ['optional crimson glasses, never on the neutral anchor'],
     silhouette: 'Stricter tailoring, less softness',

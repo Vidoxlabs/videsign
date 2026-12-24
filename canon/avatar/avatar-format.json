@@ -1,0 +1,459 @@
+{
+  "schema": "vidoxlabs.avatar-format/1",
+  "format_version": "1.0.0",
+  "status": "Proposed (pending owner confirmation)",
+  "date": "2026-12-23",
+  "summary": "The 3D avatar file format: what a built avatar must contain, what it may cost to draw, and what a consumer must refuse before loading a file it did not build. This file is the single source for every number and name. The checker (scripts/avatar-tool.js) reads it and repeats none of them.",
+  "basis_key": {
+    "specification": "Stated by the VRM 1.0 or glTF 2.0 specification.",
+    "observed": "Read in the source or output of the library versions listed under tested_with.",
+    "canon": "Follows from canon/vwxyz.",
+    "proposal": "A reasoned choice, not a measurement of a finished avatar. May be revised."
+  },
+  "tested_with": {
+    "three": "0.187.0",
+    "@pixiv/three-vrm": "3.6.1",
+    "blender": "5.3.1",
+    "blender_vrm_addon": "4.10.6"
+  },
+  "profiles": {
+    "canon": "An avatar built for this canon. Every rule applies.",
+    "import": "A file supplied by a user. Only the rules that make a file safe and loadable apply. Passing says nothing about its look, its cost or the right to use it."
+  },
+  "container": {
+    "basis": "specification",
+    "format": "Binary glTF 2.0 (GLB) saved with the .vrm extension.",
+    "file_extension": ".vrm",
+    "glb_magic": "glTF",
+    "glb_version": 2,
+    "gltf_version": "2.0",
+    "vrm_extension": "VRMC_vrm",
+    "vrm_spec_version": "1.0",
+    "legacy_vrm_extension": "VRM",
+    "legacy_policy": "VRM 0.x is rejected in both profiles. The loader would accept it, but a 0.x figure faces -Z, names its expressions differently, uses another licence model and needs a compatibility shader. Export the source again as VRM 1.0. The 1.0-beta version string is rejected too."
+  },
+  "extensions": {
+    "basis": "specification",
+    "note": "The list the VRM 1.0 specification says is used along with VRMC_vrm, plus the two spring bone additions that the loader and the exporter both implement. A canon file may use nothing else. An imported file may name others as optional, but may not require them: the loader only logs a warning for an unknown required extension, so the consumer must refuse it.",
+    "allowed": [
+      "VRMC_vrm",
+      "VRMC_materials_mtoon",
+      "VRMC_springBone",
+      "VRMC_springBone_extended_collider",
+      "VRMC_springBone_limit",
+      "VRMC_node_constraint",
+      "KHR_materials_unlit",
+      "KHR_materials_emissive_strength",
+      "KHR_texture_transform"
+    ],
+    "banned": {
+      "KHR_draco_mesh_compression": "Needs a decoder that the consumer does not register.",
+      "EXT_meshopt_compression": "Needs a decoder that the consumer does not register.",
+      "KHR_meshopt_compression": "Needs a decoder that the consumer does not register.",
+      "KHR_texture_basisu": "Needs a transcoder that the consumer does not register.",
+      "VRM": "VRM 0.x. See container.legacy_policy."
+    }
+  },
+  "humanoid": {
+    "basis": "specification",
+    "required": [
+      "hips",
+      "spine",
+      "head",
+      "leftUpperLeg",
+      "leftLowerLeg",
+      "leftFoot",
+      "rightUpperLeg",
+      "rightLowerLeg",
+      "rightFoot",
+      "leftUpperArm",
+      "leftLowerArm",
+      "leftHand",
+      "rightUpperArm",
+      "rightLowerArm",
+      "rightHand"
+    ],
+    "recommended": {
+      "basis": "proposal",
+      "bones": ["chest", "neck", "leftShoulder", "rightShoulder"],
+      "why": "Idle breathing and a head tilt read better with a chest, a neck and shoulders. Missing ones warn and do not fail."
+    },
+    "attached_to": {
+      "spine": "hips",
+      "chest": "spine",
+      "upperChest": "chest",
+      "neck": "upperChest",
+      "head": "neck",
+      "leftEye": "head",
+      "rightEye": "head",
+      "jaw": "head",
+      "leftUpperLeg": "hips",
+      "leftLowerLeg": "leftUpperLeg",
+      "leftFoot": "leftLowerLeg",
+      "leftToes": "leftFoot",
+      "rightUpperLeg": "hips",
+      "rightLowerLeg": "rightUpperLeg",
+      "rightFoot": "rightLowerLeg",
+      "rightToes": "rightFoot",
+      "leftShoulder": "upperChest",
+      "leftUpperArm": "leftShoulder",
+      "leftLowerArm": "leftUpperArm",
+      "leftHand": "leftLowerArm",
+      "rightShoulder": "upperChest",
+      "rightUpperArm": "rightShoulder",
+      "rightLowerArm": "rightUpperArm",
+      "rightHand": "rightLowerArm",
+      "leftThumbMetacarpal": "leftHand",
+      "leftThumbProximal": "leftThumbMetacarpal",
+      "leftThumbDistal": "leftThumbProximal",
+      "leftIndexProximal": "leftHand",
+      "leftIndexIntermediate": "leftIndexProximal",
+      "leftIndexDistal": "leftIndexIntermediate",
+      "leftMiddleProximal": "leftHand",
+      "leftMiddleIntermediate": "leftMiddleProximal",
+      "leftMiddleDistal": "leftMiddleIntermediate",
+      "leftRingProximal": "leftHand",
+      "leftRingIntermediate": "leftRingProximal",
+      "leftRingDistal": "leftRingIntermediate",
+      "leftLittleProximal": "leftHand",
+      "leftLittleIntermediate": "leftLittleProximal",
+      "leftLittleDistal": "leftLittleIntermediate",
+      "rightThumbMetacarpal": "rightHand",
+      "rightThumbProximal": "rightThumbMetacarpal",
+      "rightThumbDistal": "rightThumbProximal",
+      "rightIndexProximal": "rightHand",
+      "rightIndexIntermediate": "rightIndexProximal",
+      "rightIndexDistal": "rightIndexIntermediate",
+      "rightMiddleProximal": "rightHand",
+      "rightMiddleIntermediate": "rightMiddleProximal",
+      "rightMiddleDistal": "rightMiddleIntermediate",
+      "rightRingProximal": "rightHand",
+      "rightRingIntermediate": "rightRingProximal",
+      "rightRingDistal": "rightRingIntermediate",
+      "rightLittleProximal": "rightHand",
+      "rightLittleIntermediate": "rightLittleProximal",
+      "rightLittleDistal": "rightLittleIntermediate"
+    },
+    "attachment_required": [
+      "upperChest",
+      "leftThumbProximal",
+      "leftThumbDistal",
+      "leftIndexIntermediate",
+      "leftIndexDistal",
+      "leftMiddleIntermediate",
+      "leftMiddleDistal",
+      "leftRingIntermediate",
+      "leftRingDistal",
+      "leftLittleIntermediate",
+      "leftLittleDistal",
+      "rightThumbProximal",
+      "rightThumbDistal",
+      "rightIndexIntermediate",
+      "rightIndexDistal",
+      "rightMiddleIntermediate",
+      "rightMiddleDistal",
+      "rightRingIntermediate",
+      "rightRingDistal",
+      "rightLittleIntermediate",
+      "rightLittleDistal"
+    ],
+    "note": "attached_to gives the bone each bone hangs from. When that bone is absent, the next one up counts, except for the bones in attachment_required. Every bone in attached_to that is not in required is optional. Ears, tail and hair are ordinary nodes, not humanoid bones."
+  },
+  "expressions": {
+    "basis": "specification",
+    "presets": [
+      "happy",
+      "angry",
+      "sad",
+      "relaxed",
+      "surprised",
+      "aa",
+      "ih",
+      "ou",
+      "ee",
+      "oh",
+      "blink",
+      "blinkLeft",
+      "blinkRight",
+      "lookUp",
+      "lookDown",
+      "lookLeft",
+      "lookRight",
+      "neutral"
+    ],
+    "overrides": ["none", "block", "blend"],
+    "blink": {
+      "basis": "specification",
+      "required": ["blink"],
+      "optional": ["blinkLeft", "blinkRight"]
+    },
+    "visemes": {
+      "basis": "specification",
+      "map": { "a": "aa", "e": "ee", "i": "ih", "o": "oh", "u": "ou" },
+      "note": "Keys are the viseme slugs in canon/vwxyz/vocabulary.json. The specification lists ih as the i sound, ou as the u sound and ee as the eh sound, so the i slug is ih and not ee."
+    },
+    "continuous": {
+      "basis": "observed",
+      "note": "Blink and the visemes are driven with weights between 0 and 1, so they must not set isBinary."
+    },
+    "vocabulary": {
+      "basis": "proposal",
+      "note": "Keys are the expression slugs in canon/vwxyz/vocabulary.json. A preset is used only where the VRM name means the same thing. Every other slug is a custom expression with the slug as its name. The VRM presets relaxed and neutral have no slug of their own: neutral is the rest face, which is every weight at 0.",
+      "map": {
+        "neutral": { "kind": "rest", "required": false },
+        "focused": { "kind": "custom", "name": "focused", "required": false },
+        "happy": { "kind": "preset", "name": "happy", "required": true },
+        "smile": { "kind": "custom", "name": "smile", "required": false },
+        "laugh": { "kind": "custom", "name": "laugh", "required": false },
+        "excited": { "kind": "custom", "name": "excited", "required": false },
+        "proud": { "kind": "custom", "name": "proud", "required": false },
+        "thinking": { "kind": "custom", "name": "thinking", "required": true },
+        "curious": { "kind": "custom", "name": "curious", "required": false },
+        "confused": { "kind": "custom", "name": "confused", "required": false },
+        "determined": { "kind": "custom", "name": "determined", "required": false },
+        "surprised": { "kind": "preset", "name": "surprised", "required": true },
+        "shocked": { "kind": "custom", "name": "shocked", "required": false },
+        "sad": { "kind": "preset", "name": "sad", "required": true },
+        "worried": { "kind": "custom", "name": "worried", "required": false },
+        "embarrassed": { "kind": "custom", "name": "embarrassed", "required": false },
+        "annoyed": { "kind": "custom", "name": "annoyed", "required": false },
+        "angry": { "kind": "preset", "name": "angry", "required": false },
+        "disgusted": { "kind": "custom", "name": "disgusted", "required": false },
+        "smug": { "kind": "custom", "name": "smug", "required": true },
+        "wink": { "kind": "custom", "name": "wink", "required": true, "overrideBlink": "block" },
+        "sleepy": { "kind": "custom", "name": "sleepy", "required": false }
+      },
+      "wink_note": "The preset blinkLeft closes one lid, but the specification ignores overrideBlink on a blink preset, so an automatic blink would close that lid twice. A custom wink with overrideBlink set to block avoids it."
+    },
+    "states": {
+      "basis": "proposal",
+      "note": "Keys are state slugs in canon/vwxyz/vocabulary.json that need a face of their own. alert is a state there, not an expression. Other states are poses or props and need no expression.",
+      "map": {
+        "alert": { "kind": "custom", "name": "alert", "required": true },
+        "success": { "kind": "preset", "name": "happy", "required": true }
+      }
+    },
+    "empty_note": "The Blender exporter writes every preset even when nothing is bound to it. A required expression therefore needs at least one bind that changes something, not just a key.",
+    "controls": {
+      "basis": "proposal",
+      "note": "Custom expressions that are not faces. The product sets them together with a pose. Never required.",
+      "map": {
+        "seated": "Lays a skirt over the lap. Set to 1 with a sitting pose and fade it with the pose."
+      }
+    }
+  },
+  "materials": {
+    "basis": "canon",
+    "toon_extension": "VRMC_materials_mtoon",
+    "toon_spec_version": "1.0",
+    "alternatives": {
+      "basis": "proposal",
+      "extensions": ["KHR_materials_unlit"],
+      "why": "Unlit suits flat parts that take no shadow, such as eye highlights. A plain physically based material has no fixed shadow tone and no line, so it is not allowed."
+    },
+    "shading_toony_factor": {
+      "basis": "proposal",
+      "min": 0.95,
+      "max": 0.99,
+      "tolerance": 0.000001,
+      "why": "One shadow tone needs a narrow boundary. The default of 0.9 leaves a visible blend. Exactly 1 makes the shader divide by zero on the boundary. The tolerance covers exporters that store single precision numbers."
+    },
+    "explicit_fields": {
+      "basis": "observed",
+      "fields": ["shadeColorFactor", "shadingToonyFactor"],
+      "why": "The specification text and its schema disagree on the default shade colour (black against white), so the file must state it."
+    },
+    "banned_textures": {
+      "basis": "canon",
+      "material": ["normalTexture"],
+      "toon": ["matcapTexture", "rimMultiplyTexture"],
+      "why": "These add gradients or surface detail that flat cel shading does not have."
+    },
+    "rim": { "basis": "canon", "field": "parametricRimColorFactor", "value": [0, 0, 0] },
+    "uv_animation": {
+      "basis": "specification",
+      "fields": [
+        "uvAnimationScrollXSpeedFactor",
+        "uvAnimationScrollYSpeedFactor",
+        "uvAnimationRotationSpeedFactor"
+      ],
+      "value": 0,
+      "why": "The specification makes this animation perpetual and not controllable, so it could not honour a reduced motion setting."
+    },
+    "outline": {
+      "basis": "canon",
+      "min_outlined_materials": 1,
+      "modes": ["worldCoordinates", "screenCoordinates"],
+      "uniform": true,
+      "color_source": "canon/vwxyz/palette.json",
+      "color_path": ["shared", "lineart"],
+      "color_tolerance_8bit": 2,
+      "lighting_mix": 0,
+      "why": "Uniform line: every outlined material shares one mode, one width and the canon line colour. The lighting mix must be 0, because the default of 1 lets the light tint the line. Parts that need no line set the mode to none. An outline draws its mesh a second time. Lines may also be modelled into the mesh, as a shell turned inside out. The checker cannot tell such a shell from other geometry, so its colour and width are checked by eye."
+    }
+  },
+  "textures": {
+    "basis": "specification",
+    "encodings": {
+      "image/png": "89504e470d0a1a0a",
+      "image/jpeg": "ffd8ff"
+    },
+    "why": "PNG and JPEG are the two encodings in core glTF and the only ones the VRM thumbnail allows. Values are the leading bytes in hex. The declared type must match the bytes.",
+    "thumbnail": { "basis": "specification", "square": true }
+  },
+  "limits": {
+    "basis": "proposal",
+    "why": "Sized for a small always-visible window of about 320 by 420 logical pixels at 60 frames per second and about 10 percent of one processor core. The five chibi figures ran at 62 frames per second in the companion window on one desktop computer with a graphics card. Their processor and graphics load was not measured, and neither was any other computer. The import column is a ceiling against hostile or runaway files, not a quality target.",
+    "values": {
+      "file_bytes": { "canon": 10485760, "import": 67108864, "why": "Load time and memory. Dense morph targets are the usual cause of a large file, so keep them on a separate head mesh." },
+      "json_bytes": { "canon": 2097152, "import": 16777216, "why": "Bounds the JSON parse." },
+      "json_depth": { "canon": 32, "import": 64, "why": "Bounds recursion in any reader." },
+      "nodes": { "canon": 256, "import": 4096, "why": "Each node costs a matrix update every frame." },
+      "accessor_bytes": { "canon": 33554432, "import": 268435456, "why": "Total decoded geometry. A tiny file can declare a huge empty accessor, and the loader allocates it." },
+      "triangles": { "canon": 55000, "import": 200000, "why": "Before MToon outlines, which draw a mesh a second time. Lines modelled into a mesh do count. The first proposal of 30,000 was a guess made before any figure existed. The five chibi figures need 50,746 to 52,990, because their lines are modelled and their curves must look smooth close up." },
+      "draw_calls": { "canon": 16, "import": 256, "why": "Primitives plus one more for each outlined primitive. Draw calls are the main processor cost." },
+      "materials": { "canon": 8, "import": 128, "why": "Flat colour regions share an atlas." },
+      "textures": { "canon": 4, "import": 128, "why": "Images used by materials. The thumbnail is not counted." },
+      "texture_side_px": { "canon": 1024, "import": 4096, "why": "The figure covers at most about 640 by 840 device pixels on a display with a scale of 2." },
+      "texture_pixels": { "canon": 4194304, "import": 67108864, "why": "All images together. Four bytes a pixel once decoded, plus a third for mipmaps." },
+      "skin_joints": { "canon": 128, "import": 1024, "why": "The full humanoid set is 55 bones. The rest is for ears, tail, hair and clothes." },
+      "morph_targets": { "canon": 40, "import": 512, "why": "Most on any one mesh. The full vocabulary, blink and visemes need fewer than 40." },
+      "spring_joints": { "canon": 48, "import": 1024, "why": "Each joint is simulated in script every frame." },
+      "spring_colliders": { "canon": 16, "import": 256, "why": "Each collider is tested against the joints that use it." },
+      "constraints": { "canon": 8, "import": 256, "why": "Enough for limb twist bones." }
+    }
+  },
+  "space": {
+    "basis": "specification",
+    "unit": "metre",
+    "up": "+Y",
+    "facing": "+Z",
+    "left_side": "+X",
+    "rest_pose": "VRM T-pose: standing straight, arms level along X, palms down, feet parallel to Z and soles on Y 0.",
+    "tolerances": {
+      "basis": "proposal",
+      "ground_m": 0.02,
+      "center_m": 0.02,
+      "arm_degrees": 10,
+      "leg_degrees": 15,
+      "scale_ratio": 0.001
+    },
+    "height_m": {
+      "basis": "proposal",
+      "min": 0.5,
+      "max": 2,
+      "why": "Covers chibi and full proportions, ears included, and stays inside the framing of the measured trial."
+    },
+    "node_scale": "Every node has a positive uniform scale."
+  },
+  "unused_items": {
+    "basis": "specification",
+    "keys": ["animations", "cameras"],
+    "why": "The specification does not use them. Motion belongs to the consumer, which must be able to stop it."
+  },
+  "motion": {
+    "spring_bones": {
+      "basis": "proposal",
+      "policy": "allowed",
+      "extension": "VRMC_springBone",
+      "spec_version": "1.0",
+      "why": "Useful for tail, ears and hair, never required. The avatar must look right with springs switched off, which is what a reduced motion setting does."
+    },
+    "constraints": {
+      "basis": "proposal",
+      "policy": "allowed",
+      "extension": "VRMC_node_constraint",
+      "spec_version": "1.0",
+      "kinds": ["roll", "aim", "rotation"],
+      "why": "Intended for limb twist bones. Never required."
+    }
+  },
+  "license": {
+    "basis": "specification",
+    "license_url": "https://vrm.dev/licenses/1.0/",
+    "license_url_note": "VRM 1.0 accepts only this document, and the loader refuses any other address. Extra terms go in otherLicenseUrl.",
+    "required_text": {
+      "basis": "proposal",
+      "fields": ["name", "version", "copyrightInformation"],
+      "why": "The specification requires name, authors and licenseUrl. The canon also requires every permission field to be written out, because an absent field silently means its default."
+    },
+    "required_lists": ["authors"],
+    "enums": {
+      "avatarPermission": ["onlyAuthor", "onlySeparatelyLicensedPerson", "everyone"],
+      "commercialUsage": ["personalNonProfit", "personalProfit", "corporation"],
+      "creditNotation": ["required", "unnecessary"],
+      "modification": ["prohibited", "allowModification", "allowModificationRedistribution"]
+    },
+    "booleans": [
+      "allowExcessivelyViolentUsage",
+      "allowExcessivelySexualUsage",
+      "allowPoliticalOrReligiousUsage",
+      "allowAntisocialOrHateUsage",
+      "allowRedistribution"
+    ],
+    "optional": ["contactInformation", "references", "thirdPartyLicenses", "thumbnailImage", "otherLicenseUrl"],
+    "placeholders": ["undefined", "untitled", "todo", "tbd"],
+    "placeholder_note": "The Blender exporter writes the word undefined for an empty name, version or author.",
+    "values_decision": "Open. The values are the owner's decision and this contract does not choose them. The checker requires the fields and prints what the file says."
+  },
+  "safety": {
+    "basis": "observed",
+    "note": "An avatar chosen by a user is untrusted input. Before it hands the bytes to a loader, the consumer runs every rule of the import profile and stops at the first failure.",
+    "consumer_must": [
+      "Check the file size before reading the file, and read it as bytes from a location the user picked.",
+      "Refuse any uri on a buffer or an image, data addresses included. The loader would fetch it.",
+      "Refuse a required extension that is not in extensions.allowed. The loader only logs a warning.",
+      "Refuse a buffer view, accessor, index, joint or morph target that points outside its data.",
+      "Refuse a file over any import limit, the decoded geometry and decoded image totals included.",
+      "Load in a context with no network access for the loader.",
+      "Show names, authors and licence text as plain text, and never open an address from the file without a click.",
+      "Treat any loader error as a refusal, and keep the previous avatar."
+    ],
+    "url_fields_https_only": ["otherLicenseUrl"]
+  },
+  "rules": [
+    { "id": "file-bytes", "profiles": ["canon", "import"], "limit": "file_bytes", "text": "File size is within the limit." },
+    { "id": "container", "profiles": ["canon", "import"], "text": "A well formed GLB version 2: one JSON chunk, then one binary chunk." },
+    { "id": "json-bytes", "profiles": ["canon", "import"], "limit": "json_bytes", "text": "JSON chunk size is within the limit." },
+    { "id": "json-depth", "profiles": ["canon", "import"], "limit": "json_depth", "text": "JSON nesting is within the limit." },
+    { "id": "vrm-version", "profiles": ["canon", "import"], "text": "glTF 2.0 with VRM 1.0, and not VRM 0.x." },
+    { "id": "self-contained", "profiles": ["canon", "import"], "text": "One embedded buffer and no uri anywhere." },
+    { "id": "extensions", "profiles": ["canon", "import"], "text": "Only allowed extensions are used or required." },
+    { "id": "node-count", "profiles": ["canon", "import"], "limit": "nodes", "text": "Node count is within the limit." },
+    { "id": "node-graph", "profiles": ["canon", "import"], "text": "Nodes form trees: each node hangs from at most one other, with no loops." },
+    { "id": "buffer-bounds", "profiles": ["canon", "import"], "text": "Every buffer view and accessor stays inside its data." },
+    { "id": "accessor-bytes", "profiles": ["canon", "import"], "limit": "accessor_bytes", "text": "Decoded geometry is within the limit." },
+    { "id": "images", "profiles": ["canon", "import"], "text": "Every image is an embedded PNG or JPEG whose bytes match its type, and every texture reference is valid." },
+    { "id": "texture-side", "profiles": ["canon", "import"], "limit": "texture_side_px", "text": "Longest image side is within the limit." },
+    { "id": "texture-pixels", "profiles": ["canon", "import"], "limit": "texture_pixels", "text": "Decoded image pixels are within the limit." },
+    { "id": "geometry", "profiles": ["canon", "import"], "text": "Meshes are triangle lists with valid indices, joints and morph targets." },
+    { "id": "triangles", "profiles": ["canon", "import"], "limit": "triangles", "text": "Triangle count is within the limit." },
+    { "id": "draw-calls", "profiles": ["canon", "import"], "limit": "draw_calls", "text": "Draw calls, outlines included, are within the limit." },
+    { "id": "material-count", "profiles": ["canon", "import"], "limit": "materials", "text": "Material count is within the limit." },
+    { "id": "texture-count", "profiles": ["canon", "import"], "limit": "textures", "text": "Texture image count is within the limit." },
+    { "id": "skin-joints", "profiles": ["canon", "import"], "limit": "skin_joints", "text": "Skin joint count is within the limit." },
+    { "id": "morph-targets", "profiles": ["canon", "import"], "limit": "morph_targets", "text": "Morph targets on one mesh are within the limit." },
+    { "id": "humanoid-required", "profiles": ["canon", "import"], "text": "Every required humanoid bone is assigned to its own node." },
+    { "id": "humanoid-structure", "profiles": ["canon"], "text": "Humanoid bones have known names and hang from the specified bones." },
+    { "id": "humanoid-recommended", "profiles": ["canon"], "level": "warn", "text": "Recommended bones are present." },
+    { "id": "expression-binds", "profiles": ["canon", "import"], "text": "Expression binds point at real nodes, morph targets and materials." },
+    { "id": "expression-blink", "profiles": ["canon"], "text": "Blink is present, bound and continuous." },
+    { "id": "expression-visemes", "profiles": ["canon"], "text": "All five visemes are present, bound and continuous." },
+    { "id": "expression-emotions", "profiles": ["canon"], "text": "The required emotions and states are present and bound." },
+    { "id": "materials-toon", "profiles": ["canon"], "text": "Every surface uses the toon material, or unlit, with one hard shadow tone." },
+    { "id": "materials-outline", "profiles": ["canon"], "text": "One uniform outline in the canon line colour." },
+    { "id": "materials-still", "profiles": ["canon"], "text": "No texture scrolls or spins by itself." },
+    { "id": "node-scale", "profiles": ["canon"], "text": "Every node has a positive uniform scale." },
+    { "id": "facing", "profiles": ["canon"], "text": "The figure faces +Z, centred on X 0." },
+    { "id": "rest-pose", "profiles": ["canon"], "text": "Arms are level along X and legs are straight down." },
+    { "id": "ground-height", "profiles": ["canon"], "text": "Soles rest on Y 0 and the height is in range, in metres." },
+    { "id": "unused-items", "profiles": ["canon"], "text": "No animations or cameras." },
+    { "id": "spring-bones", "profiles": ["canon", "import"], "text": "Spring chains and colliders point at real nodes, and no node is in two chains." },
+    { "id": "spring-joints", "profiles": ["canon", "import"], "limit": "spring_joints", "text": "Spring joint count is within the limit." },
+    { "id": "spring-colliders", "profiles": ["canon", "import"], "limit": "spring_colliders", "text": "Spring collider count is within the limit." },
+    { "id": "node-constraints", "profiles": ["canon", "import"], "text": "Constraints have one kind and a valid source, with no loops." },
+    { "id": "constraint-count", "profiles": ["canon", "import"], "limit": "constraints", "text": "Constraint count is within the limit." },
+    { "id": "license-url", "profiles": ["canon", "import"], "text": "The licence address is the VRM 1.0 licence document." },
+    { "id": "license-fields", "profiles": ["canon"], "text": "Every licence field is written out, with no placeholder." }
+  ]
+}

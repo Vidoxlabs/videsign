@@ -12,6 +12,8 @@ and identities remain **excluded from the MIT grant** and reserved by Vidoxlabs 
 - **`brand/repo-banners/`**: Repository banner and social card exports (ADR-026).
 - **`canon/vwxyz/`**: VWXYZ character canon palette, vocabulary, reviewer checklist, and chibi
   reference candidates (ADR-028).
+- **3D persona figures**: every 3D model or render of a persona, and the character design described in
+  `canon/avatar/README.md` (ADR-030). The format contract and its checker stay under the MIT License.
 - **Product and brand names**: `Vidoxlabs`, `Nocturne Museum`, `Violet`, `Wisteria`, `Xylia`,
   `Yarrow`, and `Zinnia` when used as brand identifiers or persona identities.
 

@@ -75,6 +75,10 @@ design system — the shared visual language for all Vidoxlabs products and appl
   rasters, each by its own decision: `brand/repo-banners/` (ADR-026) and
   `canon/vwxyz/chibi/` (ADR-028, reference candidates only).
 - **canon/vwxyz/**: Persona character canon. Never invent character colors. Published images will be served from the asset service (planned, ADR-010); `canon/vwxyz/chibi/` holds committed chibi reference candidates (ADR-028).
+- **canon/avatar/**: 3D avatar canon for the five personas (ADR-030, Proposed). `README.md` sets how the
+  figures look and behave, `reviewer-checklist.md` holds the yes or no render checks, and
+  `avatar-format.json` is the single source for budgets, bones and expression names. Colours come from
+  `canon/vwxyz/palette.json`. Never commit a `.vrm`, `.glb`, `.gltf` or `.blend` file, or a render of one.
 - **dist/**: Generated artifacts (gitignored). Produced by `npm run tokens`. Consuming
   repos import `dist/tailwind.config.js` together with `dist/tokens.css`. Colour
   utilities are `color-mix()` of `var(--vi-colors-<key>, <hex>)`: `tokens.css`
@@ -125,12 +129,15 @@ Within the `videsign` repository, agents are restricted to the following command
   the collaborative design studio contract (`test/design-studio.test.js`),
   the stage primitive contract (`test/stage.test.js`), the memory field contract
   (`test/memory-field.test.js`), the platform token contract (`test/platforms.test.js`),
-  the persona dialect contract (`test/dialects.test.js`).
-  Run this after changing `mcp-server.js`, `DESIGN.md` tokens, `canon/vwxyz/`, `brand/`, or any fragment.
+  the persona dialect contract (`test/dialects.test.js`), the avatar canon contract
+  (`test/avatar-canon.test.js`), the avatar format contract (`test/avatar-format.test.js`).
+  Run this after changing `mcp-server.js`, `DESIGN.md` tokens, `canon/vwxyz/`, `canon/avatar/`, `brand/`, or any fragment.
 - `npm run component:new -- --id <slug> --category <cat>`: Scaffolds an ADR-029 compliant
   fragment in `preview/`, registers it in `lib/design-studio.js` and `preview/index.html`, and
   creates a contract test stub under `test/`.
 - `npm run canon:check`: Runs the persona canon contract on its own.
+- `node scripts/avatar-tool.js`: Checks a built avatar file against `canon/avatar/avatar-format.json`.
+  Usage is in the file header. Run it on every local avatar build before review (ADR-030).
 - `npm run stage:fragment`: Regenerates `preview/stage-backdrop.html` from `lib/stage.js`.
 - `npm run memory-field:fragment`: Regenerates `preview/memory-field.html` and
   `preview/memory-pipeline.html` from `lib/memory-field.js`.

@@ -1,0 +1,433 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Avatar manifest",
+  "description": "The record that accompanies one built avatar. It ties the exact file to the format version, the tools and script that built it, its licence fields, its measured cost, the checker verdict and the human review. Uses only the JSON Schema keywords that scripts/lib/canon-validate.js supports.",
+  "$defs": {
+    "sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "fileName": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "avatar_id",
+    "version",
+    "file",
+    "sha256",
+    "bytes",
+    "format_version",
+    "format_sha256",
+    "vrm_spec_version",
+    "canon_version",
+    "palette_sha256",
+    "created_at",
+    "supersedes",
+    "tools",
+    "build",
+    "license",
+    "readings",
+    "check",
+    "review"
+  ],
+  "properties": {
+    "schema": {
+      "const": "vidoxlabs.avatar-manifest/1"
+    },
+    "avatar_id": {
+      "type": "string",
+      "pattern": "^avatar/[a-z0-9]+(-[a-z0-9]+)*/v[0-9]{3}$",
+      "description": "The word avatar, the avatar name and the version. Example: avatar/violet-chibi/v001."
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "file": {
+      "type": "string",
+      "pattern": "^avatar_[a-z0-9]+(-[a-z0-9]+)*_v[0-9]{3}\\.vrm$"
+    },
+    "sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "format_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$",
+      "description": "format_version of avatar-format.json at the time of the check."
+    },
+    "format_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "vrm_spec_version": {
+      "const": "1.0"
+    },
+    "canon_version": {
+      "type": "string",
+      "pattern": "^v[0-9]+$"
+    },
+    "palette_sha256": {
+      "$ref": "#/$defs/sha256"
+    },
+    "created_at": {
+      "$ref": "#/$defs/date"
+    },
+    "supersedes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "tools": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "version"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "description": "Every tool that wrote or changed the file, with its exact version."
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "script",
+        "script_sha256",
+        "inputs"
+      ],
+      "properties": {
+        "script": {
+          "$ref": "#/$defs/fileName"
+        },
+        "script_sha256": {
+          "$ref": "#/$defs/sha256"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "sha256"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sha256": {
+                "$ref": "#/$defs/sha256"
+              }
+            }
+          },
+          "description": "Source files and reference assets, by asset id or file name. Never a path."
+        }
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "license_url",
+        "other_license_url",
+        "name",
+        "authors",
+        "copyright_information",
+        "third_party_licenses",
+        "permissions",
+        "owner_decision"
+      ],
+      "properties": {
+        "license_url": {
+          "const": "https://vrm.dev/licenses/1.0/"
+        },
+        "other_license_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "authors": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "copyright_information": {
+          "type": "string",
+          "minLength": 1
+        },
+        "third_party_licenses": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "permissions": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "avatarPermission",
+            "commercialUsage",
+            "creditNotation",
+            "modification",
+            "allowExcessivelyViolentUsage",
+            "allowExcessivelySexualUsage",
+            "allowPoliticalOrReligiousUsage",
+            "allowAntisocialOrHateUsage",
+            "allowRedistribution"
+          ],
+          "properties": {
+            "avatarPermission": {
+              "type": "string",
+              "enum": [
+                "onlyAuthor",
+                "onlySeparatelyLicensedPerson",
+                "everyone"
+              ]
+            },
+            "commercialUsage": {
+              "type": "string",
+              "enum": [
+                "personalNonProfit",
+                "personalProfit",
+                "corporation"
+              ]
+            },
+            "creditNotation": {
+              "type": "string",
+              "enum": [
+                "required",
+                "unnecessary"
+              ]
+            },
+            "modification": {
+              "type": "string",
+              "enum": [
+                "prohibited",
+                "allowModification",
+                "allowModificationRedistribution"
+              ]
+            },
+            "allowExcessivelyViolentUsage": {
+              "type": "boolean"
+            },
+            "allowExcessivelySexualUsage": {
+              "type": "boolean"
+            },
+            "allowPoliticalOrReligiousUsage": {
+              "type": "boolean"
+            },
+            "allowAntisocialOrHateUsage": {
+              "type": "boolean"
+            },
+            "allowRedistribution": {
+              "type": "boolean"
+            }
+          },
+          "description": "Copied from the file, not chosen here."
+        },
+        "owner_decision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "Reference to the recorded owner decision on these values. Null means undecided, and the avatar must not be published."
+        }
+      }
+    },
+    "readings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file_bytes",
+        "json_bytes",
+        "json_depth",
+        "nodes",
+        "accessor_bytes",
+        "triangles",
+        "draw_calls",
+        "materials",
+        "textures",
+        "texture_side_px",
+        "texture_pixels",
+        "skin_joints",
+        "morph_targets",
+        "spring_joints",
+        "spring_colliders",
+        "constraints"
+      ],
+      "properties": {
+        "file_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "json_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "json_depth": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "nodes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "accessor_bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "triangles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "draw_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "materials": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "textures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "texture_side_px": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "texture_pixels": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skin_joints": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "morph_targets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spring_joints": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "spring_colliders": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "constraints": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "description": "Measured values, one for each entry in limits.values of avatar-format.json."
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "profile",
+        "verdict",
+        "failed_rules",
+        "warnings"
+      ],
+      "properties": {
+        "profile": {
+          "const": "canon"
+        },
+        "verdict": {
+          "type": "string",
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "failed_rules": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reviewer",
+        "reviewed_at",
+        "notes"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "quarantine",
+            "approved",
+            "rejected"
+          ]
+        },
+        "reviewer": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "reviewed_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

@@ -63,7 +63,7 @@ Exactly one character. Two cat ears, zero human ears, one tail, two arms, and fi
 
 Applies to `full`, `chibi` and `sheet`. C7a does not apply to `bg`.
 
-- Black blazer (`#121214`, ΔE00 ≤ 10), single-breasted, notch lapel, with signature piping on the lapel and the collar.
+- Black blazer (`#121214`, ΔE00 ≤ 10), single-breasted, notch lapel, with signature piping on the lapel, the collar, the front edge and the hem.
 - White shirt (`#F7F7F5`).
 - Solid tie, no pattern.
 - Short bob with a colored under-light.
@@ -73,7 +73,7 @@ Applies to `full`, `chibi` and `sheet`. C7a does not apply to `bg`.
 
 Applies to `full`, `chibi`, `sheet` and `bg`.
 
-Flat cel shading: one shadow tone and at most one highlight. Uniform line `#1A1A1F`. No photoreal texture, no 3D gradient, no painterly strands. On a `bg` plate this is flat fill and the same line family, slightly lighter than `#1A1A1F`, with no cast shadows on the wall.
+Flat cel shading: one shadow tone and at most one highlight tone, in small hard-edged shapes. Uniform line `#1A1A1F`. No photoreal texture, no 3D gradient, no painterly strands. On a `bg` plate this is flat fill and the same line family, slightly lighter than `#1A1A1F`, with no cast shadows on the wall.
 
 ### C8. Color
 
@@ -105,7 +105,7 @@ Applies to `bg` only. No people. Accent pixels are at most 10% of the frame and 
 | --- | --- | --- |
 | Violet | Hair `#1F1D26` with violet under-light. Eyes `#A066EE`. Trim, under-light and tail tip `#8B5CF6`. Tie black. Full figure wears trousers. Ears are soft black outside and `#CDB3BC` inside. Tail is present. | Brown or plain dark-grey hair, blue eyes, a skirt on a full figure, missing tail, missing violet trim. |
 | Wisteria | Hair `#CDC3EE`. Eyes `#86A6F2` (fail if the iris is closer to `#A066EE` than to `#86A6F2`). Trim and tail tip `#B4A7F2`. Tie charcoal. Trousers. | Flowers or florals, a brooch, purple eyes, a black tie, long wavy hair. |
-| Xylia | Hair `#E4E6EA` with crimson under-light. Eyes `#C42434`. Trim and tail tip `#D92B3A`. Tie black. Pleated skirt and opaque tights. Expression is severe and composed. | Any teal or cyan, a sneer, glowing eyes, or other villain-coded drift. Grey jacket. Missing tie. |
+| Xylia | Hair `#E4E6EA` with crimson under-light. Eyes `#C42434`. Trim and tail tip `#D92B3A`. Tie black. Pleated skirt above the knee and opaque tights. Expression is severe and composed. | Any teal or cyan, a sneer, glowing eyes, or other villain-coded drift. Grey jacket. Missing tie. |
 | Yarrow | Hair `#D6BE8C` with amber under-light. Honey-amber eyes. Trim and tail tip `#F0A020`. Tie charcoal. Pencil skirt with charcoal pinstripe. | Purple trim, purple tie, purple pinstripe, or a green jacket. |
 | Zinnia | Hair `#5A3A30`. Magenta under-light and eyes. Trim and tail tip `#E13D9E`. Tie charcoal. Plain pencil skirt. | Orange or ginger hair. Trim closer to `#F43F5E` than to `#E13D9E`. Red or orange blazer. Baked-in text. |
 

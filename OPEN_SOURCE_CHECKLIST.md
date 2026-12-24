@@ -15,6 +15,7 @@ Nothing in this document authorizes a license change, registry publish, or branc
 
 - [ ] **Ratify ADR-027:** Confirm borderless tonal site canvas blocks, calibrated horizon/veil washes, and zero-dot background rules.
 - [ ] **Ratify ADR-029:** Confirm the Canonical Component Contract, 4 workspace sub-facets (`conversation`, `governance-gates`, `memory-context`, `harness-eval`), `npm run component:new` scaffold generator, and single-step agent pull tools (`search_components`, `pull_component`).
+- [ ] **Ratify ADR-030:** Confirm the 3D avatar canon, the 55,000 triangle limit, the derived shadow colours, and the `TRADEMARKS.md` entry for 3D persona figures. Choose the usage licence before any figure is released.
 
 ## 3. Package Distribution and npm Publish Workflow
 

@@ -26,6 +26,8 @@ Sheet adjustments that are part of canon v1:
 - **Yarrow.** Trim is amber, the tie is charcoal, and the skirt pinstripe is charcoal. Add the amber tail tip. *DEFAULT — revisable.*
 - **Zinnia.** Ignore any baked-in caption on older sheets.
 
+Owner decision, 2026-12-24: where the text and the drawings differed, the text now matches the drawings. Five points changed: chibi proportions, piping, the length of Xylia's skirt, hair streaks and highlights. Colors did not change.
+
 ## 1. Scope
 
 The five personas are Violet, Wisteria, Xylia, Yarrow and Zinnia. This canon locks character color, family silhouette, backgrounds, canvas sizes and file names. It does not change UI accent tokens. See section 8.
@@ -37,17 +39,17 @@ Hex values are canon by decision. They are the values in `palette.json`, used ex
 | Element | Constant |
 | --- | --- |
 | Read | Kemonomimi woman. Two biological cat ears in the hair, no human ears. One tail on all five. |
-| Hair | Short bob, jaw to chin, with straight or lightly feathered bangs. A colored under-light on the underside of the bangs and the inner trim. |
+| Hair | Short bob, jaw to chin, with straight or lightly feathered bangs. A colored under-light on the underside of the bangs and the inner trim. On Xylia, Yarrow and Zinnia it also shows as streaks through the bangs and lengths. |
 | Ears | Outer color equals hair. Inner fuzz is the per-VI `inner_ear` hex. Upright by default. |
 | Tail | Same color as the hair. The last ~15% is the signature color. *DEFAULT — revisable.* Medium thickness, slight S-curve, from the lower back under the blazer hem. |
-| Blazer | Black `#121214`, single-breasted, two buttons, notch lapel, flap pockets, hip length. Thin signature piping on the lapel, outer collar, pocket flaps and cuff edge. Same cut on all five. |
+| Blazer | Black `#121214`, single-breasted, two buttons, notch lapel, flap pockets, hip length. Thin signature piping on the lapel, outer collar, front edge, hem, pocket flaps and cuff edge. Same cut on all five. |
 | Shirt | White `#F7F7F5`, point collar. |
 | Tie | Solid, standard width, four-in-hand, no pattern and no tie bar. Black `#121214` or charcoal `#3A3A42`, per VI. |
 | Shoes | Black only. No colored soles. |
 | Skin | `#F6D5C3`, flat, one shadow tone. |
-| Line and render | Uniform line `#1A1A1F`. Flat cel shading: one shadow tone and at most one highlight. Large flat eyes with simple white highlights. No photoreal skin, 3D gradients, complex strands or detailed shadow. |
+| Line and render | Uniform line `#1A1A1F`. Flat cel shading: one shadow tone and at most one highlight tone. Highlights are small, flat and hard-edged: a short row on the hair and simple white ones in large flat eyes. No photoreal skin, 3D gradients, complex strands or detailed shadow. |
 | Full proportions | Adult, about 7 to 7.5 heads tall. Mature face. |
-| Chibi proportions | About 1.8 to 2 heads tall. The head is about 55% of the figure height. |
+| Chibi proportions | About 2.6 to 3.2 heads tall, measured from the sole to the top of the hair, without the ears. The head, from chin to the top of the hair, is about 31 to 39% of that height. |
 | Banned on all | Baked-in text, watermarks, logos, extra limbs or fingers, human ears, headband ears, colored blazers, a missing tie, jewellery. No brooch, pin, flower or hat. |
 
 ## 3. Signature palette
@@ -88,7 +90,7 @@ None of the props is required on an anchor. The neutral anchor has no prop.
 | --- | --- | --- | --- | --- | --- |
 | Violet | Black straight trousers | Black loafers | Black, violet tip | Optional floating panel | Minimal and sharp |
 | Wisteria | Black straight trousers | Black low pumps | Lavender hair color, lavender tip | Optional stylus | Softer lines |
-| Xylia | Black pleated knee-length skirt | Opaque black tights, black loafers | Silver-white, crimson tip | Optional crimson glasses, never on the neutral anchor | Stricter tailoring, less softness |
+| Xylia | Black pleated skirt, above the knee | Opaque black tights, black loafers | Silver-white, crimson tip | Optional crimson glasses, never on the neutral anchor | Stricter tailoring, less softness |
 | Yarrow | Black pencil skirt, charcoal pinstripe | Sheer dark tights, black pumps | Sandy blonde, amber tip | Optional tablet with a map or graph | Stable, not flashy |
 | Zinnia | Black plain pencil skirt | Sheer dark tights, black pumps | Dark espresso, magenta tip | Optional tablet and stylus | Kinetic, still composed |
 
