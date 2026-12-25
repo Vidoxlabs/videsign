@@ -552,20 +552,21 @@ function toSrgbByte(value) {
 function materialsOutline(ctx) {
   const rules = ctx.contract.materials.outline;
   const line = rules.color_path.reduce((value, key) => value[key], ctx.palette);
-  const wanted = [1, 3, 5].map((at) => Number.parseInt(line.slice(at, at + 2), 16));
+  const matches = (color, hex) => Array.isArray(color) && color.length === 3 && color.every((v, at) => typeof v === 'number'
+    && Math.abs(toSrgbByte(v) - Number.parseInt(hex.slice(1 + 2 * at, 3 + 2 * at), 16)) <= rules.color_tolerance_8bit);
   const outlined = toonMaterials(ctx).filter(({ index }) => isOutlined(ctx, index));
   if (outlined.length < rules.min_outlined_materials) refuse('no material has an outline');
   for (const { index, toon } of outlined) {
     const label = `material ${index}`;
     const color = toon.outlineColorFactor;
-    if (!Array.isArray(color) || color.length !== 3
-      || !color.every((v, at) => typeof v === 'number' && Math.abs(toSrgbByte(v) - wanted[at]) <= rules.color_tolerance_8bit)) {
-      refuse(`${label} does not use the canon line colour ${line}`);
+    if (!matches(color, line) && !matches(color, rules.dark_color)) {
+      refuse(`${label} uses neither the canon line colour ${line} nor the dark line ${rules.dark_color}`);
     }
     if (toon.outlineLightingMixFactor !== rules.lighting_mix) refuse(`${label} lets light tint the line`);
     if (rules.uniform && (toon.outlineWidthMode !== outlined[0].toon.outlineWidthMode
       || toon.outlineWidthFactor !== outlined[0].toon.outlineWidthFactor)) refuse('outlines differ in mode or width');
   }
+  if (!outlined.some(({ toon }) => matches(toon.outlineColorFactor, line))) refuse(`no outline uses the canon line colour ${line}`);
   return `${outlined.length} outlined, ${outlined[0].toon.outlineWidthMode}`;
 }
 

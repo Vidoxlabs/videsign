@@ -1,8 +1,8 @@
 {
   "schema": "vidoxlabs.avatar-format/1",
-  "format_version": "1.0.0",
+  "format_version": "1.1.0",
   "status": "Proposed (pending owner confirmation)",
-  "date": "2026-12-23",
+  "date": "2026-12-25",
   "summary": "The 3D avatar file format: what a built avatar must contain, what it may cost to draw, and what a consumer must refuse before loading a file it did not build. This file is the single source for every number and name. The checker (scripts/avatar-tool.js) reads it and repeats none of them.",
   "basis_key": {
     "specification": "Stated by the VRM 1.0 or glTF 2.0 specification.",
@@ -287,9 +287,12 @@
       "uniform": true,
       "color_source": "canon/vwxyz/palette.json",
       "color_path": ["shared", "lineart"],
+      "dark_color": "#08080B",
+      "dark_color_basis": "proposal",
+      "dark_color_why": "The canon line is lighter than the shadow tone of black cloth and of near-black hair, so it disappears there. Those materials may use this darker line instead. At least one outlined material must still use the canon line.",
       "color_tolerance_8bit": 2,
       "lighting_mix": 0,
-      "why": "Uniform line: every outlined material shares one mode, one width and the canon line colour. The lighting mix must be 0, because the default of 1 lets the light tint the line. Parts that need no line set the mode to none. An outline draws its mesh a second time. Lines may also be modelled into the mesh, as a shell turned inside out. The checker cannot tell such a shell from other geometry, so its colour and width are checked by eye."
+      "why": "Every outlined material shares one mode and one width, and uses the canon line colour or dark_color. A width texture may thin the line, for example towards the tip of a lock of hair. The checker reads the shared width and not that texture, so thinning is checked by eye. The lighting mix must be 0, because the default of 1 lets the light tint the line. Parts that need no line set the mode to none. An outline draws its mesh a second time. Lines may also be modelled into the mesh, as a shell turned inside out. The checker cannot tell such a shell from other geometry, so its colour and width are checked by eye."
     }
   },
   "textures": {
@@ -303,19 +306,19 @@
   },
   "limits": {
     "basis": "proposal",
-    "why": "Sized for a small always-visible window of about 320 by 420 logical pixels at 60 frames per second and about 10 percent of one processor core. The five chibi figures ran at 62 frames per second in the companion window on one desktop computer with a graphics card. Their processor and graphics load was not measured, and neither was any other computer. The import column is a ceiling against hostile or runaway files, not a quality target.",
+    "why": "Sized for a small always-visible window of about 320 by 420 logical pixels at 60 frames per second and about 10 percent of one processor core. An earlier build of the five chibi figures ran at 62 frames per second in the companion window on one desktop computer with a graphics card. The current build has not been measured, and neither has processor load, graphics load or any other computer. The import column is a ceiling against hostile or runaway files, not a quality target.",
     "values": {
       "file_bytes": { "canon": 10485760, "import": 67108864, "why": "Load time and memory. Dense morph targets are the usual cause of a large file, so keep them on a separate head mesh." },
       "json_bytes": { "canon": 2097152, "import": 16777216, "why": "Bounds the JSON parse." },
       "json_depth": { "canon": 32, "import": 64, "why": "Bounds recursion in any reader." },
       "nodes": { "canon": 256, "import": 4096, "why": "Each node costs a matrix update every frame." },
       "accessor_bytes": { "canon": 33554432, "import": 268435456, "why": "Total decoded geometry. A tiny file can declare a huge empty accessor, and the loader allocates it." },
-      "triangles": { "canon": 55000, "import": 200000, "why": "Before MToon outlines, which draw a mesh a second time. Lines modelled into a mesh do count. The first proposal of 30,000 was a guess made before any figure existed. The five chibi figures need 50,746 to 52,990, because their lines are modelled and their curves must look smooth close up." },
+      "triangles": { "canon": 55000, "import": 200000, "why": "Before MToon outlines, which draw a mesh a second time. Lines modelled into a mesh do count. The first proposal of 30,000 was a guess made before any figure existed. The five chibi figures need 46,659 to 54,864, because their hands, hair and curves must look smooth close up." },
       "draw_calls": { "canon": 16, "import": 256, "why": "Primitives plus one more for each outlined primitive. Draw calls are the main processor cost." },
       "materials": { "canon": 8, "import": 128, "why": "Flat colour regions share an atlas." },
       "textures": { "canon": 4, "import": 128, "why": "Images used by materials. The thumbnail is not counted." },
-      "texture_side_px": { "canon": 1024, "import": 4096, "why": "The figure covers at most about 640 by 840 device pixels on a display with a scale of 2." },
-      "texture_pixels": { "canon": 4194304, "import": 67108864, "why": "All images together. Four bytes a pixel once decoded, plus a third for mipmaps." },
+      "texture_side_px": { "canon": 2048, "import": 4096, "why": "Folds, seams and piping are painted. In the companion window, about 640 by 840 device pixels on a display with a scale of 2, 1024 looks almost the same. Closer than that, for example in a video, 1024 blurs the painted edges." },
+      "texture_pixels": { "canon": 9437184, "import": 67108864, "why": "All images together: a lit and a shadow image of 2048 by 2048, and 1,048,576 pixels for small helper images. Four bytes a pixel once decoded, plus a third for mipmaps, so at most about 50 MB of graphics memory." },
       "skin_joints": { "canon": 128, "import": 1024, "why": "The full humanoid set is 55 bones. The rest is for ears, tail, hair and clothes." },
       "morph_targets": { "canon": 40, "import": 512, "why": "Most on any one mesh. The full vocabulary, blink and visemes need fewer than 40." },
       "spring_joints": { "canon": 48, "import": 1024, "why": "Each joint is simulated in script every frame." },
@@ -441,7 +444,7 @@
     { "id": "expression-visemes", "profiles": ["canon"], "text": "All five visemes are present, bound and continuous." },
     { "id": "expression-emotions", "profiles": ["canon"], "text": "The required emotions and states are present and bound." },
     { "id": "materials-toon", "profiles": ["canon"], "text": "Every surface uses the toon material, or unlit, with one hard shadow tone." },
-    { "id": "materials-outline", "profiles": ["canon"], "text": "One uniform outline in the canon line colour." },
+    { "id": "materials-outline", "profiles": ["canon"], "text": "Outlines share one width and use the canon line colour or the dark line." },
     { "id": "materials-still", "profiles": ["canon"], "text": "No texture scrolls or spins by itself." },
     { "id": "node-scale", "profiles": ["canon"], "text": "Every node has a positive uniform scale." },
     { "id": "facing", "profiles": ["canon"], "text": "The figure faces +Z, centred on X 0." },

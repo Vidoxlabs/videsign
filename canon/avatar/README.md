@@ -1,7 +1,7 @@
 # 3D avatar canon v1
 
 - **Status:** Proposed (awaiting owner ratification, ADR-030). Nothing here is released.
-- **Date:** 2026-12-23.
+- **Date:** 2026-12-25.
 - **Format source:** `canon/avatar/avatar-format.json`. It alone sets the numeric budgets, the required bones, the expression names and the file checks. This document sets how the avatars look and behave. If the two disagree on a format question, the JSON wins.
 - **Character source:** `canon/vwxyz/`. `palette.json` sets the colours, `vocabulary.json` the expression names and notes, and its README the outfits.
 - **Review:** [`reviewer-checklist.md`](reviewer-checklist.md).
@@ -38,7 +38,7 @@ Those drawings are reference candidates on hold, and all of them fail colour che
 
 ### Colours
 
-Every lit colour of the hair, under-light, eyes, trim, tie, tail tip, skin, blazer, shirt and line is the exact `palette.json` value. The palette has no shadow colours, and a lit figure needs them. They are derived by rule, so that nobody picks one by eye:
+Every lit colour of the hair, under-light, eyes, trim, tie, tail tip, skin, shirt and line is the exact `palette.json` value. Black cloth is the one exception, explained below the table. The palette has no shadow colours, and a lit figure needs them. They are derived by rule, so that nobody picks one by eye:
 
 - **Shadow:** in OKLCH, lightness times 0.84. Chroma and hue stay the same.
 - **Skin shadow:** lightness times 0.86, chroma times 1.8, hue turned 14 degrees towards red. The plain rule makes skin look grey.
@@ -47,13 +47,16 @@ Every lit colour of the hair, under-light, eyes, trim, tie, tail tip, skin, blaz
 | --- | --- | --- |
 | Skin | `#F6D5C3` | `#E2A391` |
 | Shirt | `#F7F7F5` | `#C4C4C2` |
+| Black cloth | `#232126` | `#121214` |
 | Hair, Violet | `#1F1D26` | `#16141D` |
 | Hair, Wisteria | `#CDC3EE` | `#A399C2` |
 | Hair, Xylia | `#E4E6EA` | `#B4B6BA` |
 | Hair, Yarrow | `#D6BE8C` | `#AD9565` |
 | Hair, Zinnia | `#5A3A30` | `#492A21` |
 
-The blazer has one tone. Its folds and seams are drawn lines. Highlights, the darker and lighter parts of the iris, lips, tights and the inside of the ears and mouth are further steps of these colours. **All derived colours are proposals.** They do not extend `palette.json`, and image work must not copy them from here.
+**Black cloth** is the blazer, trousers, skirts and shoes. Its shadow is the exact palette blazer `#121214`, and its lit tone is one step lighter. With `#121214` as the lit tone, a darker shadow cannot be told apart from it, and the folds vanish. The lit tone is a proposal for the 3D figures only. `palette.json` and the drawings keep `#121214`.
+
+Highlights, the darker and lighter parts of the iris, lips, tights and the inside of the ears and mouth are further steps of these colours. **All derived colours are proposals.** They do not extend `palette.json`, and image work must not copy them from here.
 
 ### Drawings and written canon
 
@@ -75,28 +78,29 @@ Every figure carries the same 22 expressions. `avatar-format.json` lists the nam
 - `excited`, `proud`, `confused`, `determined`, `shocked`, `embarrassed`, `annoyed` and `disgusted` are not built.
 - The skull never deforms. Lids, mouth, brows and Wisteria's tear are flat shapes that move over the face.
 
-Xylia and Yarrow carry one more, `seated`. It is not a face. It lays the skirt over the lap.
+The format allows one more, `seated`, which is not a face. It lays a skirt over the lap. The current figures do not carry it, because their skirts follow the thighs.
 
 What the product must do:
 
 1. Apply `overrideBlink` and `overrideMouth` from the file, as VRM 1.0 says. Adding the weights without them turns the lashes inside out.
-2. Set `seated` to 1 together with the sitting pose, and fade it with the pose.
+2. Where a file has `seated`, set it to 1 together with the sitting pose, and fade it with the pose.
 3. Hold `ou` at about 0.55 or less while `sad` or `angry` is on. At full weight the small mouth bends into a V.
 4. Hold an emotion near half weight during speech where the file blends the mouth away, or use `smile`.
 
 ## 4. The flat look in 3D
 
-`canon/vwxyz/README.md` section 2 fixes the family look: a uniform line, one shadow tone and no gradients. This is how the files carry it.
+`canon/vwxyz/README.md` section 2 fixes the family look for drawings: a uniform line, one shadow tone and no gradients. This is how the files carry it, and where they depart from it.
 
 | Rule | In the file |
 | --- | --- |
 | One shadow tone | Each surface has one lit and one shadow colour. `shadingToonyFactor` 0.99 gives a hard edge without dividing by zero at 1.0 |
-| Exact colours | One small palette texture, and a second for the shadows. An edge between two colours is geometry, so it stays sharp at any size |
-| Uniform line `#1A1A1F` | Most lines are modelled: a shell turned inside out, 2.7 mm outside the surface. The head, neck and hands use the MToon outline instead, set to look the same |
+| Exact colours | One image holds the lit colours and a second the shadows, both 2048 by 2048. Folds, seams and piping are painted there. On the face and the front locks, an edge between two colours is geometry |
+| Uniform line `#1A1A1F` | The MToon outline, with one width setting of 2.05 mm. A width texture thins it a little on the face and hands |
+| Tapered hair lines (departure) | The same texture fades the line at the root of a lock and thins it at the tip, as an inked line does. At one full width, the locks end in dark blobs |
 | No glow | The rim colour is black. There is no matcap, normal map or emission |
 | Opaque | No transparency, and every surface is single-sided |
 
-Between two near-black areas the canon line cannot be seen. There the line is `#08080B`, which is also a proposal.
+The canon line is lighter than the shadow of black cloth, so it cannot be seen there. On black cloth, and on Violet's near-black hair, the line is `#08080B`. This is also a proposal, and `avatar-format.json` allows no third line colour.
 
 The eyes stand slightly in front of the face, so from the side a far eye would cover the line at the edge of the face. A separate line part sits beside the far eye and moves with the same expressions. It spans the whole face, with a skin-coloured sheet beneath it.
 
@@ -108,14 +112,14 @@ The reference window is 320x420 with a transparent background. The camera is lev
 
 A figure must read on any desktop without a card, glow or shadow behind it. The table gives the contrast ratio of each colour against three desktops. Hair and trim are listed as Violet, Wisteria, Xylia, Yarrow, Zinnia.
 
-| Desktop | Line | Skin lit, shadow | Shirt | Blazer | Hair | Trim |
+| Desktop | Line | Skin lit, shadow | Shirt | Black cloth | Hair | Trim |
 | --- | --- | --- | --- | --- | --- | --- |
-| Light, `{colors.surface-background-primary-light}` `#F8F9FA` | 16.44 | 1.31, 2.02 | 1.02 | 17.75 | 15.79, 1.58, 1.19, 1.72, 9.57 | 4.02, 2.04, 4.57, 2.04, 3.71 |
-| Dark, `{colors.surface-background-primary-base}` `#0A0A0E` | 1.14 | 14.33, 9.30 | 18.42 | 1.06 | 1.19, 11.89, 15.81, 10.92, 1.96 | 4.67, 9.18, 4.10, 9.18, 5.05 |
-| Hard, `{colors.text-content-secondary-light}` `#475569` | 2.29 | 5.49, 3.57 | 7.06 | 2.47 | 2.20, 4.56, 6.06, 4.19, 1.33 | 1.79, 3.52, 1.57, 3.52, 1.94 |
+| Light, `{colors.surface-background-primary-light}` `#F8F9FA` | 16.44 | 1.31, 2.02 | 1.02 | 15.13 | 15.79, 1.58, 1.19, 1.72, 9.57 | 4.02, 2.04, 4.57, 2.04, 3.71 |
+| Dark, `{colors.surface-background-primary-base}` `#0A0A0E` | 1.14 | 14.33, 9.30 | 18.42 | 1.24 | 1.19, 11.89, 15.81, 10.92, 1.96 | 4.67, 9.18, 4.10, 9.18, 5.05 |
+| Hard, `{colors.text-content-secondary-light}` `#475569` | 2.29 | 5.49, 3.57 | 7.06 | 2.10 | 2.20, 4.56, 6.06, 4.19, 1.33 | 1.79, 3.52, 1.57, 3.52, 1.94 |
 
 - **The face always reads.** The line or the lit skin reaches 3:1 on every grey. The lowest case is 3.55.
-- **The blazer does not read on a dark desktop**, and neither does the hair of Violet and Zinnia. The face, shirt, hands and trim carry the figure there. A light edge for dark desktops is possible and is not built.
+- **The black cloth does not read on a dark desktop**, and neither does the hair of Violet and Zinnia. The face, shirt, hands and trim carry the figure there. A light edge for dark desktops is possible and is not built.
 
 ## 6. Pose and idle behaviour
 
@@ -129,7 +133,7 @@ A figure must read on any desktop without a card, glow or shadow behind it. The 
 | Blink | About 160 ms, every 3 to 6 seconds |
 | Gaze | Slow glances up to 14 degrees |
 | Expression change | Ease over about a third of a second |
-| Tail, ears, hair, skirt | Spring bones from the file. The figure must also look right with them off |
+| Tail, ears, hair | Spring bones from the file. The figure must also look right with them off |
 
 The idle avatar does not wave, walk, dance or react to being ignored. It does not follow the pointer, because that can feel like being watched. It never moves to win attention.
 
@@ -147,23 +151,25 @@ The five local files, checked on 2026-12-24. "Counted" is what the format limit 
 
 | Figure | File | Triangles counted | Triangles drawn | Draw calls | Spring joints |
 | --- | --- | --- | --- | --- | --- |
-| Violet | 4.3 MB | 53,137 | 55,223 | 6 | 32 |
-| Wisteria | 4.3 MB | 52,994 | 54,945 | 6 | 32 |
-| Xylia | 5.3 MB | 52,499 | 54,067 | 6 | 44 |
-| Yarrow | 5.4 MB | 53,950 | 55,695 | 6 | 43 |
-| Zinnia | 5.4 MB | 53,860 | 55,478 | 6 | 40 |
+| Violet | 4.5 MB | 46,659 | 77,797 | 11 | 32 |
+| Wisteria | 4.6 MB | 49,702 | 83,613 | 11 | 32 |
+| Xylia | 5.2 MB | 54,864 | 85,926 | 13 | 44 |
+| Yarrow | 5.4 MB | 54,783 | 89,125 | 13 | 43 |
+| Zinnia | 5.4 MB | 53,077 | 85,352 | 13 | 40 |
 
-- **Speed.** Each figure ran at 62 frames a second in the companion window, on one desktop computer with a graphics card. That was measured on 2026-12-23, before the last changes, which added up to 2,500 triangles to a figure. Processor load, graphics load, long runs and other computers were not measured.
+- **Speed: not measured for these files.** An earlier build ran at 62 frames a second in the companion window, on one desktop computer with a graphics card. These files draw about half as many triangles again and use larger textures, so that result does not carry over.
+- **Texture memory.** The images of one figure take about 46 MB once decoded, with mipmaps. The same figure painted at 1024 takes about 13 MB. In the companion window the two look almost the same. In a close view the painted folds and piping blur at 1024.
 - **Format.** All five files pass the 43 rules of the canon profile. The glTF validator reports no errors and no warnings.
 - **Viewers.** Only three.js with `@pixiv/three-vrm` was tried.
 
 ### Known flaws
 
-These are visible close up. They are recorded so that nobody has to find them again.
+These are recorded so that nobody has to find them again.
 
-- All five have a few thin slits between locks of hair where the background shows through. Closing the rest would put ink on the hair as seen from another side.
-- Wisteria's face line has a small notch partway through a blink, and her nose dot shows in the line in full side view. Her cheek stands up to 7 mm further out than the skull needs, to make room for half-closed lids.
-- Yarrow still has a few hairline-thin marks on the hair from the side.
+- Skirts have no movement of their own. They follow the thighs, so the skirt spring bones in the files move nothing visible. Xylia's pleated skirt rides up in a deep squat, with dark shorts underneath.
+- The faces are carried over from the earlier build, so Wisteria's two flaws remain. Her face line has a small notch partway through a blink, and her nose dot shows in the line in full side view.
+- The points of the shirt collar look ragged in a very close view.
+- A few hairline-thin marks remain on the hair of some figures in a very close view.
 
 ## 9. Build and check
 
