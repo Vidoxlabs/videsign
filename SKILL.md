@@ -533,7 +533,7 @@ Light glass uses the canonical solid light surface and rim, with blur disabled. 
 1. `canon/avatar/` holds the 3D avatar canon as text. `README.md` covers the look, expressions, framing, idle behaviour and accessibility. `reviewer-checklist.md` holds render checks that a person answers yes or no. `avatar-format.json` is the only source for budgets, bones, expression names and file rules, and `scripts/avatar-tool.js` checks a file against it.
 2. The figures are Violet, Wisteria, Xylia, Yarrow and Zinnia. The chibi set comes first. The adult set waits.
 3. Shape follows the chibi drawings and colour follows `palette.json`. Shadow colours, which the palette lacks, are derived by one written rule and stay proposals. The drawings and the written character canon differed on five points: chibi proportions, piping, the length of Xylia's skirt, hair streaks and highlights. The owner chose the drawings on 2026-12-24, so `canon/vwxyz/` and the generation pack built from it were changed to match. No colour changed.
-4. The format is VRM 1.0 with MToon materials: one hard shadow tone, no rim light and a uniform `#1A1A1F` line. The canon limit is 55,000 triangles, replacing an earlier proposal of 30,000 that was made before any figure existed.
+4. The format is VRM 1.0 with MToon materials: one hard shadow tone, no rim light and a `#1A1A1F` line. Three points depart from the drawings, for the 3D figures only. Black cloth is lit at `#232126` with the canon `#121214` as its shadow, the line on black cloth and near-black hair is `#08080B`, and hair lines taper. The canon limits are 55,000 triangles, 2048 pixels for the longest side of an image and 9,437,184 image pixels in all. They replace first proposals of 30,000, 1024 and 4,194,304.
 5. No `.vrm`, `.glb`, `.gltf`, `.blend` or render is committed. The five built figures are local pilots and are not released.
 6. The figures are part of the reserved character canon and are outside the MIT licence. Their usage licence is open, and no file is released until it is chosen.
 
@@ -543,7 +543,9 @@ Light glass uses the canonical solid light surface and rim, with blur disabled. 
 - **Commit the built files.** They are convenient, but they repeat the growth that ADR-002 prevents, and a reviewer cannot read a change to one.
 - **Take the colours from the drawings.** All of them fail check C8, so they would carry wrong hexes into 3D.
 - **Keep the limit at 30,000 triangles.** One figure was built that small as a trial. The outline and hair edges need more to stay smooth close up.
-- **Use only the MToon outline.** It breaks up on layered cloth such as the collar and tie.
+- **Model every line into the mesh.** An earlier build did, because the MToon outline broke up on layered cloth. The new bodies are cut so that it holds, and it follows a bending limb.
+- **Keep textures at 1024 pixels.** That looks almost the same in the companion window and takes about 13 MB of graphics memory instead of 46 MB. It blurs painted folds and piping in a close view, and the figures are also meant for video.
+- **Light black cloth at the canon `#121214`.** The folds cannot be seen, so the suit looks like one flat shape.
 - **Ship a third-party sample model.** Its look and terms belong to someone else.
 
 **Consequences**: Anyone can check a figure against a written look and a format contract. `.gitignore` blocks the 3D file types, and `test/avatar-canon.test.js` keeps binaries out of `canon/avatar/` and keeps its colours and contrast figures equal to their sources. The build scripts are not committed yet, so the figures cannot be rebuilt from this repository. No figure has been through the reviewer checklist, and the README lists flaws that would fail it. Both have to be settled before a release.

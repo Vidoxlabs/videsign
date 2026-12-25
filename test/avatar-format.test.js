@@ -410,6 +410,15 @@ test('single precision rounding of a stated limit is accepted', () => {
   assert.deepEqual(failed(run((json) => { toonOf(json).shadingToonyFactor = Math.fround(contract.materials.shading_toony_factor.min); })), []);
 });
 
+test('the dark line is accepted beside the canon line, and not on its own', () => {
+  const dark = linear(contract.materials.outline.dark_color);
+  const beside = run((json) => {
+    Object.assign(toonOf(json, 1), { outlineWidthMode: 'screenCoordinates', outlineWidthFactor: 0.004, outlineColorFactor: dark });
+  });
+  assert.deepEqual(failed(beside), []);
+  assert.deepEqual(failed(run((json) => { toonOf(json).outlineColorFactor = dark; })), ['materials-outline']);
+});
+
 test('sparse and zero-filled accessors within limits are accepted', () => {
   const report = run((json) => {
     const target = json.meshes[1].primitives[0].targets[0];

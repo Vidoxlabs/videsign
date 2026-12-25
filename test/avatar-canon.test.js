@@ -28,6 +28,8 @@ const INK = PALETTE.shared.lineart;
 const FORMAT = JSON.parse(read('canon', 'avatar', 'avatar-format.json'));
 const NAMES = Object.keys(PALETTE.vi);
 const SKIN = PALETTE.shared.skin;
+/** Lit tone of black cloth on the 3D figures. Its shadow is the palette blazer. */
+const CLOTH = '#232126';
 
 /** Token value as an eight-bit sRGB hex. Some tokens are written in OKLCH. */
 const hexOf = (name) => `#${parseOpaqueColour(COLORS[name])
@@ -89,14 +91,22 @@ test('the shadow table holds palette colours and follows its written rule', () =
   const expected = new Map([
     ['Skin', [SKIN, SKIN_SHADE]],
     ['Shirt', [PALETTE.shared.shirt, shade(PALETTE.shared.shirt)]],
+    ['Black cloth', [CLOTH, PALETTE.shared.blazer]],
     ...NAMES.map((name) => [`Hair, ${title(name)}`, [PALETTE.vi[name].hair, shade(PALETTE.vi[name].hair)]]),
   ]);
   assert.deepEqual(rows, expected);
 });
 
+test('the README names the dark line the format allows, and it is darker than the cloth shadow', () => {
+  const dark = FORMAT.materials.outline.dark_color;
+  assert.ok(README.includes(`the line is \`${dark}\``));
+  const onWhite = (hex) => contrastRatio(hex, '#FFFFFF');
+  assert.ok(onWhite(INK) < onWhite(PALETTE.shared.blazer) && onWhite(PALETTE.shared.blazer) < onWhite(dark));
+});
+
 test('the legibility table matches the computed contrast', () => {
-  const { shirt, blazer } = PALETTE.shared;
-  const colours = [INK, SKIN, SKIN_SHADE, shirt, blazer,
+  const { shirt } = PALETTE.shared;
+  const colours = [INK, SKIN, SKIN_SHADE, shirt, CLOTH,
     ...NAMES.map((name) => PALETTE.vi[name].hair), ...NAMES.map((name) => PALETTE.vi[name].trim)];
   for (const label of ['Light', 'Dark', 'Hard']) {
     const row = README.split('\n').find((line) => line.startsWith(`| ${label}, `));

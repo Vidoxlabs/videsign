@@ -34,7 +34,7 @@ To check a colour, sample a flat area away from lines and edges.
 | --- | --- | --- |
 | C1 | `turn`, all | Does each surface show at most one lit and one shadow tone, with a hard edge and no gradient? |
 | C2 | `turn`, all | Do the sampled lit and shadow colours equal README section 2? |
-| C3 | `turn` and `head`, all | Is the outline unbroken and even in width around the whole figure? |
+| C3 | `turn` and `head`, all | Is the outline unbroken and even in width around the whole figure, apart from hair lines that taper smoothly at the root and tip? |
 | C4 | `side`, all | Is the face line closed beside the far eye, with no thick wedge and no gap? |
 | C5 | `head`, all | Are there no loose dashes, specks or slits in the hair? |
 | C6 | All | Are there no holes, flickering faces or parts poking through each other? |
@@ -68,4 +68,4 @@ To check a colour, sample a flat area away from lines and edges.
 
 Record the file name, its SHA-256, the reviewer, the date, the verdict and any failed ids.
 
-**No figure has been through this list yet.** The known flaws in README section 8 would fail C3, C4 or C5 as the files stand.
+**No figure has been through this list yet.** The known flaws in README section 8 would fail C4 or C5 as the files stand.
