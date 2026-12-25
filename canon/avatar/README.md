@@ -157,8 +157,11 @@ The five local files, checked on 2026-12-24. "Counted" is what the format limit 
 | Yarrow | 5.4 MB | 54,783 | 89,125 | 13 | 43 |
 | Zinnia | 5.4 MB | 53,077 | 85,352 | 13 | 40 |
 
-- **Speed: not measured for these files.** An earlier build ran at 62 frames a second in the companion window, on one desktop computer with a graphics card. These files draw about half as many triangles again and use larger textures, so that result does not carry over.
-- **Texture memory.** The images of one figure take about 46 MB once decoded, with mipmaps. The same figure painted at 1024 takes about 13 MB. In the companion window the two look almost the same. In a close view the painted folds and piping blur at 1024.
+- **Speed.** Each figure ran at 62 frames a second in the companion window, which is as fast as that window draws. Measured on 2026-12-25, 45 seconds a figure, idling and speaking, on one desktop computer with a dedicated graphics card. After the first 20 seconds the slowest frame took 17 ms, and 24 ms for Yarrow. While a figure loads there is one pause of 0.1 to 0.3 seconds.
+- **Processor.** The window used 16 to 17% of one core. That is above the 10% the limits aim for. The earlier build used the same, so the new bodies did not cause it.
+- **Graphics memory.** The window used 197 to 221 MB, against 103 to 113 MB for the two figures of the earlier build measured beside them.
+- **Not measured.** Graphics load, long runs, large movements and other computers. A computer without a dedicated graphics card may be slower.
+- **Texture memory.** By calculation, the images of one figure take about 46 MB once decoded, with mipmaps. The same figure painted at 1024 takes about 13 MB. In the companion window the two look almost the same. In a close view the painted folds and piping blur at 1024.
 - **Format.** All five files pass the 43 rules of the canon profile. The glTF validator reports no errors and no warnings.
 - **Viewers.** Only three.js with `@pixiv/three-vrm` was tried.
 

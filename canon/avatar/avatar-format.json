@@ -306,7 +306,7 @@
   },
   "limits": {
     "basis": "proposal",
-    "why": "Sized for a small always-visible window of about 320 by 420 logical pixels at 60 frames per second and about 10 percent of one processor core. An earlier build of the five chibi figures ran at 62 frames per second in the companion window on one desktop computer with a graphics card. The current build has not been measured, and neither has processor load, graphics load or any other computer. The import column is a ceiling against hostile or runaway files, not a quality target.",
+    "why": "Sized for a small always-visible window of about 320 by 420 logical pixels at 60 frames per second and about 10 percent of one processor core. The five chibi figures ran at 62 frames per second in the companion window on one desktop computer with a dedicated graphics card. They used 16 to 17 percent of one core, which is above that aim. Graphics load and other computers were not measured. The import column is a ceiling against hostile or runaway files, not a quality target.",
     "values": {
       "file_bytes": { "canon": 10485760, "import": 67108864, "why": "Load time and memory. Dense morph targets are the usual cause of a large file, so keep them on a separate head mesh." },
       "json_bytes": { "canon": 2097152, "import": 16777216, "why": "Bounds the JSON parse." },
