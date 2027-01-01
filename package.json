@@ -141,7 +141,7 @@
     "prepack": "npm run tokens"
   },
   "devDependencies": {
-    "eslint": "10.16.0",
+    "eslint": "10.17.0",
     "eslint-plugin-tailwindcss": "3.18.3",
     "tailwindcss": "^3.4.19"
   },
